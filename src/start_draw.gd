@@ -5,33 +5,35 @@ extends RefCounted
 ## its shadow atlas, a pick test, or a player's first frame.
 const Metal=preload("res://src/quarry_mesh.gd")
 
-static func _piece(view:SubViewport,mesh:Mesh,mat:Material,x:float,shadow:bool):
+static func _piece(view:SubViewport,mesh:Mesh,mat:Material,cell:int,shadow:bool):
 	var chip:=MeshInstance3D.new()
 	chip.mesh=mesh
 	chip.material_override=mat
 	chip.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	chip.position.x=x
+	chip.position=Vector3((cell%4-1.5)*1.2,0.,(cell/4-1)*1.45)
 	view.add_child(chip)
 
-static func prime(stage:SubViewport,shadows:bool):
+static func prime(stage:SubViewport,light:DirectionalLight3D,camera:Camera3D,local:Shader):
 	if DisplayServer.get_name()=="headless" or stage.has_meta("paint_primed"):return
 	stage.set_meta("paint_primed",true)
 	var view:=SubViewport.new()
-	view.size=Vector2i(96,32)
+	view.size=Vector2i(96,96)
 	view.msaa_3d=stage.msaa_3d
 	view.own_world_3d=true
 	view.render_target_update_mode=SubViewport.UPDATE_ONCE
 	stage.add_child(view)
 	var lens:=Camera3D.new()
 	lens.projection=Camera3D.PROJECTION_ORTHOGONAL
-	lens.size=1.9
-	lens.position=Vector3(0.,3.,2.)
+	lens.size=5.
+	lens.environment=camera.environment
+	lens.position=Vector3(0.,27.,20.)
 	lens.look_at_from_position(lens.position,Vector3.ZERO)
 	view.add_child(lens)
 	var key:=DirectionalLight3D.new()
-	key.rotation_degrees=Vector3(-55.,35.,0.)
-	key.shadow_enabled=shadows
-	key.directional_shadow_max_distance=8.
+	key.rotation=light.rotation
+	key.shadow_enabled=light.shadow_enabled
+	key.directional_shadow_mode=light.directional_shadow_mode
+	key.directional_shadow_max_distance=light.directional_shadow_max_distance
 	view.add_child(key)
 	# A torn sill and a muzzle use the workshop batch's position, tangent
 	# and vertex-colour layout. The stream uses that layout with alpha.
@@ -41,12 +43,34 @@ static func prime(stage:SubViewport,shadows:bool):
 	var enamel:=ShaderMaterial.new()
 	enamel.shader=preload("res://src/trial_enamel.gdshader")
 	enamel.set_shader_parameter("surface",preload("res://art/surface.png"))
-	_piece(view,panel.mesh,panel.material_override,-1.8,true)
-	_piece(view,panel.mesh,enamel,-.6,true)
+	_piece(view,panel.mesh,panel.material_override,0,true)
+	_piece(view,panel.mesh,enamel,1,true)
 	var spray:=StandardMaterial3D.new()
 	spray.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
 	spray.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	_piece(view,panel.mesh,spray,.6,false)
+	_piece(view,panel.mesh,spray,2,false)
+	var soot:=ShaderMaterial.new()
+	soot.shader=preload("res://src/stack_heat.gdshader")
+	_piece(view,panel.mesh,soot,4,false)
+	var contact:StandardMaterial3D=panel.material_override.duplicate()
+	contact.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+	contact.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	_piece(view,panel.mesh,contact,5,false)
+	# Sheet armour and a complete painted cab use different vertex formats.
+	# A Gun nest's flash, for instance, does not have the skin's UV sets.
+	var skin:=ArrayMesh.new()
+	var layout:=panel.mesh.surface_get_arrays(0)
+	var uv:=PackedVector2Array()
+	uv.resize(layout[Mesh.ARRAY_VERTEX].size())
+	layout[Mesh.ARRAY_TEX_UV]=uv
+	layout[Mesh.ARRAY_TEX_UV2]=uv
+	skin.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,layout)
+	_piece(view,skin,enamel,6,true)
+	if local:
+		var district:ShaderMaterial=enamel.duplicate()
+		district.shader=local
+		_piece(view,panel.mesh,district,7,true)
+		_piece(view,skin,district,8,true)
 	panel.free()
 	# Indexed positions and UVs only, identical to the header wash.
 	var data:=[]
@@ -60,5 +84,10 @@ static func prime(stage:SubViewport,shadows:bool):
 	film.shader=preload("res://src/flood.gdshader")
 	film.set_shader_parameter("radius",2.)
 	film.set_shader_parameter("opacity",.8)
-	_piece(view,road,film,1.8,false)
+	_piece(view,road,film,3,false)
+	# Keep StandardMaterial variants resident even after the private viewport is freed.
+	var hold:=[]
+	for chip in view.get_children():
+		if chip is MeshInstance3D:hold.append(chip.material_override)
+	stage.set_meta("primed_finishes",hold)
 	RenderingServer.frame_post_draw.connect(view.queue_free,CONNECT_ONE_SHOT)

@@ -55,5 +55,7 @@ func resolve(_g,e:Dictionary)->bool:
 	return false
 
 func build_reason(_map,p:Vector2)->String:
+	# The sampling gangway rests on firm ground just beyond the thin salt.
+	if (p-p.clamp(Vector2(-6.12,-2.29),Vector2(-5.32,.78))).length()<.92:return "Sampling pier"
 	if ((p-Vector2(-4.,.4125))/Vector2(5.8,2.1)).length()<1.:return "Thin lake crust"
 	return ""

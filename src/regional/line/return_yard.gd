@@ -12,6 +12,8 @@ class ReserveSignal extends "res://src/regional/feel/signals.gd":
 		Notes.loss(board,state,tip,state.map.DEPOT.y<pin.z,amount,age,travel(age))
 
 class LocalStage extends Stage:
+	func regional_finish()->Shader:return Livery._paint_shop()
+
 	func stage_local(state:Game):
 		super(state)
 		if state.map.id=="ferry":climate="coast"

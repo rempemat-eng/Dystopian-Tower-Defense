@@ -78,8 +78,10 @@ jobs:
         if len([line for line in kept if line.startswith('PROXY ')])!=2:
             print("::error::"+' '.join([s for s in text.splitlines() if s not in kept])[-2900:])
             raise SystemExit(1)
-        for line in kept:
-            print('::notice::RENDER '+base64.b64encode(gzip.compress(line.encode())).decode())
+        # GitHub caps each annotation at 4096 bytes and each step at ten.
+        stream=base64.b64encode(gzip.compress(('\n'.join(kept)).encode())).decode()
+        for n in range(0,len(stream),4000):
+            print('::notice::PAIR '+pathlib.Path(sys.argv[1]).stem+' '+str(n)+' '+stream[n:n+4000])
         PY
           tail -4 "$log"
           test "$failed" -eq 0

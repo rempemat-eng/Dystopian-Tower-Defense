@@ -218,7 +218,7 @@ func _draw():
 	_line(LEFT,196,"ALL CREWS",18,BRASS,280)
 	var helper:="Reach the numbered stop to unlock a crew."
 	if records.unlocked_jobs().size()==jobs.size():helper="Training stays with a crew at every stop."
-	if index>=8:helper="Slot 1 starts on the road. If it cannot fit, keep the scrap."
+	if index>=8:helper="Place the first crew when you arrive or choose another."
 	_line(336,196,helper,17,SUB,592,book)
 	_line(944,196,"ARROWS    BROWSE       SPACE    ASSIGN",16,ICE,296)
 	for j in jobs.size():_cell(j)

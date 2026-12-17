@@ -278,9 +278,23 @@ func build_site(map):
 		if slot[0]!="spine":continue
 		var base:=Vector3(slot[1].x,-.03,slot[1].y)
 		var yaw:float=slot[3]
-		for i in 9:
-			var rock:=base+X.rotated(Y,yaw)*(i-4.)*.366
-			geo.stone(b,rock,.31,.234,1.05+.26*sin(i*1.84),yaw,CLAY[0],CLAY[1],CLAY[2])
+		# A broken seam, with the low eroded end nearest each crew.
+		# Keep the same surveyed length and sight-blocking footprint.
+		var axis:=X.rotated(Y,yaw)
+		var side:=axis.cross(Y)
+		var west:=base.x<0.
+		var blocks:=[
+			[-1.192,.425,.217,.71],[-.467,.584,.207,.94],
+			[.279,.437,.191,.55],[1.047,.566,.225,.41]] if west else [
+			[-1.084,.528,.204,.49],[-.409,.412,.223,.62],
+			[.243,.51,.192,.87],[1.081,.492,.219,.67]]
+		for i in blocks.size():
+			var row:Array=blocks[i]
+			var rock:=base+axis*float(row[0])+side*(.019*cos(i*2.44))
+			geo.stone(b,rock,row[1],row[2],row[3],yaw,CLAY[0],CLAY[1].lerp(CLAY[2],.16*i),CLAY[2])
+			for j in 3:
+				var ankle:=rock+axis*(.206*j-.166)+side*(.126+.028*cos(i+j*2.89))
+				geo.stone(b,ankle,.103+.029*sin(i+j),.086,.121+.046*cos(j),yaw,CLAY[0],CLAY[1],CLAY[2])
 	_pan(b,Vector3(-5.487,0,.431),3.53,1.44,.896)
 	_pan(b,Vector3(-.694,0,.206),1.187,.803,3.233)
 	_sampling_bay(b)
@@ -351,6 +365,19 @@ func _pan(b:B,o:Vector3,rx:float,rz:float,seed_angle:float):
 
 func _sampling_bay(b:B):
 	var p:=Vector3(-5.72,0,-1.26)
+	# One low sloping gangway. The stringers end at the first pair of
+	# piles, with a broad sleeper at the foot dug into the salt crust.
+	var shore:=p-Z*.923
+	b.box(shore+Y*.025,Vector3(.827,.083,.194),B.TIMBER,.031)
+	for sign_:float in [-1.,1.]:
+		var rail:=X*sign_*.237
+		b.beam(shore+rail+Y*.047,p+rail+Y*.106,.092,.102,B.TIMBER)
+	for i in 5:
+		var board:=shore.lerp(p,(i+.43)*.2)+Y*(.099+.012*i)
+		b.box(board,Vector3(.67+.016*cos(i),.056,.174),B.PINE.darkened(.31-.057*i),.016*sin(i))
+		for sign_:float in [-1.,1.]:
+			var pin:=board+X*sign_*.237+Y*.026
+			b.pipe(pin,pin+Y*.013,.018,B.ZINC,6)
 	for j in 11:
 		var q:=p+Z*(j*.174)
 		if j in [0,5,10]:

@@ -373,6 +373,9 @@ func _draw():
 				label(x,114,caption,18,STAMP_INK,168,heavy)
 			else:
 				_tab(key,x,88,168,caption)
+				var side:=1 if j else -1
+				var arrow:=Vector2(x+84+side*66,108)
+				draw_polyline([arrow-Vector2(4*side,6),arrow,arrow-Vector2(4*side,-6)],ICE,1.7,true)
 	for i in range(sheet.first,mini(sheet.first+FOLD,Logbook.IDS.size())):_plate(i)
 	box(904,72,416,568,WELL)
 	_ticket()

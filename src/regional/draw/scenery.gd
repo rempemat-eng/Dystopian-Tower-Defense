@@ -255,6 +255,12 @@ func _block(b:B,centre:Vector3,halves:Vector2,k:int):
 			for side:float in [-1.,1.]:b.beam(apex+Y*.357,apex+side*X*(x-.11)+Y*.045,.081,.078,STONE)
 			var cover:Array=[SLATE,TILE,SOOT,IRON,SLATE] if k==7 else ([GREEN,SOOT,SLATE] if k==9 else [TILE,IRON,STONE,COBBLE,TILE,TILE,SOOT])
 			b.roof(top+Y*.374,X*(x-.11)*s-Y*.32,2.*z-.26,cover,s>0.)
+		# Exhaust louvres on a curb let smoke out of the garage and
+		# daylight into the market. Feet pass through the ridge cap.
+		if k in [7,10]:
+			var collar:=top+Y*.328+Z*(.294 if k==7 else -.239)
+			b.block(collar,Vector3(.625,.185,1.537),.029,SOOT)
+			Quarter._vent(b,collar+Y*.092,.548,1.42)
 	else:
 		# The old roofs have open light wells and broken coping.
 		b.block(top,Vector3(2.*x-.22,.151,2.*z-.22),.07,SLATE)
@@ -365,6 +371,12 @@ func _cistern(b:B,foot:Vector3):
 		b.pipe(a+Y*.82,a+Y*.506,.012,IRON,5)
 
 func _barrow(b:B,p:Vector3,load_id:=0):
+	# Wheel and axle occlusion disappears with the cart on placement.
+	var mark:=Vector3(p.x,-.013,p.z)
+	b.line(mark-X*.416,mark+X*.416,.463,DAMP)
+	for side:float in [-1.,1.]:
+		var axle:=mark+X*.303*side+Y*.002
+		b.line(axle-Z*.256,axle+Z*.256,.107,DARK)
 	var centre:=p+Y*.258
 	for s:float in [-1.,1.]:
 		var rail:=centre+Z*s*.205
@@ -628,11 +640,70 @@ func _reserve_yard(b:B,store:Callable):
 			rack.beam(latch-X*.68-Z*.158,latch-X*.68+Z*.158,.036,.046,SLATE)
 			rack.beam(latch+X*.68-Z*.158,latch+X*.68+Z*.158,.036,.046,SLATE)
 
+# The inlet and bottle exchange belong to the eastern ward, outside
+# playable ground. Only the flush drain and bay paint enter the yard.
+func _oxygen_works(b:B):
+	var p:=Vector3(27.23,-.024,-3.72)
+	b.block(p+Y*.061,Vector3(1.87,.137,4.41),.089,COBBLE)
+	var header:=p+Y*.51-X*.694
+	b.pipe(header-Z*1.24,header+Z*1.79,.048,GREEN,9)
+	b.pipe(header+Z*1.79,header+Z*1.79-Y*.408,.048,IRON,9)
+	for j in 2:
+		var base:=p+Z*(j*1.7-.96)+Y*.134
+		var tint:=GREEN.darkened(.125) if j==0 else Color("a3a38d")
+		var ht:=1.643-.324*j
+		b.pipe(base,base+Y*.191,.61,SLATE,16)
+		b.pipe(base+Y*.182,base+Y*ht,.556,tint,20)
+		b.pipe(base+Y*ht,base+Y*(ht+.192),.554,tint.lightened(.055),20,.202)
+		b.pipe(base+Y*(ht+.18),base+Y*(ht+.228),.212,SOOT,14)
+		b.pipe(base+Y*(ht+.223),base+Y*(ht+.248),.145,IRON,12)
+		for t:float in [.2,.67,.94]:
+			var band:=base+Y*(t*ht)
+			b.pipe(band,band+Y*.043,.572,IRON if t>.22 else SLATE,20)
+		for k in [0,2,3,6]:
+			var angle:=k*.483+.204*j
+			var edge:=base+(X*cos(angle)+Z*sin(angle))*.55+Y*ht*.67
+			b.pipe(edge,edge-Y*(.14+.048*k),.012,IRON,5,.004)
+		var elbow:=header+Z*(1.7*j-.96)
+		b.pipe(elbow,elbow+X*.197,.053,GREEN,8)
+		b.pipe(elbow+X*.066,elbow+X*.117,.085,BRASS,10)
+		b.pipe(elbow,elbow+Y*.132,.018,SLATE,7)
+		b.pipe(elbow+Y*.125,elbow+Y*.151,.076,IRON,8)
+	# Bed and raised saddle of the ward's cylinder exchange trolley.
+	var dock:=p+Z*7.188
+	b.block(dock+Y*.047,Vector3(1.64,.121,2.54),.067,COBBLE)
+	for j in 3:
+		var q:=dock+Z*(j*.584-.671)+Y*.381
+		b.pipe(q-X*.493,q+X*.413,.175,SLATE if j==1 else GREEN,12)
+		b.pipe(q+X*.41,q+X*.487,.176,EDGE,12,.069)
+		b.pipe(q+X*.485,q+X*.557,.045,BRASS)
+	for s:float in [-1.,1.]:
+		var foot:=dock+X*.348*s
+		b.beam(foot-Z*1.139+Y*.161,foot+Z*1.139+Y*.161,.135,.116,SOOT)
+		for i in 4:
+			var stop:=foot+Z*(i*.584-.963)
+			b.beam(stop+Y*.2,stop+Y*.35,.081,.093,IRON)
+		var a:=foot-Z*.944+Y*.539
+		b.beam(a,a+Z*1.721,.047,.026,IRON)
+		for tip:Vector3 in [a,a+Z*1.721]:
+			b.beam(tip,tip-Y*.331,.047,.025,IRON)
+	var drain:=Vector3(25.678,-.016,-6.3)
+	for j in 4:
+		var end:=drain+Z*2.887*j
+		b.line(end,end+Z*2.827,.146,SLATE)
+		for q in 22:
+			var rib:=end+Z*(.128*q+.073)+Y*.002
+			b.line(rib-X*.062,rib+X*.062,.042,COBBLE)
+	for z in [-5.73,-1.51,2.03,5.04]:
+		var edge:=Vector3(25.496,-.015,z)
+		for j in 4:b.line(edge-X*.417*j,edge-X*(.417*j+.352),.051,STONE)
+
 func build_site(map):
 	generator.seed=87031
 	var b:=B.new()
 	b.fixed_upright=true
 	_paving(b)
+	_oxygen_works(b)
 	_surface(b)
 	_threshold(b,Vector3(.749,0.,-1.144),X,.572)
 	_threshold(b,Vector3(3.353,0.,2.56),-Z,.957)

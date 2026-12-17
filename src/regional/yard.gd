@@ -901,20 +901,25 @@ func draw_hud():
 	board._zone.origin.y=top_y
 	board.draw_set_transform_matrix(board._zone)
 	var grade:String=contract_title() if g.line_contract>=0 else Books.MODES[difficulty]+"    /    "+contract_title()
-	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
+	var free_start:bool=g.phase=="build" and g.wave==1 and g.map.equipment.get("choose_opening",false)
+	var initial:bool=free_start or (g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales)
 	if g.line_contract>=0 and g.map.id!="dock":
 		var cycle:=local_status(g)
 		board.slab(LOCAL_TOOL,board.WELL,3)
 		label(16,75,cycle,board.fit_size(cycle,Face,18,237),Paper,237)
 	else:button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
-	if g.phase=="build" and not chosen and not selected_post:
+	if free_start or (g.phase=="build" and not chosen and not selected_post):
 		var road_text:String=board.foreman_label(g)
 		if not road_text:road_text=dispatch_note()
 		if initial and g.line_contract>=0:
 			if g.challenge:road_text=contract_title()+"    /    "+LineShifts.TWISTS[board.line_index]
 			elif g.overtime:road_text="Hold the depot. Earn a stamp at Infinite waves 5, 10 and 15."
-			var target:="Hold as long as you can." if g.overtime else "Defend the depot for %d waves."%g.waves.size()
-			message=target+" Raiders take "+unit()+". At zero you lose."
+			var place:String={"siphon":"cistern","draw":"clinic","registry":"bore tank","ferry":"berth"}.get(g.map.id,"depot")
+			var target:="Hold as long as you can." if g.overtime else "Defend the %s for %d waves."%[place,g.waves.size()]
+			if free_start and not selected_post and chosen and not g.towers:
+				message="Choose ground for your first crew. Raiders take "+unit()+". At zero you lose."
+			elif not chosen and not selected_post:
+				message=target+" Raiders take "+unit()+". At zero you lose."
 		elif initial:
 			button(Rect2(270,53,123,33),KEY_D,"D   "+Books.MODES[difficulty],Paper)
 			if contracts_open and not (back or relief):button(Rect2(400,53,135,33),KEY_C,"C   "+Books.TERMS[contract],Ochre)

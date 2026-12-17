@@ -1,6 +1,6 @@
 extends SceneTree
 ## Real controllers and buttons. Only the end-of-final-wave condition
-## is supplied rather than spending eight playthroughs testing a return.
+## is supplied rather than spending a full campaign testing a return.
 func _initialize():
 	var test:=Walk.new()
 	root.add_child(test)
@@ -51,15 +51,29 @@ class Walk extends Node:
 		var empty:=tree.root.get_child_count()
 		expect(records.available(0) and not records.available(1),"First duty")
 		key(desk,KEY_LEFT)
-		expect(desk.stop==7,"Inspect the far end")
+		expect(desk.stop==Book.IDS.size()-1,"Inspect the far end")
+		await tree.process_frame
+		click(desk,"first_page")
+		expect(desk.stop==7,"Back across the fold")
+		await tree.process_frame
+		click(desk,"next_page")
+		expect(desk.stop==8,"Next page starts at The long siphon")
+		key(desk,KEY_PAGEUP)
+		key(desk,KEY_PAGEDOWN)
+		expect(desk.stop==8,"Page keys work across the fold")
+		desk.selected_stop(Book.IDS.size()-1)
+		await tree.process_frame
 		click(desk,"send")
 		expect(desk.visible and link.current==-1 and desk.notice!="","A click on a locked job never opens it")
 		key(desk,KEY_RIGHT)
-		for i in 8:
+		for i in Book.IDS.size():
 			print("Dispatching ",Book.NAMES[i])
 			expect(desk.visible and desk.stop==i and records.available(i),"Return cursor at %d"%i)
 			# A held press or release over a different post cannot launch.
-			key(desk,KEY_1+i)
+			key(desk,KEY_1+i%8)
+			if i>=8:
+				click(desk,"stop"+str(i))
+				expect(desk.stop==i,"Click preserves the full stop ID")
 			var difficulty:=Shifts.mode(i,0)
 			var count:=Shifts.count(i,0)
 			expect(desk.contract()==0 and desk.mode==difficulty,"The stop sets campaign difficulty")
@@ -91,7 +105,8 @@ class Walk extends Node:
 				var line:String=tree.dispatch_note() if link.district else board.dispatch_preview(g)
 				expect(not line.is_empty(),"Wave %d has a usable dispatch on %s"%[n,g.map.id])
 				if link.district and ticket.has("brief") and not g.inspection() and "D" not in ticket.formation:
-					expect(line==ticket.brief,"Authored hint follows the manifest on %s / %d"%[g.map.id,n])
+					if i==8 and n==1:expect("cistern" in line and "riders" in line,"Teach the shortcut before the first launch")
+					else:expect(line==ticket.brief,"Authored hint follows the manifest on %s / %d"%[g.map.id,n])
 				if ticket.has("foreman"):
 					var lead:Dictionary=g.convoy[ticket.foreman]
 					var warning:String=board.foreman_label(g)
@@ -162,7 +177,7 @@ class Walk extends Node:
 			expect(records.total()<=3*(i+1),"Fourth star requires the challenge")
 			expect(desk.visible and tree.root.get_child_count()==empty,"Detached driver and screen restored")
 			expect(previous==hashes(),"Trial never writes to Continue or physical book in tests")
-		expect(records.total()>=8 and records.total()<=24,"Best three stamps per stop")
+		expect(records.total()>=Book.IDS.size() and records.total()<=3*Book.IDS.size(),"Best three stamps per stop")
 		# Clearing a stop unlocks both additional orders on that stop alone.
 		click(desk,"challenge")
 		expect(desk.challenge and not desk.infinite,"Mouse selects Challenge")
@@ -175,9 +190,12 @@ class Walk extends Node:
 		key(desk,KEY_P)
 		expect(desk.contract()==0,"P returns to Campaign")
 		# A pause return is permitted on each controller in every contract.
-		for sample in [[0,0],[2,1],[3,2],[6,1],[7,2]]:
+		for sample in [[0,0],[2,1],[3,2],[6,1],[7,2],[8,1],[9,2],[10,1],[11,2]]:
 			var i:int=sample[0]
 			var contract:int=sample[1]
+			if not desk.controls.has("stop"+str(i)):
+				key(desk,KEY_PAGEUP if i<8 else KEY_PAGEDOWN)
+				await tree.process_frame
 			click(desk,"stop"+str(i))
 			expect(desk.contract()==0,"Changing stops returns to Campaign")
 			key(desk,[KEY_P,KEY_C,KEY_I][contract])
@@ -202,7 +220,7 @@ class Walk extends Node:
 			expect(desk.visible and desk.stop==i and link.current==-1,"Pause returns to its own stop")
 		# Resume the actual defence on both controller types. Save on wave
 		# five, then lose the sixth before returning to the regional record.
-		for i in [1,6]:
+		for i in [1,6,9,11]:
 			desk.selected_stop(i)
 			desk.issue()
 			for j in 4:await tree.process_frame

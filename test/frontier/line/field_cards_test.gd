@@ -23,8 +23,11 @@ func _measure(g,t:Dictionary,quote:Dictionary,fork:bool,side:int,tip:int):
 	expect(code+"  "+part in heading and code+"  "+part in title,"Wrong equipment tag")
 	if fork:expect(title.begins_with("LEFT · Q" if side==0 else "RIGHT · E"),"Wrong side or key")
 	expect(code+"  "+part in Offer.receipt(g,t,t.stage_cost),"Stale receipt")
-	for k in ["stage","level","branch","damage","rate","range","radius","stage_cost","refund","training","hands","teeth","wind","crossings","practice","summary"]:
+	for k in ["stage","level","branch","damage","rate","range","radius","stage_cost","refund","training","hands","teeth","wind","crossings","cabs","cross","force","arrival_double","practice","summary"]:
 		if k=="teeth" and t.type=="comb":continue # Remaining strip uses, not blade capacity.
+		if k=="wind" and t.type=="ball":
+			expect(t.wind==0.,"No swing in progress while fitting the post")
+			continue # The ball counts down a swing. Blade crew uses wind as a stat.
 		expect(t.get(k)==quote.get(k),"Installed "+k+" differs from preview")
 	var power:=("%d×"%t.hands if t.has("hands") else "")+str(t.damage)+" hit"
 	if t.damage:expect(t.summary.begins_with(power),"Hit differs from installed base power")

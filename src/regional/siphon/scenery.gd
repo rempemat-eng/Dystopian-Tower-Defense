@@ -103,8 +103,17 @@ func _fd_finish(batch,path:Array,layer:float):
 	var run:Vector2=Site.BRAKE[-2].direction_to(p)
 	_FDWear.stripe(batch,_v(p-run*1.48,.038),_v(p-run*.88,.038),.067,Color("ba945a"))
 
+# Record the timbers while fitting the supply line. Their positions
+# include the small individual bends and offsets chosen by the fitter.
+class PipeYard extends Batch:
+	var supports:Array[Vector3]=[]
+	var fitting:=false
+	func beam(a:Vector3,b:Vector3,w:float,d:float,c:Color):
+		if fitting and a.y<0. and b.y>0.:supports.append(a)
+		super(a,b,w,d,c)
+
 func build_site(map):
-	var b:=Batch.new()
+	var b:=PipeYard.new()
 	b.fixed_upright=true
 	var rock=preload("res://src/geology.gd").new(849)
 	var r:=RandomNumberGenerator.new()
@@ -121,6 +130,7 @@ func build_site(map):
 		[Vector2(-17.73,-8.09),Vector2(-16.42,-6.58),Vector2(-14.19,-6.09),Vector2(-12.11,-5.32),Vector2(-11.78,-2.58)],
 		[Vector2(-11.59,.13),Vector2(-10.69,1.96),Vector2(-8.16,2.88),Vector2(-3.22,3.63),Vector2(-.46,5.69),Vector2(2.37,6.17)],
 		[Vector2(24.66,-5.57),Vector2(18.52,-5.37),Vector2(15.93,-3.16),Vector2(14.24,1.33),Vector2(15.13,4.02),Vector2(18.87,5.44)]]
+	var soil_start:=b.verts.size()
 	var sampled:={}
 	for j in 50:
 		for i in 80:
@@ -142,6 +152,7 @@ func build_site(map):
 				var silt:=1.-smoothstep(.08,1.366,nearest+.4*v)
 				b.colors[k]=Color("714833").lerp(Color("c3986c"),pale-.24*silt)
 				sampled[p]=b.colors[k]
+	var soil_end:=b.verts.size()
 	for i in [6,7,8]:
 		var datum:Array=Site.WORKS[i]
 		var dir:=X.rotated(Y,datum[3])
@@ -176,6 +187,7 @@ func build_site(map):
 	glass=West.meter(b,PIN,Vector3(24.57,.0,8.03),Color("5aa49a"))
 	add_child(glass)
 	# Pressurised line west of the flume, buried at the carriageway.
+	b.fitting=true
 	for branch in Header.SUPPLY.slice(1):
 		var feed:Array=branch.duplicate()
 		if feed.front()==Header.SUPPLY[2].front():
@@ -186,6 +198,8 @@ func build_site(map):
 			feed[-1]=Header.NOZZLE+Vector2(.16,.017)
 		for j in range(1,feed.size()):
 			b.supply(_v(feed[j-1],.33),_v(feed[j],.33),.125,-.022,MAIN)
+	b.fitting=false
+	_footings(b,soil_start,soil_end)
 	_buffers(b)
 	_recirc(b)
 	var tip:=_v(Header.NOZZLE)
@@ -245,6 +259,46 @@ func build_site(map):
 	shade=preload("res://src/rigs.gd")._shadow_mesh()
 	shade.hide()
 	add_child(shade)
+
+# Darken the original ground vertices under fixed plant. No transparent
+# decal, extra material or extra shadow pass. A repaired rack leaves a
+# faint stain where the spare lengths rested even after it moves away.
+func _footings(b:PipeYard,start:int,end:int):
+	var pads:Array[Rect2]=[]
+	for i in [1,2,4]:
+		var entry:Array=Site.WORKS[i]
+		var reach:Vector2=entry[2]
+		if i==1:reach.y=.709
+		pads.append(Rect2(entry[1]-reach,reach*2.))
+	var sole:=Vector2(SHAFT.x+.328,SHAFT.z-.229)
+	pads.append(Rect2(sole-Vector2(1.195,.515),Vector2(2.39,1.03)))
+	for pos in [Vector2(-24.16,.584),Vector2(-4.398,2.927),Vector2(21.42,3.36),Vector2(-1.951,3.111)]:
+		pads.append(Rect2(pos-Vector2(.72,.36),Vector2(1.44,.72)))
+	var shades:={}
+	for i in range(start,end):
+		var v:=b.verts[i]
+		if not shades.has(v):
+			var at:=Vector2(v.x,v.z)
+			var gap:=maxf(0.,at.distance_to(Site.WORKS[3][1])-1.79)
+			for pad in pads:
+				gap=minf(gap,at.distance_to(at.clamp(pad.position,pad.end)))
+			shades[v]=b.colors[i].darkened(.38*(1.-smoothstep(.0,.88,gap)))
+		b.colors[i]=shades[v]
+	# Little iron-oxide fans at the actual trestle feet. The ground is
+	# at -0.026 and the service drives above this lip take precedence.
+	for foot in b.supports:
+		var p:=Vector3(foot.x,-.021,foot.z)
+		var width:=.198+.027*sin(p.x*2.39)
+		var reach:=.214+.032*cos(p.z*3.31)
+		for i in 8:
+			var a:=i*TAU/8.
+			var q:=p+Vector3(width*cos(a),0.,reach*sin(a))
+			var z:=p+Vector3(width*cos(a+PI/4),0.,reach*sin(a+PI/4))
+			b.triangle(p,q,z,Color("3f2d24"))
+			b.colors[-1]=Color("876045")
+			b.colors[-2]=Color("876045")
+		b.triangle(p+Y*.001+Z*.102-X*.054,p+Y*.001+Z*.122+X*.089,
+			p+Y*.001+Z*(reach+.141)+X*.113,Color("945336"))
 
 # The cab clears the gate before the nose crosses the apron. The
 # manifold and hose stand beyond the longest intact tractor's front.

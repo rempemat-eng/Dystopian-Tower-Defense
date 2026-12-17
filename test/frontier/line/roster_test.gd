@@ -54,7 +54,7 @@ func verify():
 	expect(not page.visible and not page.open(records,7),"No preview of an unissued order")
 	expect(page.open(records,0) and page.order.size()==3,"Order on arrival")
 	await picture("PassOrder")
-	expect(page.controls.size()==25 and "bell" not in page.controls and "block" not in page.controls,"Three slots and nineteen crew options")
+	expect(page.controls.size()==Book.ISSUE.size()+page.order.size()+3 and "bell" not in page.controls and "block" not in page.controls,"Three slots and active crews")
 	tap("slot2")
 	tap("grit")
 	expect(page.notice!="" and page.order==records.loadout(0),"Cannot assign an unreached crew")
@@ -64,13 +64,13 @@ func verify():
 	expect(page.order==["repeater","winch","mortar"],"Exchange occupied slots")
 	key(KEY_ESCAPE)
 	expect(not page.visible and closed==1 and records.loadout(0)==records.defaults(0),"Cancel leaves the signed order intact")
-	for i in 7:records.results[Book.IDS[i]]={"Standard":Vector2i(2,12)}
+	for i in Book.IDS.size()-1:records.results[Book.IDS[i]]={"Standard":Vector2i(2,12)}
 	for node in [0,1]:expect(records.buy("scale",node),"Train a local")
 	expect(page.open(records,6) and page.order.size()==6,"Six slots at the dock")
 	await picture("DockOrder")
 	key(KEY_2)
 	await picture("TrainedOrder")
-	expect(page.controls.size()==28,"All slot buttons")
+	expect(page.controls.size()==Book.ISSUE.size()+page.order.size()+3,"All slot buttons")
 	for button in page.controls:
 		var r:Rect2=page.controls[button]
 		expect(r.size.x>25 and r.size.y>28,"Useful click area "+button)
