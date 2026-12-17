@@ -45,45 +45,45 @@ const LOCK:=[
 		"Collect the loose cart to deny the Lock dredger a tow."]]
 
 const MILL:=[
-	["Rolls off the loom",.75,1.18,3.83,"hvdl DRb HLV hdvRs DbLB rRb",
+	["Rolls off the loom",.75,1.08,3.67,"hvdl DRb HLV hdvRs DbLB rRD",
 		"Stop a Patch balloon before it repairs its Bowser."],
-	["Wet hides",1.04,1.19,3.73,"Dhvbr hdvRs HVdrD NLbrd NDbL rBrB",
+	["Wet hides",1.07,1.18,3.73,"Dhvbr hdbRs HRdrD NLbrd NDbL rBrB",
 		"Place a post between the long road’s two passes."],
-	["Bone dry",1.21,1.28,4.21,"nrrB bRbR DRbd bdzr ldrDd RbL Rdr bdBR",
+	["Bone dry",1.38,1.10,3.85,"nrrB NrLR DRbd bdzr ldrDd RbL RDr bdBR",
 		"Target the Skin cart before the riders start a queue."],
-	["The porter’s cut",1.56,1.17,4.07,"drbB DHV brDrb hvrsdr rDrb rrdb bRrb",
+	["The porter’s cut",1.49,1.08,3.92,"drbB DHV brDrb hvrsdr rDrb rrdb bRrb",
 		"Catch the drays returning behind the balloon."],
 	["Belt slip",1.81,1.22,4.13,"Rbrbd hdrs Dnrd DDbR brDLB brNd RbD",
 		"Catch both drays before the Felt carrier enters the court."],
-	["The back stair",2.1,1.09,4.28,"bDr bRB HVbr nddbr brBR BdDbr rhvd rrn DRR",
-		"Stop the second balloon before it repairs the return Bowser."],
-	["Offcuts",2.29,1.26,4.03,"zbnr lrrb nhvs DbrD nddbr brBR BdDbr nbs DbD rDbr",
-		"Watch the court when the first drays follow the balloon."],
-	["Unpaid toll",2.49,1.14,4.19,"brHVS ddlsd BDRbd rozDL Lrrb dDb DRbb Rbr ddR",
+	["The back stair",2.10,1.04,3.99,"bDr bRB HVbr nddbr brBR BdDbr rhbd rrn DRR",
+		"Aim at the balloon before the second Bowser arrives."],
+	["Offcuts",2.24,1.17,3.85,"zbnr lrrb nhbs DbrD nddbr brBR BdDbr nbs DbD rDbr",
+		"Cover the court when the first drays pass the Bowser."],
+	["Unpaid toll",2.49,1.14,3.96,"brHVS ddlsd BDRbd rozDL Lrrb dDb DRbb Rbr ddR",
 		"Target the Road boss as two carriers take the court."],
-	["The master fuller",2.32,1.04,3.97,"nrrD dDRb LDDr hvrbs nrs HVSb dRrDD Ldrrb rRD",
+	["The master fuller",2.32,1.04,3.72,"nrrD dDRb LDDr hvrbs nrs HVSb dRrDD Ldrrb rRD",
 		"Strip the foreman’s Felt carrier before the first blind."],
-	["Paper ration",2.12,1.17,4.32,"Rbrb brB rBrb bRrb drBR bbrb rBRr brrb",
+	["Paper ration",2.24,1.08,3.87,"RbrD brB rBrb bRrb drBR bbrb rBRr brrD",
 		"Cover both roads as Runners slip into the junction."],
-	["Under felt",2.96,1.08,4.27,"rdnDR rDddr lDBrb nHVSd rdBr rbDdR brDB nrbr dbrR",
+	["Under felt",2.96,1.08,3.9,"rdnDR rDddr lDBrb nHVSd rdBr rbDdR brDB nrbr dbrR",
 		"Strip the Felt carrier before it shields the next cab."],
-	["Thin bleach",3.24,1.1,4.17,"rDbD rozn bddD NrRbN hvbR sDnrb ddRDb brdr RbrD",
+	["Thin bleach",3.24,1.1,3.81,"rDbD rozn bddD NrRbN hvbR sDnrb ddRDb brdr RbrD",
 		"Stop the Skin carts before they can unfold spare bags."],
-	["Changing light",3.32,.98,4.27,"DrlbD hvdSD HVSbr nDrDb dLDrr LrbD bDD ndrb",
+	["Changing light",3.32,.98,3.94,"DrlbD hvdSD HVSbr nDrDb dLDrr LrbD bDD ndrb",
 		"Cover the junction so drays from both roads come close."],
-	["Picker patrol",3.54,1.11,4.16,"dbrsR brDD DnrR brhbS rsDr rNrDB DDrrL brdb Dbrd",
+	["Picker patrol",3.54,1.11,3.86,"dbrsR brDD DnrR brhbS rsDr rNrDB DDrrL brdb Dbrd",
 		"Bank the wreck before a Picker drops its hook."],
-	["Calender rolls",3.77,1.04,4.29,"ldbdr hvbDn nDrB HDRrb Drrn DZrRB hrBd bdrDd brrD",
+	["Calender rolls",3.77,1.04,3.89,"ldbdr hvbDn nDrB HDRrb Drrn DZrRB hrBd bdrDd brrD",
 		"Watch for the second Bowser on the long road."],
-	["Covered escort",3.8,.97,4.26,"rzdDR HVdDb rDlsb RRrrr HOZLb BDrr nnbr brbr",
+	["Covered escort",3.8,.97,3.88,"rzdDR HVdDb rDlsb RRrrr HOZLb BDrr nnbr brbr",
 		"Guard the lower blind as the Road boss takes the court."],
-	["Last drying",3.64,1.08,4.09,"rdBr rrbd nbDrr bBDb rdRb lrsr bbDrn bbz rbbr",
+	["Last drying",3.64,1.08,3.79,"rdBr rrbd nbDrr bBDb rdRb lrsr bbDrn bbz rbbr",
 		"Cover the court and let the Rag picker strip the lone carrier."],
-	["Pulp and dye",4.24,.95,4.27,"LDbdr drsBn nrrlr hvrBS llrddb rndDd hvsr dbRdd rDBr",
+	["Pulp and dye",4.24,.95,3.91,"LDbdr drsBn nrrlr hvrBS llrddb rndDd hvsr dbRdd rDBr",
 		"Keep the Rag picker on the long road against the double roll."],
-	["Turn the cloth",4.37,.93,4.2,"HVnrr bdrlr rDdrh nrLrr hozr LddrD hrbd Dbrdr",
+	["Turn the cloth",4.37,.93,3.81,"HVnrr bdrlr rDdrh nrLrr hozr LddrD hrbd Dbrdr",
 		"Cut down the court escort before the return traffic arrives."],
-	["Last impression",3.72,.93,4.29,"rLbD bbrr hdvsR DRdlr ldFRb NDrrs BHVdr bdnD",
+	["Last impression",3.72,.93,3.99,"rLbD bbrr hdvsR DRdlr ldFRb NDrrs BHVdr bdnD",
 		"Use quick shots if the Felt press gains four layers."]]
 
 static func apply(g):
@@ -110,3 +110,12 @@ static func apply(g):
 			for letter in manifest:wave.grades+="1" if letter!=letter.to_lower() else "0"
 		if g.waves.size()==10:wave.foreman="l" if mill else "t"
 		g.waves.append(wave)
+	if not mill:
+		# A courier rides the tail of each working group while the
+		# table empties. Pull the next group up so the late waves keep
+		# their pace and the last six flights keep their original shape.
+		for i in 16:
+			var dispatch:Dictionary=g.waves[i]
+			dispatch.formation=dispatch.formation.replace(" ","b ")
+			dispatch.spacing*=1.08
+			dispatch.gap-=1.39

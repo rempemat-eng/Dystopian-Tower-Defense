@@ -127,7 +127,7 @@ class Director extends Node:
 			if not station.district:return fail("No eastern dispatch")
 			app=tree
 			app.live=false
-			app.quality.configure(1,false)
+			app.quality.configure(2 if shot=="brief" else 1,false)
 			app._apply_preset()
 			game=app.g
 			board=app.board
@@ -137,7 +137,7 @@ class Director extends Node:
 			if not app:return fail("No western dispatch")
 			app.set_process(false)
 			app.set_process_input(false)
-			app.quality.configure(1,false)
+			app.quality.configure(2 if shot=="brief" else 1,false)
 			app._apply_graphics()
 			game=app.game
 			board=app.overlay
@@ -145,20 +145,32 @@ class Director extends Node:
 		app.cursor=Vector2(-999,-999)
 		board.set_process(false)
 		pilot=Runs.pilot(game,at)
+		if shot=="brief":
+			if at!=0:return fail("Briefing comparison uses Deadwater Pass")
+			# Reproduce the original wave-nine photo after a cold replay seek.
+			if not advance_to(spans[mid],false):return fail("Missing start of briefing")
+			if game.phase!="build" or game.wave!=mid:return fail("Expected a pre-wave briefing")
+			pilot.prepare(game,true)
+			if not settle():return fail("Incomplete post in briefing")
+			if not await snapshot("Brief",Vector2(-4.,-.5)):return fail("Briefing photo")
+			tick=0
+			if not game.start_wave() or not advance_to(marks[mid]-30):return fail("Missing convoy")
+			for i in 5:play(6)
+			var mid_cab:=lead(game,true)
+			if not mid_cab or not checked_posts():return fail("Incomplete foreman photo")
+			if not await snapshot("Foreman",Vector2(mid_cab.x,mid_cab.z)*.76):return fail("Foreman photo")
+			print("Captured ",site," brief")
+			tree.quit()
+			return
 		if shot in ["whole","front","stills"]:
 			for n in [1,mid,last]:
 				if not advance_to(marks[n]-18):return fail("Lost campaign before photo")
 				for i in 3:play(6)
 				var cab:Dictionary=lead(game,n==mid) if n!=1 else (game.enemies.front() if game.enemies else {})
 				if not cab:return fail("Marked vehicle missing on wave "+str(n))
-				lock_view(Vector2(cab.x,cab.z)*.76)
-				board.snap_counters()
-				board.queue_redraw()
-				await tree.process_frame
-				await RenderingServer.frame_post_draw
-				var png:Image=window.get_texture().get_image()
 				var label:String="Opening" if n==1 else "Midpoint" if n==mid else "Final"
-				if png.get_size()!=SIZE or png.save_png(out.path_join(label+".png"))!=OK:return fail("Cannot write native frame")
+				if not checked_posts():return fail("Post still under construction at "+label)
+				if not await snapshot(label,Vector2(cab.x,cab.z)*.76):return fail("Cannot write native frame")
 				print(label," ",game.wave," ",cab.type,"   at ",cab.x," ",cab.z)
 			if shot=="stills":
 				print("Captured ",site," stills")
@@ -223,7 +235,34 @@ class Director extends Node:
 		if tick%6==0:pilot.act(game,true,tick/6)
 		return true
 
-	func advance_to(target:int)->bool:
+	func snapshot(label:String,point:Vector2)->bool:
+		lock_view(point)
+		board.snap_counters()
+		board.queue_redraw()
+		await tree.process_frame
+		await RenderingServer.frame_post_draw
+		var png:Image=tree.root.get_texture().get_image()
+		return png.get_size()==SIZE and png.save_png(out.path_join(label+".png"))==OK
+
+	func checked_posts()->bool:
+		if east:return true # Eastern yards use complete assemblies on spawn.
+		for post in game.towers:
+			var rig=app.rigs.instances.get(-post.id)
+			if not rig or rig.level!=post.level or not rig.head or not rig.head.is_visible_in_tree():return false
+			if rig.temporary or rig.head.material_override.shader==app.rigs.INSTALL:return false
+		return true
+
+	func settle()->bool:
+		if east:return true
+		# The simulation can skip eight waves without submitting one frame.
+		# First sight of a post starts its .324 s construction mask. Submit
+		# both endpoints before photographing, without advancing the game,
+		# skipping real purchases or changing the player's animations.
+		app.rigs.sync(game,app.clock-.4)
+		app.rigs.sync(game,app.clock)
+		return checked_posts()
+
+	func advance_to(target:int,settled:=true)->bool:
 		while now<target:
 			if not begin():return false
 			var n:=mini(target-now,6)
@@ -233,7 +272,7 @@ class Director extends Node:
 			else:app.clock+=n/60.
 			tick+=n
 			now+=n
-		return true
+		return not settled or settle()
 
 	func play(ticks:int)->bool:
 		while ticks:

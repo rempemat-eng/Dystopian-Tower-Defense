@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # From the imported project root, under e.g. xvfb-run -a -s '-screen 0 1920x1080x24'.
-# bash test/frontier/line/film.sh mill /tmp/mill [wave or final] [whole|front|back|stills|join]
+# bash test/frontier/line/film.sh mill /tmp/mill [wave or final] [whole|front|back|stills|brief|join]
 set -euo pipefail
 site=${1:?campaign stop id}
 out=${2:?output directory}
@@ -16,7 +16,7 @@ case "$shot" in
         ffmpeg -nostdin -v error -y -f concat -safe 0 -i join.txt -c:v copy -c:a aac -b:a 224k -movflags +faststart Play.mp4
         ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames Play.mp4
         exit ;;
-    whole|front|back|stills) ;;
+    whole|front|back|stills|brief) ;;
     *) echo "Choose whole, front, back, stills or join." >&2; exit 2 ;;
 esac
 tmp=$(mktemp -d)
@@ -33,13 +33,13 @@ CFG
 export XDG_DATA_HOME="$tmp/profile"
 log="$out/$site-$shot.log"
 movie=()
-if [[ "$shot" != stills ]]; then movie=(--write-movie "$tmp/play.avi"); fi
+if [[ "$shot" != stills && "$shot" != brief ]]; then movie=(--write-movie "$tmp/play.avi"); fi
 "${GODOT:-godot}" --path "$tmp/stage" --windowed --resolution 1920x1080 --position 0,0 --audio-driver Dummy \
     --fixed-fps "$fps" "${movie[@]}" -s test/frontier/line/live_film.gd -- "$site" "$out" "$wave" "$shot" "$fps" \
     2>&1 | tee "$log"
 grep -q "^Captured $site " "$log"
 if grep -E "ERROR:" "$log" | grep -v "resources still in use at exit"; then exit 1; fi
-if [[ "$shot" == stills ]]; then exit; fi
+if [[ "$shot" == stills || "$shot" == brief ]]; then exit; fi
 name=Play
 audio=(-c:a aac -b:a 224k)
 if [[ "$shot" != whole ]]; then name="Play-$shot"; audio=(-c:a alac); fi
