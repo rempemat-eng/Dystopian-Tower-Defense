@@ -71,6 +71,7 @@ static func _belt(b,p:Vector3,n:int,axis:Vector3):
 		b.pipe(pin-X*.045,pin+X*.042,.016,BRASS,8)
 		b.pipe(pin+X*.042,pin+X*.074,.013,OX,8,.006)
 		b.pipe(pin-X*.021,pin-X*.002,.019,GUN,8)
+	if n==1:return
 	var end:=p+axis*((n-1)*.038)
 	b.beam(p-X*.009,end-X*.009,.017,.022,GUN)
 
@@ -155,24 +156,77 @@ static func _nest(post,b,n:int,q:bool,e:bool):
 				b.pipe(center-v*.153,center+v*.153,.079,[HIDE,DUST,Color("9c845e")][j%3],11,.071)
 				b.pipe(center+v*.143,center+v*.166,.044,HIDE,9,.022)
 				b.beam(center-v*.131+Z*.073*d,center+v*.129+Z*.073*d,.01,.013,DUST)
-	if q:
-		for d:float in BOTH:
-			var end:=well+Z*.41*d
-			b.beam(end-Y*.029,end+Y*.275,.039,.056,GUN)
-			b.beam(end-Y*.029,end-Z*.132*d+Y*.009,.039,.056,TRIM)
-			b.pipe(end+Y*.269-X*.089,end+Y*.269+X*.089,.053,BRASS,10)
-		b.block(well+Y*.28,Vector3(.172,.043,.795),.006,GREEN)
-		_belt(b,well+Y*.322-Z*.385,21,Z)
-		_belt(b,well+Y*.292+Z*.467,9,-Y)
-	if e:
-		for d:float in BOTH:
-			var rim:=well+Z*.473*d
-			b.beam(rim-Y*.305,rim+Y*.396,.193,.063,HAMMER)
-			b.beam(rim-Y*.047,rim+Y*.026,.196,.071,TRIM)
-			b.beam(rim-Y*.313,rim-Z*.201*d-Y*.177,.051,.056,GUN)
-			for k in 3:
-				var slit:=rim+X*.044+Y*(.198+.058*k)
-				b.block(slit,Vector3(.035,.021,.148),.004,GUN)
+	if q:_belt_tray(b,well)
+	if e:_shutters(b,well)
+
+static func _belt_tray(b,well:Vector3):
+	# Cantilever the supply roll from the two magazine-shelf bearers.
+	# The linked belt runs around the outboard roller and doubles back
+	# across the pans. Its whole path sits below the firing line.
+	var spindle:=well+X*.208+Z*.202+Y*.041
+	var guide:=spindle-Z*.612+Y*.148
+	for end:Vector3 in [spindle,guide]:
+		var anchor:=well+Z*(end.z*.71)
+		b.beam(anchor,end-X*.133,.058,.057,GUN)
+		b.beam(anchor-Y*.192,end-X*.133,.052,.048,HAMMER)
+		b.pipe(end-X*.15,end+X*.092,.038,GUN,12)
+	_drum(b,spindle,.272,OX)
+	b.pipe(guide-X*.09,guide+X*.092,.124,GUN,16)
+	b.pipe(guide+X*.091,guide+X*.11,.088,HAMMER,12)
+	b.pipe(guide+X*.109,guide+X*.131,.041,BRASS,8)
+	var start:=spindle+Y*.293
+	b.block(start-Z*.306-Y*.045,Vector3(.16,.05,.614),.011,GREEN)
+	_belt(b,start,17,-Z)
+	for i in range(1,7):
+		var a:=i*PI/12.
+		var radial:=Y*cos(a)-Z*sin(a)
+		var link:=guide+radial*.145
+		_belt(b,link,1,-Y)
+	# Roll the belt onto the inner return tray, then feed it back to
+	# the loading station on the near corner of the parapet.
+	var turn:=guide-Z*.145
+	var inner:=turn-X*.208
+	b.pipe(turn-X*.25,turn+X*.074,.046,HAMMER,10)
+	b.beam(well-Z*.298,inner,.05,.046,GUN)
+	b.block(well+Y*.28-Z*.089,Vector3(.172,.043,.915),.008,GREEN)
+	for i in 6:
+		var a:=i*PI/12.
+		_belt(b,inner+Y*(.133*sin(a))+Z*(.133-.133*cos(a)),1,Z)
+	_belt(b,well+Y*.322-Z*.419,22,Z)
+	b.pipe(well+Y*.27+Z*.38-X*.083,well+Y*.27+Z*.38+X*.083,.051,GUN,10)
+	b.beam(well+Z*.306,well+Y*.27+Z*.38,.054,.046,HAMMER)
+	_belt(b,well+Y*.30+Z*.45,9,-Y)
+
+static func _shutters(b,well:Vector3):
+	# Folded armour shields the pans on three sides. The slides pivot
+	# on the shelf ends, leaving the feed accessible from the deck.
+	for d:float in BOTH:
+		var rim:=well+Z*.473*d
+		b.beam(rim-Y*.305,rim+Y*.396,.193,.063,HAMMER)
+		b.beam(rim-Y*.047,rim+Y*.026,.196,.071,TRIM)
+		b.beam(rim-Y*.313,rim-Z*.237*d,.051,.056,GUN)
+		var pin:=rim+X*.113
+		b.pipe(pin-Y*.248,pin+Y*.381,.043,GUN,12)
+		for h:float in [-.178,.244]:
+			b.pipe(pin+Y*h,pin+Y*(h+.092),.054,OX,10)
+		var side:=pin+X*.049-Z*.241*d
+		# Overlapping louvres with a deep rolled edge. Stagger the
+		# leaves so the centre join closes against a solid backing.
+		b.block(side+Y*.052,Vector3(.057,.634,.449),.006,GREEN)
+		for i in 3:
+			var lo:=side-Y*.209+Y*.195*i
+			var hi:=lo+Y*.198+X*.048
+			b.beam(lo,hi,.049,.446,HAMMER if i==2 else GREEN)
+			b.beam(hi,hi+Y*.034,.056,.448,DUST if i==2 else GUN)
+			for k:float in BOTH:
+				var lug:=hi+Z*.157*k-Y*.046
+				b.pipe(lug,lug+X*.044,.018,BRASS,8)
+		b.block(side+Y*.367-X*.075,Vector3(.286,.056,.445),.016,HAMMER)
+		b.block(side+Y*.327-X*.016,Vector3(.243,.038,.44),.009,TRIM)
+		b.pipe(side-Z*.204*d-Y*.211,side-Z*.204*d+Y*.39,.027,GUN,8)
+		for k in 3:
+			var slit:=rim+Z*.033*d+Y*(.185+.057*k)
+			b.block(slit,Vector3(.131,.021,.013),.004,GUN)
 
 static func _pitch(b,n:int,q:bool,e:bool):
 	# A service bowser with a capped sight gauge feeds the burner.

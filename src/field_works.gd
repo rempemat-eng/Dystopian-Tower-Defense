@@ -50,7 +50,7 @@ static func _run(b,path:Array,r:float,metal:Color):
 
 static func _spares(b,stage:int):
 	# Two forked sleepers reach past the sweep of the rotating service
-	# step (0.86 m). Keep the discs and the narrow vertical bottle on
+	# step (0.86 m). Keep the discs and the saddle tank on
 	# the outboard face so the step can pass at every bearing.
 	for h:float in [.065,.234]:
 		var bar:=Vector3(.949,.086,h)
@@ -71,8 +71,18 @@ static func _spares(b,stage:int):
 		var heel:=Vector3(.948,.116,-.202)
 		b.block(heel-Y*.046,Vector3(.167,.109,.211),.024,IRON)
 		b.beam(heel-Y*.05,heel-Y*.05-X*.373,.072,.073,STEEL)
-		Stock.flask(b,heel,.316,.082,GUIDE)
-		_run(b,[heel+Y*.352,heel+Y*.399,heel+Y*.399-Z*.118,heel+Y*.041-Z*.118,heel+Y*.041-Z*.08],.014,RUBBER)
+		# A low saddle tank clears the underside of the moving chain rail.
+		var vessel:=heel+X*.111+Y*.284-Z*.11
+		b.beam(heel,vessel,.102,.119,STEEL)
+		b.beam(heel-X*.164,heel-X*.031-Z*.148,.093,.079,STEEL)
+		b.beam(heel-X*.031-Z*.148,vessel-Z*.081,.096,.087,LEAD)
+		b.pipe(vessel-Z*.205,vessel+Z*.211,.156,GUIDE,18)
+		for side:float in BOTH:
+			var band:=vessel+Z*.152*side
+			b.pipe(band-Z*.023,band+Z*.023,.168,HEMP,18)
+		b.pipe(vessel+Y*.145,vessel+Y*.193,.069,BRASS,10)
+		b.pipe(vessel+Z*.21,vessel+Z*.238,.099,STEEL,14)
+		_run(b,[vessel+Z*.23,vessel+Z*.261,vessel+Z*.261-Y*.126,heel],.022,RUBBER)
 
 static func _shield(b,full:bool):
 	# The second cowl brackets the outboard ends of the twin axle.
@@ -113,15 +123,16 @@ static func _shield(b,full:bool):
 static func _lubricator(b,full:bool):
 	# Twin sight glasses let the sawyer check flow to both sides of the chain.
 	var foot:=Vector3(.016,.272,0.)
-	b.block(foot+Y*.033,Vector3(.296,.066,.223),.012,IRON)
+	b.block(foot+Y*.033,Vector3(.296,.066,.352),.012,IRON)
 	for side:float in BOTH:
-		var pot:=foot+Y*.066+Z*.069*side
-		b.pipe(pot,pot+Y*.174,.063,BRASS,14)
-		b.pipe(pot+Y*.028,pot+Y*.132,.065,Color("a2682e"),14)
-		b.pipe(pot+Y*.174,pot+Y*.217,.052,IRON,8)
+		var pot:=foot+Y*.066+Z*.094*side
+		b.pipe(pot,pot+Y*.292,.085,BRASS,14)
+		b.pipe(pot+Y*.028,pot+Y*.239,.087,Color("a2682e"),14)
+		b.pipe(pot+Y*.292,pot+Y*.348,.077,IRON,8)
+		b.pipe(pot+Y*.346,pot+Y*.374,.052,EDGE,8)
 		var lead:=pot+Y*.024+X*.049
 		_run(b,[lead,lead+X*.181,lead+X*.26-Y*.095],.017,STEEL)
-	b.beam(foot+Y*.177-Z*.14,foot+Y*.177+Z*.14,.147,.047,LEAD)
+	b.beam(foot+Y*.273-Z*.193,foot+Y*.273+Z*.193,.18,.048,LEAD)
 
 	if full:
 		# Back stroke • a guarded depth roller ahead of the oiler keeps
@@ -166,13 +177,16 @@ static func _mill(b,stage:int,path:int):
 		b.pipe(platen+X*.042,platen+X*.042+Y*.291,.075,BRASS,16)
 		b.block(platen+Y*.277,Vector3(.168,.102,.596),.012,IRON)
 	elif path==1:
-		var lip:=roll+Y*.536
-		b.beam(lip-X*.115,lip+X*.107+Y*.253,.493,.044,STEEL)
+		# A covered incline keeps the returned cloth clear of the rollers.
+		var lip:=roll+Y*.52
+		var nose:=lip+X*.227+Y*.459
+		b.beam(lip-X*.072,nose,.52,.048,STEEL)
 		for s:float in BOTH:
-			var edge:=lip+Z*.232*s
-			b.beam(edge-Y*.153,edge+X*.107+Y*.283,.057,.077,GUIDE)
-			b.beam(edge-X*.115,edge-Y*.153,.038,.047,IRON)
-		b.beam(lip+X*.107+Y*.253-Z*.267,lip+X*.107+Y*.253+Z*.267,.058,.068,HEMP)
+			var edge:=Z*.248*s
+			b.beam(lip+edge-Y*.148,nose+edge+Y*.03,.075,.078,GUIDE)
+			b.beam(lip+edge-X*.072,lip+edge-Y*.148,.038,.047,IRON)
+		b.pipe(nose-Z*.279,nose+Z*.279,.062,HEMP,12)
+		b.beam(nose+X*.034-Z*.127,nose+X*.051-Z*.127-Y*.247,.142,.022,Color("844659"))
 
 static func _measure(b,stage:int,path:int):
 	var heel:=Vector3(.825,.146,.142)
@@ -202,13 +216,15 @@ static func _measure(b,stage:int,path:int):
 			b.pipe(cap+Y*.124,cap+Y*.127,.081,RUBBER,14)
 		b.block(heel-Z*.212+Y*.746,Vector3(.192,.082,.327),.012,GUIDE)
 	elif path==1:
-		var hub:=heel+Y*.637+Z*.052
-		b.beam(heel+Y*.375,hub,.086,.074,IRON)
-		b.pipe(hub-Z*.114,hub+Z*.114,.063,BRASS,14)
-		for j in 14:
-			var radial:=Y.rotated(X,TAU*j/14.)
-			b.pipe(hub+radial*.223,hub+radial.rotated(X,TAU/14.)*.223,.029,GUIDE,7)
-			if j%2==0:b.beam(hub,hub+radial*.212,.024,.025,STEEL)
+		# A forward-facing handwheel opens the outlet below the balance.
+		var hub:=heel+Y*.796+Z*.227+X*.144
+		b.beam(heel+Y*.334,hub-Z*.089,.108,.109,IRON)
+		b.pipe(hub-Z*.114,hub+Z*.082,.066,BRASS,14)
+		for j in 18:
+			var radial:=Y.rotated(Z,TAU*j/18.)
+			b.pipe(hub+radial*.247,hub+radial.rotated(Z,TAU/18.)*.247,.035,GUIDE,8)
+			if j%3==0:b.beam(hub,hub+radial*.242,.04,.044,STEEL)
+		b.pipe(hub+X*.245,hub+X*.245+Z*.109,.035,HEMP,8)
 
 static func _balance(b,stage:int,path:int):
 	# Notched cast standards and a spring balance on the testing foot.
@@ -336,23 +352,25 @@ static func _chiller(b,stage:int,path:int):
 	for s:float in BOTH:
 		var plate:=base+Z*.208*s
 		b.beam(plate+X*.271,plate-X*.111,.137,.123,LEAD)
-		b.pipe(plate,plate+Y*.358,.055,STEEL,10)
-	for j in 5:
-		var layer:=base+Y*(.085+j*.058)
-		b.pipe(layer-Z*.206,layer+Z*.206,.028,BRASS,9)
-		var bend:=layer+Z*(.206 if j%2==0 else -.206)
-		b.pipe(bend,bend+Y*.06,.063,BLUE,10)
+		b.pipe(plate,plate+Y*.605,.054,STEEL,10)
+		b.beam(plate+Y*.137,plate+Y*.542-X*.132,.041,.049,IRON)
+	base+=Z*.039-X*.114
+	for j in 6:
+		var layer:=base+Y*(.147+j*.076)
+		b.pipe(layer-Z*.247,layer+Z*.247,.038,BRASS,9)
+		var bend:=layer+Z*(.247 if j%2==0 else -.247)
+		b.pipe(bend,bend+Y*.078,.075,BLUE,10)
 	if stage>=3:
-		var tank:=base+Y*.515
-		b.pipe(tank-Z*.246,tank+Z*.258,.143,BLUE,20)
-		for d:float in [-.236,.206]:
+		var tank:=base+Y*.745
+		b.pipe(tank-Z*.272,tank+Z*.296,.212,BLUE,20)
+		for d:float in [-.258,.234]:
 			var collar:=tank+Z*d
-			b.pipe(collar,collar+Z*.043,.156,LEAD,16)
-		b.pipe(tank+Z*.258,tank+Z*.305,.094,STEEL,12,.051)
-		b.pipe(tank+Z*.305,tank+Z*.337,.048,BRASS,10)
+			b.pipe(collar,collar+Z*.058,.227,LEAD,16)
+		b.pipe(tank+Z*.296,tank+Z*.378,.156,STEEL,12,.051)
+		b.pipe(tank+Z*.378,tank+Z*.432,.065,BRASS,10)
 	if path==0:
 		for j in 2:
-			var tube:=base+Y*.591+Z*(.152-j*.287)
+			var tube:=base+Y*.924+Z*(.152-j*.287)
 			var neck:=tube+Y*(.467+j*.264)
 			b.pipe(tube,neck,.085,STEEL,16)
 			b.pipe(tube+Y*.27,tube+Y*.331,.102,BLUE,16)
@@ -361,7 +379,7 @@ static func _chiller(b,stage:int,path:int):
 	elif path==1:
 		for d:float in [-.221,.224]:
 			var line:=base+Z*d
-			b.pipe(line+Y*.604,line+Y*1.118,.064,LEAD,14)
+			b.pipe(line+Y*.915,line+Y*1.454,.064,LEAD,14)
 		for j in 6:
-			var fin:=base+Y*(.72+j*.073)
-			b.block(fin,Vector3(.279,.036,.506),.018,STEEL if j%3 else BLUE)
+			var fin:=base+Y*(1.016+j*.083)
+			b.block(fin,Vector3(.357,.043,.568),.018,STEEL if j%3 else BLUE)
