@@ -121,6 +121,7 @@ func setup(branch:int,action:bool):
 		else:
 			var cab:=stock.rolling(data.PEER,stop)
 			rig.add_child(cab)
+			Light.finish(cab,Light.DRAW[id],data.PEER)
 			if boat and data.PEER=="tender":
 				# The yard portrait folds its floats up on land. Show the
 				# actual ferry pose, with the tyres below the water line.
@@ -132,6 +133,7 @@ func setup(branch:int,action:bool):
 		actor=model.new(branch)
 		actor.set_meta("action",action)
 		rig.add_child(actor)
+		if not crew:Light.finish(actor,Light.DRAW[id],id)
 		if action:actor.cue.connect(_cue)
 	if not crew and not boat:world.route(Vector3.ZERO,0.)
 	if not action:

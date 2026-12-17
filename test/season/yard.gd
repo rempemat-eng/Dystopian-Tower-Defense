@@ -124,31 +124,21 @@ func show_step(dt:float):
 # Borrow the study pigments, not its detached photo materials. Each moving
 # cab keeps its own shader for damage, char, variant and hit response.
 const Livery=preload("res://test/concepts/field_light.gd")
-const Enamel=preload("res://src/district_finish.gd")
 const DISTRICTS={"siphon":9,"draw":10,"registry":11,"ferry":12}
 
 func _wear(shell:Node3D,job:String,stop:String):
 	if not shell or job=="chief" or shell.has_meta("survey_paint"):return
 	var at:int=DISTRICTS[stop]
-	var row:Array=Livery.BOOK[at]
-	# Reassign study stock (e.g. the armoured ferry) to its field district
-	# before weathering. This keeps shared plate and cloth separate per stop.
-	Enamel.dress(shell,job,stop)
-	var stamped:={}
-	for piece:MeshInstance3D in shell.find_children("*","MeshInstance3D",true,false):
-		var coat:=piece.material_override as ShaderMaterial
-		if not coat or coat.shader!=Enamel.ENAMEL or coat in stamped:continue
-		if coat.get_shader_parameter("depot_staff"):continue
-		for i in 3:
-			coat.set_shader_parameter(["shop_red","shop_blue","fallout"][i],Enamel._pigment(row[i+6]))
-		coat.set_shader_parameter("deposit",row[9])
-		coat.set_shader_parameter("brine",at in [11,12])
-		stamped[coat]=true
+	Livery.finish(shell,at,job)
 	shell.set_meta("survey_paint",at)
 
 func _fleet_paint():
 	var district:String=g.map.id
 	if district not in DISTRICTS:return
+	if district=="siphon":
+		for cart in rigs.scenery.carts.values():_wear(cart,"chain",district)
+	for wreck in g.wrecks:
+		if not wreck.get("cart",false):_wear(rigs.instances.get((1 << 32)+wreck.id),"hauler",district)
 	for e in g.enemies:
 		var shell=rigs.instances.get(e.id)
 		if not shell:shell=rigs.travellers.returns.fixtures.get(e.id)
