@@ -62,6 +62,9 @@ func key(target,code:int):
 
 func run():
 	measure()
+	check(Watch.Routes.size()+4==Watch.LEAD_IN.size(),"Every calibration position has a scene")
+	check(Watch.LEAD_IN.size()*Watch.SLICE==Watch.WINDOW,"Comparable minute per preset after route extension")
+	check(Watch.watch(Watch.LEAD_IN.size())==null and Watch.watch(-1)==null,"No invalid calibration routes")
 	var previous:=files()
 	var title:=Main.new()
 	title.profile_path=""
