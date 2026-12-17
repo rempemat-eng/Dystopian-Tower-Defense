@@ -113,3 +113,5 @@ static func apply(g):
 			if at>=0:g.map.traffic.reinforce(wave,at)
 	g.waves=tickets
 	g.map.waves=tickets
+	if site in ["canal","mill"]:preload("res://src/regional/line/trims/inland.gd").apply(g)
+	else:preload("res://src/regional/line/trims/quay.gd").apply(g)
