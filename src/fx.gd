@@ -1468,12 +1468,14 @@ func _shot(fx: Dictionary, p: Vector2, t: float) -> void:
 	else:
 		var offset := _muzzle(fx.type,fx.level,fx.get("branch",-1),heading.angle())
 		if fx.type=="nest":
-			var seat:=preload("res://src/regional/line/extra_watch.gd").seat(fx.get("seat",0),fx.get("hands",3))
-			var aim:=(Vector2(fx.tx-fx.x-seat.x,fx.tz-fx.z-seat.z)).normalized()
-			var span:=preload("res://src/regional/line/extra_watch.gd").silhouette(fx.get("branch",-1)==1)
-			var age:float=fx.get("age",0.)
-			var kick:=smoothstep(.64,.991,clampf(1.-age*(2.21 if span>.45 else 2.83),0.,1.))
-			offset=seat+Vector3(span-.036*kick,.435+.11*span*kick,.167).rotated(Vector3.UP,-aim.angle())
+			var watch:=preload("res://src/regional/line/extra_watch.gd")
+			var seat:=watch.seat(fx.get("seat",0),fx.get("hands",3))
+			var span:=watch.silhouette(fx.get("branch",-1)==1)
+			var air:bool=fx.get("flying",false)
+			var top:float=fx.get("target_height",0.)
+			if air:top+=Map.glider_height(fx.get("flight",1.))
+			var contact:=watch.Rank.raised(Vector3(fx.tx-fx.x,top,fx.tz-fx.z),air)
+			offset=watch.Rank.tip(seat,watch.Rank.sight(contact-seat),span,1.)+Vector3.UP*watch.Rank.BASE
 		if fx.type in ["watch","pitch","standpipe","repeater","sight","flak","mortar","rack","nest"] and app:
 			offset=_emission(fx,app.get("rigs"),offset)
 		height = Map.lift(offset.y).y

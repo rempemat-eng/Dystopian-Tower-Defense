@@ -204,7 +204,7 @@ class Stand extends R.Plate:
 					var elapsed:=age-.084*k
 					var delta:=targets[k].position-preload("res://src/regional/line/extra_watch.gd").seat(k,t.hands)
 					var yaw:float=atan2(delta.z,delta.x)+.485*(1.-smoothstep(-.31,0.,elapsed))
-					t.chairs.append({"yaw":yaw,"pulse":maxf(0.,period-elapsed) if elapsed>=0. else 0.})
+					t.chairs.append({"aim":targets[k].position,"yaw":yaw,"pulse":maxf(0.,period-elapsed) if elapsed>=0. else 0.})
 			stock.local.sync(mount,game,now,2)
 			# These visits are rig effects, so the 2D effect layer alone
 			# cannot show them. Use the same local eye and load timing.

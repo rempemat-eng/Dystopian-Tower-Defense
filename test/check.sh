@@ -22,6 +22,7 @@ python3 tools/reference_report.py
 bash test/survey/check.sh
 bash test/survey/check.sh --all-stages
 run_suite test/survey/traverse.gd
+run_suite test/survey/gallery.gd
 run_suite test/survey/machinery.gd
 run_suite test/game_test.gd
 run_suite test/spells_test.gd

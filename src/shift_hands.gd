@@ -37,6 +37,7 @@ static var stencil_finish:ShaderMaterial
 var coat:Node3D
 var sleeve:Node3D
 var wrists:Array=[]
+var carried_lmg:Node3D
 var worker:Node3D
 var joint:Node3D
 var prone:=false
@@ -410,7 +411,10 @@ func reach(kick:float,pull:float):
 		elif task in ["rack","mortar"]:
 			grip+=Vector3(.076,.052,.012)*pull
 		elif task=="nest":
-			grip+=Vector3(-.037*kick,(.016 if s>0. else .029)*kick-(.01 if s>0. else .02)*pull,0.)
+			if carried_lmg:
+				var socket:=Vector3(.125,-.078,0.) if s>0. else Vector3(.276,-.081,0.)
+				grip=worker.transform.affine_inverse()*(carried_lmg.transform*socket)
+			else:grip+=Vector3(-.037*kick,(.016 if s>0. else .029)*kick-(.01 if s>0. else .02)*pull,0.)
 		elif parts[5] and s>0. and task in ["winch","capstan","gang"]:
 			# One rotation per winding stroke. The other hand holds
 			# the brake lever. The grip and rod share one pivot.

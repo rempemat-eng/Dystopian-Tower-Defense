@@ -148,7 +148,7 @@ static func _nest(post,b,n:int,q:bool,e:bool):
 		for d:float in BOTH:
 			if d<0 and post.helper:continue
 			var line:=Vector3(.035,.662,.92*d)
-			for s:float in BOTH:_tie(b,line+X*.31*s,.101)
+			for s:float in BOTH:_tie(b,line+X*.526*s,.101)
 			b.block(line,Vector3(1.326,.072,.164),.015,HIDE)
 			for j in 4:
 				var center:=line+X*(j-.5*3.)*.319+Y*.112

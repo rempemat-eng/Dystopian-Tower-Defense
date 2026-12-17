@@ -16,6 +16,9 @@ const UNION=Color("236165")
 const SIGNAL=Color("c67b2d")
 const CHALK=Color("dbcdac")
 const BRICK=Color("8c3723")
+const Rank=preload("res://src/regional/line/nest_aim.gd")
+var rail:Node3D
+var traverse:=0.
 var heads:=[]
 var people:=[]
 var flashes:=[]
@@ -61,8 +64,17 @@ func _new(parent:Node3D,pos:Vector3)->Node3D:
 func muzzle(fx:Dictionary)->Vector3:
 	var i:int=fx.get("seat",0)
 	if i<0 or i>=tools.size():return Vector3.INF
-	var edge:=X*(Watch.silhouette(fx.get("branch",-1)==1)+.004)
-	return transform*(heads[i].transform*(tools[i].transform*edge))-Vector3(fx.x,0.,fx.z)
+	var span:=Watch.silhouette(fx.get("branch",-1)==1)
+	var delta:=Vector2(fx.tx-fx.x,fx.tz-fx.z)
+	var air:bool=fx.get("flying",false)
+	var height:float=fx.get("target_height",0.)
+	if air:height+=Rank.Map.glider_height(fx.get("flight",1.))
+	var target:=Rank.raised(Vector3(delta.x,height,delta.y),air)
+	var at:Vector3=heads[i].position
+	var line:=Rank.sight(target-at)
+	# The time cursor may have advanced several ticks on a slow frame.
+	# Reconstruct the release on this seat even if the lock has changed.
+	return transform*Rank.tip(at,line,span,1.)-Vector3(fx.x,0.,fx.z)
 
 func _saw(b,side:int):
 	# A swing table on two quarry sleepers. The counterweight clears
@@ -303,27 +315,48 @@ func _gallery(b,side:int):
 	for i in 9:
 		var spent:=Vector3(.231*cos(i*2.45),.718,.201*sin(i*2.451))
 		b.pipe(spent,spent+X.rotated(Y,i*3.21)*.021,.004,BRASS_INK,6)
-	if steep:
-		for x in [-1.,1.]:
-			b.beam(Vector3(.599*x,.71,-.663),Vector3(.599*x,1.533,-.663),.051,.056,OIL)
-		for i in 10:b.block(Vector3(-.577+.128*i,1.549,-.654),Vector3(.122,.033,.471),.011,UNION if i%2 else Color("356465"))
-		if revision==3:
-			b.block(Vector3(0,1.439,-.458),Vector3(1.259,.17,.044),.019,BRICK)
-			for i in 5:b.block(Vector3(.094*i-.181,1.44,-.427),Vector3(.046,.106,.026),.007,CHALK)
+	# The slewing walk rides above the magazine and rear loader.
+	# Keep its ring and hydraulic centre on the fixed lower scaffold.
+	for side_:float in [-1.,1.]:
+		var leg:=Vector3(.389*side_,.71,0.)
+		b.beam(leg,leg+Y*.297,.121,.122,FERRO)
+		for z:float in [-1.,1.]:
+			b.beam(leg+Z*.263*z,leg+Y*.286,.076,.061,PINE)
+	b.pipe(Y*.971,Y*.998,.469,FERRO,28)
+	b.pipe(Y*.997,Y*1.023,.44,PLATE,28)
+	b.pipe(Y*1.022,Y*1.039,.463,OIL,28)
+	rail=_new(self,Y*Rank.WALK)
+	var walk:=Batch.new()
+	var width:float=absf(Watch.seat(0,n).z)+.184
+	for j in 4:
+		var ends:=Vector3(.122*j-.183,-.029,width)
+		walk.beam(ends,ends-Z*2.*width,.118,.058,PINE if j%2 else WOOD)
+	for d:float in [-1.,1.]:
+		var rim:=Vector3(d*.245,-.038,width)
+		walk.beam(rim,rim-Z*2.*width,.029,.074,FERRO)
+		walk.beam(rim,rim-X*.49*d,.038,.069,BRICK)
+	for k in n:
+		var seat:=Watch.seat(k,n)-Y*Rank.WALK
+		walk.pipe(seat-Y*.011,seat-Y*.005,.151,FERRO,16)
+		walk.pipe(seat-Y*.005,seat-Y*.001,.129,PLATE,16)
+	Hands.piece(rail,walk,"Turntable"+str(n))
 	if steep and revision>1:
-		# Extra station for the relief hand, outside the three swivels.
-		b.block(Vector3(.293,.742,-.94),Vector3(.54,.063,.324),.008,PINE)
-		for d in [-.141,.264]:
-			b.beam(Vector3(d,.633,-.56),Vector3(d,.657,-.974),.044,.071,WOOD)
+		# Supply bench below the gun line. The shelter covers only this
+		# lower bench so aiming aft never sends a shot through a roof.
+		b.block(Vector3(.116,.164,-1.047),Vector3(.628,.089,.442),.008,PINE)
+		for d in [-.138,.366]:
+			b.beam(Vector3(d,.55,-.56),Vector3(d,.123,-1.149),.053,.068,WOOD)
+			b.beam(Vector3(d,.192,-1.241),Vector3(d,.766,-1.241),.033,.043,FERRO)
+		var bench:=Vector3(-.039,.246,-1.063)
+		b.block(bench,Vector3(.11,.097,.232),.013,WOOD)
 		helper=Hands.new()
 		add_child(helper)
 		helper.task="nest"
 		helper.uniform=5
-		helper.person(helper,Vector3(.306,.777,-.975),false,false)
-		helper.worker.rotation.y=-.33
+		helper.person(helper,Vector3(.029,.211,-1.087))
 	for k in n:
 		var stand:=_new(self,Watch.seat(k,n))
-		stand.rotation.y=-TAU*k/n-.236
+		stand.rotation.y=0.
 		heads.append(stand)
 		var hand:=Hands.new()
 		stand.add_child(hand)
@@ -331,15 +364,17 @@ func _gallery(b,side:int):
 		hand.uniform=k
 		hand.person(hand,Vector3.ZERO,false,false)
 		people.append(hand)
-		var tool:=_new(stand,Y*.435+Z*.167)
+		var tool:=_new(stand,Rank.SHOULDER)
+		hand.carried_lmg=tool
+		hand.pose(0.,0.,0.)
 		tools.append(tool)
 		var kit:=Batch.new()
 		var span:=Watch.silhouette(steep)
 		kit.beam(Vector3(.018,.022,-.002),Vector3(.101,0.,0.),.042,.031,Color("715036"))
 		kit.block(Vector3(.184,0,0),Vector3(.214,.052,.038),.007,OIL)
 		for j in 2:
-			var front:=X*(.14+.126*j)
-			kit.block(front-Y*.025-Z*.004,Vector3(.03,.022,.034),.004,Color("77573f"))
+			var front:=X*(.132+.151*j)
+			kit.block(front-Y*.029+Z*.002,Vector3(.024,.035,.023),.004,Color("77573f"))
 		kit.pipe(X*.278,X*span,.022 if steep else .015,FERRO)
 		kit.pipe(X*(span-.032),X*span,.021,FERRO)
 		kit.pipe(X*span,X*(span+.004),.015,OIL,10)
@@ -374,7 +409,7 @@ func _gallery(b,side:int):
 		var prev_loop:=Vector3(.058,.009,.022)
 		for j in range(1,13):
 			var u:=j/12.
-			var sweep:=Vector3(.058+.24*u,.009-.078*sin(PI*u),.022+.024*sin(PI*u))
+			var sweep:=Vector3(.058+.24*u,.009-.044*sin(PI*u),.022+.064*sin(PI*u))
 			kit.beam(prev_loop,sweep,.008,.005,Color("8e6544"))
 			prev_loop=sweep
 		for sign_z:float in [-1.,1.]:
@@ -483,16 +518,26 @@ func act(t:Dictionary,dt:float,now:float):
 		return
 	if helper:helper.pose(0.,sin(now*3.5),sin(now*2.))
 	var chairs:Array=t.get("chairs",[])
-	for i in mini(heads.size(),chairs.size()):
+	if chairs.size()!=heads.size():return
+	var marks:Array[Vector3]=[]
+	for hand:Dictionary in chairs:
+		var burst:bool=hand.pulse*t.rate>Rank.BURST and hand.has("released")
+		if burst:marks.append(Rank.raised(hand.released,hand.air_release))
+		elif hand.has("aim") and hand.get("lock",0)>=0:marks.append(Rank.raised(hand.aim,hand.get("air",false)))
+		else:marks.append(Vector3.INF)
+	traverse=Rank.traverse(traverse,marks)
+	rail.rotation.y=-traverse
+	for i in chairs.size():
 		var hand:Dictionary=chairs[i]
 		var cycle:=clampf(hand.pulse*t.rate,0.,1.)
 		var kick:=smoothstep(.59,.956,cycle)*(.78+.22*cos((1.-cycle)*TAU*5.))
-		var load:=sin(cycle*PI)
-		var target:float=-hand.yaw+(.101*sin(now*1.58+i) if hand.get("lock",-1)<0 and cycle==0. else 0.)
-		heads[i].rotation.y=target if kick>.7 else lerp_angle(heads[i].rotation.y,target,1.-exp(-dt*21.))
-		people[i].pose(kick,load,sin(now*3.+i))
+		var load:=sin(minf(cycle/Rank.BURST,1.)*PI)
+		var seat:=Watch.seat(i,heads.size()).rotated(Y,-traverse)
+		heads[i].position=seat
+		var aim:=Rank.sight(marks[i]-seat) if marks[i].is_finite() else Vector2(traverse+.101*sin(now*1.58+i),0.)
+		heads[i].rotation.y=-aim.x
 		flashes[i].visible=cycle>.926 or (.766<cycle and cycle<.838)
 		feeds[i].position.y=(.046 if revision<3 or t.branch!=1 else -.029)*load
 		feeds[i].rotation.z=.195*load
-		tools[i].position.x=-.036*kick
-		tools[i].rotation.z=.11*kick-.068*load
+		tools[i].transform=Rank.mount(aim.y+.061*load,kick)
+		people[i].pose(kick,load,sin(now*3.+i))

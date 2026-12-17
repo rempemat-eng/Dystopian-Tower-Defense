@@ -212,18 +212,19 @@ static func mount(b,job:String,level:int,branch:int):
 			# A roofed relief station remains open on the ladder side.
 			if q:
 				for s:float in SIDES:
-					var back:=Vector3(.651*s,.762,-.694)
+					var back:=Vector3(.952*s,.516,-.755)
+					b.beam(Vector3(.53*s,.511,-.537),back,.071,.067,IRON)
 					# Two shielded task lamps over the loading benches. Bent
 					# conduit, dark metal hoods and a recessed amber lens.
-					# Both outer seats lean under their lens at full traverse.
-					var top:=back+Y*(.876 if full else .785 if s<0. else .719)
-					var crown:=top+Z*.21
+					# The lights face the loaders below the gun sweep.
+					var top:=back+Y*(.456 if full else .417 if s<0. else .406)
+					var crown:=top-Z*.134
 					b.pipe(back-Y*.08,top-Y*.092,.031,IRON,9)
-					b.pipe(top-Y*.092,top+Z*.071,.033,STEEL,9)
-					b.pipe(top+Z*.071,crown,.032,STEEL,9)
+					b.pipe(top-Y*.092,top-Z*.071,.033,STEEL,9)
+					b.pipe(top-Z*.071,crown,.032,STEEL,9)
 					b.pipe(crown,crown-Y*.106,.041,IRON,10)
-					var axis:=(Z*.78-Y*.56-X*.15*s).normalized()
-					var lamp:=crown-Y*.174
+					var axis:=(X*.88*s-Y*.47-Z*.068).normalized()
+					var lamp:=crown-Y*.215
 					b.pipe(lamp-axis*.126,lamp-axis*.039,.074,IRON,12,.136)
 					b.pipe(lamp-axis*.04,lamp+axis*.106,.136,GREEN,16,.169)
 					b.pipe(lamp+axis*.106,lamp+axis*.129,.176,STEEL,16)
@@ -244,7 +245,10 @@ static func mount(b,job:String,level:int,branch:int):
 						var band:Vector3=frame-Y*i+X*s*.246
 						b.beam(band-Z*.418,band+Z*.418,.041,.061,GREEN)
 			else:
-				slats(b,Vector3(0,1.558,-.89),Vector3(0,1.709,-.27),1.466,GREEN)
+				slats(b,Vector3(.116,.756,-1.29),Vector3(.116,.818,-.881),.73,GREEN)
+				if full:
+					b.block(Vector3(.116,.701,-1.294),Vector3(.643,.116,.038),.01,RED)
+					for i in 5:b.block(Vector3(.04*i+.021,.701,-1.316),Vector3(.021,.062,.013),.003,CANVAS)
 		"blade":
 			# Bolt to the turning bed, never the stationary pad.
 			if q:

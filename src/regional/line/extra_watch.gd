@@ -92,14 +92,14 @@ static func _blade(g,t:Dictionary):
 				other=cab
 		if other:g._hit(t,other,roundi(t.damage*.5),true,{},"sweep")
 
+const Rank=preload("res://src/regional/line/nest_aim.gd")
+
 # Shared by the painted profile, short flash, and the field tracer.
 static func silhouette(heavy:bool)->float:
 	return .501 if heavy else .439
 
 static func seat(k:int,n:int)->Vector3:
-	var phi:=TAU*k/n+.236
-	var radius:=.515 if n==5 else .469
-	return Vector3(radius*cos(phi),.711,radius*sin(phi))
+	return Rank.seat(k,n)
 
 static func _nest(g,t:Dictionary):
 	if not t.has("chairs"):t.chairs=[]
@@ -131,6 +131,8 @@ static func _nest(g,t:Dictionary):
 			continue
 		hand.lock=picked.id
 		claimed[hand.lock]=true
+		hand.air=g.airborne(picked)
+		hand.aim=Rank.contact(picked,hand.air,t)
 		var offset:=seat(i,t.hands)
 		hand.yaw=atan2(picked.z-t.z-offset.z,picked.x-t.x-offset.x)
 		if t.lock<0:
@@ -144,6 +146,12 @@ static func _nest(g,t:Dictionary):
 			g._trace(t,picked,{},"seat",0.)
 			g.events.back().seat=i
 			g.events.back().hands=t.hands
+			# A seat may acquire its next cab before the after-flash.
+			# Keep the point of contact fixed for this release.
+			hand.released=hand.aim
+			hand.air_release=hand.air
+			g.events.back().cab_point=Vector2(t.x+hand.aim.x,t.z+hand.aim.z)
+			g.events.back().target_height+=picked.get("axle_rise",0.)+Rank.target_rise(picked,hand.air)
 			if picked.armor<=0 or (t.branch==1 and t.level==3 and hand.fired%3==0):
 				g._hit(t,picked,t.damage,false)
 		t.cooldown=maxf(t.cooldown,hand.rest)
