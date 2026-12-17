@@ -134,7 +134,7 @@ func _dispatch(driver, opening: bool):
 	var time: float = lifetime - driver.announcement
 	var width := roundf(STAMP.size.x * minf(smoothstep(-.04,.115,time),smoothstep(0.,.118,driver.announcement)))
 	var x := STAMP.position.x
-	var y := STAMP.position.y
+	var y:float = STAMP.position.y + 48.*(board.ui_zoom()-1.) - board.Frame.extra
 	var tone:Color = Stock.ink(g.reserve_id) if opening else board.BRASS
 	if width < 10.: return
 	board.slab(Rect2(x,y,width,STAMP.size.y),board.WELL,4)

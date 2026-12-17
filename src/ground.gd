@@ -1,4 +1,5 @@
 extends Node2D
+const Frame=preload("res://src/window_frame.gd")
 ## Projection guides, drawn over the diorama.
 const Notes=preload("res://src/field_notes.gd")
 const Survey = preload("res://src/survey.gd")
@@ -169,7 +170,7 @@ func _flight_path(wave:int):
 		for q in path:
 			peg=Map.screen(q)
 			if room.has_point(peg):break
-	if not Rect2(0,96,1280,518).has_point(peg):return
+	if not Rect2(0,96-Frame.extra,1280,518+2.*Frame.extra).has_point(peg):return
 	var pos:=peg+Vector2(-42,9 if peg.y<132. else -33)
 	pos.x=clampf(pos.x,4.,1189.)
 	draw_rect(Rect2(pos,Vector2(87,21)),Color("202728"))

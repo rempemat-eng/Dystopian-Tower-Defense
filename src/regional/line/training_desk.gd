@@ -206,11 +206,11 @@ func _punch(at:Vector2,tint:Color):
 	draw_polyline([at+Vector2(-3,2),at+Vector2(-1,5),at+Vector2(2,5),at+Vector2(3,2)],INK,1.8,true)
 
 func _title_block():
-	box(0,0,1280,72,INK)
+	box(0,-Frame.extra,1280,72+Frame.extra,INK)
 	box(0,70,1280,2,BRASS)
 	stationery(self,Vector2(48,36),20)
 	_line(88,48,"CREW TRAINING",32,PAPER,232)
-	_line(336,44,"MAIN 06    /    UNION DISPATCH",21,ICE,320)
+	_line(336,44,"REGIONAL LINE    /    UNION DISPATCH",21,ICE,320)
 	box(664,16,1,40,RULE)
 	_punch(Vector2(696,36),GOLD)
 	_line(720,48,"%02d"%available,32,GOLD,72)
@@ -362,7 +362,7 @@ func _order():
 	_button("sign",Rect2(1016,520,208,40),("ENTER    " if active else "")+state,GOLD if active else IRON,INK if active else SUB,active)
 
 func _footer():
-	box(0,640,1280,80,INK)
+	box(0,640,1280,80+Frame.extra,INK)
 	box(0,640,1280,2,BRASS)
 	button("back",544,656,192,"ESC    /    BACK")
 	for x in [16,1264]:
@@ -370,7 +370,7 @@ func _footer():
 
 func _confirmation():
 	controls.clear()
-	box(-20,-20,1320,760,Color("071012cc"))
+	draw_rect(Frame.bounds(),Color("071012cc"))
 	_enamel(Rect2(336,216,608,288),BASE,8)
 	_punch(Vector2(393,267),GOLD)
 	_line(426,277,"REFUND ALL TRAINING?",27,PAPER,445)
@@ -388,7 +388,7 @@ func _draw():
 	overflow=false
 	available=records.balance()
 	paid=records.earned()-available
-	box(-25,-25,1330,770,WELL)
+	draw_rect(Frame.bounds(),WELL)
 	# Survey paper behind the drilled rails. Sparse registration crosses
 	# remain visible through the hinge gaps.
 	for j in 38:box(280+26*j,78,1,562,Color(ICE,.048))

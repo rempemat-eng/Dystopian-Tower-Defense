@@ -12,7 +12,7 @@ static func draw(h):
 	var slots:Array=app.game.tower_types() if van else app.profile.shift(stop)
 	var cell:int=clampi(app.crew_slot,0,slots.size()-1)
 	var names:=Cards.TYPES.keys()
-	h.box(0,0,1280,720,Color("080e12bd" if van else "080e12df"))
+	h.draw_rect(h.Frame.bounds(),Color("080e12bd" if van else "080e12df"))
 	h._space(h.CENTER,h.ui_zoom())
 	h.slab(Rect2(94,67,1092,586),h.DARK)
 	h.slab(Rect2(97,70,1086,580),h.EDGE)

@@ -16,7 +16,7 @@ func _initialize():call_deferred("run")
 func run():
 	var q:=Quality.new()
 	check(Quality.native_size(Vector2i(2560,1440))==Vector2i(2560,1440),"2x Retina buffer")
-	check(Quality.native_size(Vector2i(3024,1964))==Vector2i(3024,1701),"Preserve native width inside bars")
+	check(Quality.native_size(Vector2i(3024,1964))==Vector2i(3024,1964),"Use the entire Mac display")
 	check(Quality.native_size(Vector2i(2560,1080))==Vector2i(1920,1080),"Preserve native height on ultrawide")
 	var now:=0
 	for dt in [20000,16667,25000,25000,16667,25000,25000,1100000]:

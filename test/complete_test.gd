@@ -67,6 +67,7 @@ func run():
 	check(app.modal=="" and not app.guide,"Close back to battle")
 	app.action("pause")
 	app.action("menu")
+	app.action("leave_now")
 	app.action("route")
 	app.action("challenge")
 	check(not app.challenge,"Challenge unavailable before clear")
@@ -130,6 +131,7 @@ func run():
 		if i==0:
 			app.action("pause")
 			app.action("menu")
+			app.action("leave_now")
 			app.action("route")
 			app.action("stop1")
 			app.action("resume")

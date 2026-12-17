@@ -1,4 +1,5 @@
 extends Node2D
+const Frame=preload("res://src/window_frame.gd")
 const WindowControls=preload("res://src/window_controls.gd")
 const PaintCode=preload("res://src/union_mark.gd")
 const OrderNotes=preload("res://src/dispatch_aim.gd")
@@ -328,10 +329,9 @@ func _wordmark():
 		for y in [65,209]:_stud(x,y)
 	stationery(self,Vector2(58,88),17.)
 	label(95,96,"T H E    W A T E R    M A I N",20,AQUA)
-	box(290,88,132,1,EDGE)
-	_enamel(Rect2(439,75,69,26),BASE,3)
-	label(446,92,"M A I N",12,SUB)
-	label(482,94,"06",18,CHALK,-1,heavy)
+	box(290,88,88,1,EDGE)
+	_enamel(Rect2(392,75,116,26),BASE,3)
+	label(392,93,"REGIONAL LINE",16,CHALK,116,heavy)
 	# Split the stencil where a metal letter would lose its counter.
 	var text:="DUSTLINE"
 	var size:=122
@@ -392,11 +392,12 @@ func continue_label()->String:
 
 func title():
 	_space(Vector2(0,360),menu_zoom())
-	box(0,-48,374,816,DARK)
-	box(0,-48,371,816,EDGE)
-	box(0,-48,370,816,INK)
-	_margin(0,-48,816)
-	box(25,-48,1,816,RULE)
+	var border:=maxf(48.,(360.+Frame.extra)/menu_zoom()-360.)
+	box(0,-border,374,720.+border*2,DARK)
+	box(0,-border,371,720.+border*2,EDGE)
+	box(0,-border,370,720.+border*2,INK)
+	_margin(0,-border,720.+border*2)
+	box(25,-border,1,720.+border*2,RULE)
 	box(35,18,308,10,DARK)
 	box(35,19,308,5,IRON)
 	box(35,19,308,1,EDGE)
@@ -412,7 +413,7 @@ func title():
 	var first:String="resume_line" if last else "continue" if app.has_save else "begin_line"
 	var available:bool=last>0 or app.has_save or fresh
 	var place:String=app.last_stop_name().to_upper() if last else continue_label() if app.has_save else "DEADWATER PASS" if fresh else "NO ACTIVE SHIFT"
-	label(40,264,"M A I N   0 6",15,SUB)
+	label(40,264,"LAST STOP" if last else "QUICK PLAY" if app.has_save else "FIRST STOP" if fresh else "CAMPAIGN",15,SUB)
 	box(128,258,32,1,RULE)
 	label(168,264,place,fit_size(place,heavy,18,176),AQUA,176,heavy)
 	_menu_row(first,"BEGIN AT DEADWATER" if fresh else "CONTINUE",Rect2(40,280,304,40),available,available)
@@ -438,7 +439,7 @@ func title():
 	# A legacy save and the opt-in trial never displace the main actions.
 	_space(Vector2(1280,0),menu_zoom())
 	if app.has_save and last:
-		button("continue",976,24,272,"CLASSIC SAVE    /    "+continue_label())
+		button("continue",976,24,272,"QUICK PLAY    /    "+continue_label())
 	if app.prefs.dry_road:
 		button("trial",976,72 if app.has_save and last else 24,272,"THE DRY ROAD")
 	survey.badge(self)
@@ -463,7 +464,7 @@ var _summary := {}
 const CENTER := Vector2(640,360)
 const SCRAP_HUB := Vector2(141,21)
 var SCRAP_POSITION:Vector2:
-	get: return SCRAP_HUB*ui_zoom()
+	get: return SCRAP_HUB*ui_zoom()-Vector2(0,Frame.extra)
 
 func ui_zoom() -> float:
 	# Keep the two live rails clear of each other. Full sheets also need
@@ -477,17 +478,22 @@ func _large() -> bool:
 	return app.prefs.scale>100
 
 func on_board_y(y:float) -> bool:
-	return y>=48*ui_zoom() and y<720-70*ui_zoom()
+	return y>=48*ui_zoom()-Frame.extra and y<720+Frame.extra-70*ui_zoom()
 
 # Each piece of hardware scales around its own bolted corner. World geometry
 # stays fixed. Store hits in screen space for input, drag, tests and lessons.
-func _space(anchor:=Vector2.ZERO, zoom:=1.0):
-	_zone=Transform2D(0,Vector2.ONE*zoom,0,anchor*(1.-zoom))
+func _space(anchor:=Vector2.ZERO, zoom:=1.0, edge:=0.):
+	_zone=Transform2D(0,Vector2.ONE*zoom,0,anchor*(1.-zoom)+Vector2(0,edge*Frame.extra))
 	draw_set_transform_matrix(_zone)
 
 func _register(id:String,rect:Rect2) -> bool:
 	# Project adjoining edges identically at non-integer interface scales.
 	var start:=_zone*rect.position
+	# Use the gap below the statistics for the short action's pointer area.
+	# Keep the visible paint and the common bottom inset unchanged.
+	if id in ["priority","surge","reel"]:
+		var end_y:float=(_zone*rect.end).y
+		start.y=maxf((_zone*Vector2(0,684)).y,minf(start.y,end_y-25.))
 	controls[id]=Rect2(start,_zone*rect.end-start)
 	return controls[id].has_point(app.cursor)
 
@@ -513,7 +519,7 @@ func _draw():
 	elif showing_breach():
 		_last_draw()
 	elif app.modal!="":
-		box(0,0,1280,720,Color("080f12ac"))
+		draw_rect(Frame.bounds(),Color("080f12ac"))
 		_space(CENTER,menu_zoom())
 		match app.modal:
 			"help":
@@ -522,6 +528,7 @@ func _draw():
 			"settings": settings()
 			"trial":app.trial_ticket.draw(self)
 			"pause": pause_panel()
+			"leave": leave_confirm(_line_exit_only() or Dry.active(game),app.leave_target)
 			"confirm": confirm()
 			"won","lost": outcome()
 	else:
@@ -550,7 +557,7 @@ func tool_status() -> String:
 func _crew():
 	# Orders stay bolted below the depot at every scale and on every stop.
 	# During hands-on drills expose just the piece of kit being taught.
-	_space(Vector2.ZERO,ui_zoom())
+	_space(Vector2.ZERO,ui_zoom(),-1.)
 	var y:=50
 	var practice:bool=app.tutor.practicing()
 	var x:=7
@@ -632,7 +639,7 @@ func _repair_plate(x:int,y:int):
 func _preview():
 	var group:String=game.preview_train()
 	if group.is_empty() or app.lesson!="":return
-	_space(Vector2(1280,0),ui_zoom())
+	_space(Vector2(1280,0),ui_zoom(),-1.)
 	var pitch:=mini(27,212/group.length())
 	var x:=1273-58-group.length()*pitch
 	_enamel(Rect2(x,50,1273-x,30),BASE)
@@ -704,7 +711,7 @@ func dispatch_preview(board)->String:
 # the type seats on the rebound, then a rule sweeps under the line.
 func _stamp(age:float,number:int,title:String,receipt:String,tint:Color):
 	var zoom:=minf(ui_zoom(),1.)
-	_space(Vector2(734,0),zoom)
+	_space(Vector2(734,0),zoom,-1.)
 	var seat:=smoothstep(0.,.17,age)
 	var y:=roundf(56.*ui_zoom()/zoom+4.*(1.-seat))
 	var reach:=roundf(184.*smoothstep(-.07,.13,age))
@@ -734,7 +741,7 @@ func _last_draw():
 	var x:=clampf(tip.x,204.,1076.)
 	var y:=clampf(tip.y+(-130. if tip.y>360. else 84.),18.,620.)
 	var prog:=smoothstep(.035,.5,_summary_time)
-	box(0,0,1280,720,Color(INK,.10+.31*prog))
+	draw_rect(Frame.bounds(),Color(INK,.10+.31*prog))
 	draw_line(tip,Vector2(x,y+35),ORANGE,1.5,true)
 	slab(Rect2(x-182.,y,364.,75),WELL)
 	box(x-174,y+7,5,60,RUST)
@@ -782,7 +789,7 @@ func spend_receipt():
 	if game.scrap<SPARE:return
 	var post:=ready_refit()
 	if not post:return
-	_space(Vector2.ZERO,ui_zoom())
+	_space(Vector2.ZERO,ui_zoom(),-1.)
 	var r:=Rect2(7,89,251,29)
 	_key("view_refit",r,GOLD)
 	var text:=idle_tip()
@@ -858,7 +865,7 @@ func _dispatch():
 			if boss.rush>0:counter="TOO LATE"
 			if not debit:counter="DEPOT SEALED"
 			var x0:=553.
-			var y0:=50.*ui_zoom()
+			var y0:=50.*ui_zoom()-Frame.extra
 			var height:=76 if urgent else 56
 			_space()
 			slab(Rect2(x0,y0,362,height),WELL,5)
@@ -893,7 +900,7 @@ func _dispatch():
 	var zoom:=minf(ui_zoom(),380./width)
 	# Compress only the ticket. Its top edge stays below the scaled rail.
 	y*=ui_zoom()/zoom
-	_space(Vector2(734,0),zoom)
+	_space(Vector2(734,0),zoom,-1.)
 	var x:=734.-width*.5
 	slab(Rect2(x,y,width,30),WELL)
 	for side in [-1,1]:
@@ -1201,7 +1208,7 @@ func _planned_vehicle(spec:Dictionary,amount:int,x:int,width:int):
 	label(column+9,29,gate_debit(spec,game),14,ink,20,heavy)
 
 func top_bar():
-	_space(Vector2.ZERO,ui_zoom())
+	_space(Vector2.ZERO,ui_zoom(),-1.)
 	var w:=1280./ui_zoom()
 	var compact:=_large()
 	if _run_id!=game.get_instance_id():snap_counters()
@@ -1316,6 +1323,9 @@ func _valve(x:int,y:int,available:bool):
 	nut(x,y,6,IVORY)
 
 # Four-unit gutters. A change of loadout must never move Start or Spillway.
+func _dock_slot(x:int,w:int)->Rect2:
+	return Rect2(x,656,w,56)
+
 func card_layout(count:int)->Vector3i:
 	var span:=792 if _large() else 920
 	var pitch:=4*floori(span/(4.*clampi(count,3,6)))
@@ -1340,7 +1350,7 @@ func _build_card(i:int,key:String,layout:Vector3i):
 	var available:bool=t.cost<=game.scrap
 	var pitch:=layout.x
 	var x:=8+i*pitch
-	var r:=Rect2(x,656,pitch-4,56)
+	var r:=_dock_slot(x,pitch-4)
 	_key(key,r,PaintCode.wash(key,BASE if available else INK),active)
 	var span:=layout.y
 	var compact:=pitch<160
@@ -1365,11 +1375,11 @@ func _build_card(i:int,key:String,layout:Vector3i):
 
 func dock():
 	var wide:=_large()
-	_space(Vector2(0 if wide else 640,720),ui_zoom())
+	_space(Vector2(0 if wide else 640,720),ui_zoom(),1.)
 	var selected:Dictionary=game.tower_at(app.selected)
-	box(-90,649,1460,73,DARK)
-	box(-90,652,1460,68,INK)
-	box(-90,651,1460,1,EDGE)
+	box(-180,649,1640,73,DARK)
+	box(-180,652,1640,68,INK)
+	box(-180,651,1640,1,EDGE)
 	var x:=808 if wide else 936
 	var w:=148 if wide else 168
 	for pin in [4,x-8]:
@@ -1383,7 +1393,7 @@ func dock():
 		for i in types.size():_build_card(i,types[i],layout)
 	var available:=can_spill()
 	var left:=x+48
-	_key("spill",Rect2(x,656,w,56),BASE,app.spilling)
+	_key("spill",_dock_slot(x,w),BASE,app.spilling)
 	_valve(x+24,684,available)
 	label(left,678,"SPILLWAY",17,STAMP if app.spilling else CHALK,-1,heavy)
 	keycap(x+w-28,664,"B")
@@ -1391,13 +1401,13 @@ func dock():
 	label(left,700,status,fit_size(status,font,16,w-56),STAMP if app.spilling else (GOLD if available else IVORY))
 	x+=w+4
 	if app.tutor.practicing():
-		_enamel(Rect2(x,656,w,56),INK)
+		_enamel(_dock_slot(x,w),INK)
 		var drill:="FAN DRILL" if game.fan else ("PUMP DRILL" if game.rules.has_method("pump") else "CRANE DRILL" if game.map.equipment.has("tool") else "REFIT DRILL" if app.lesson in ["inspect","refit","trade","paid"] else "TOW DRILL")
 		label(x,680,drill,fit_size(drill,heavy,22,w-16),CHALK,w,heavy)
 		label(x,700,"PRACTICE",15,GOLD,w)
 	elif game.phase=="build":
 		var unclaimed:bool=not game.wrecks.is_empty()
-		_key("launch",Rect2(x,656,w,56),ORANGE if unclaimed else AQUA)
+		_key("launch",_dock_slot(x,w),ORANGE if unclaimed else AQUA)
 		for j in 2:
 			var p:=Vector2(x+12+j*10,684)
 			draw_polyline([p+Vector2(0,-10),p+Vector2(8,0),p+Vector2(0,10)],STAMP,4,true)
@@ -1405,7 +1415,7 @@ func dock():
 		var note:="LOSE %d SCRAP"%unclaimed_value() if unclaimed else "SPACE"
 		label(x+36,700,note,fit_size(note,font,15,w-44),STAMP,w-44)
 	else:
-		_enamel(Rect2(x,656,w,56),INK)
+		_enamel(_dock_slot(x,w),INK)
 		var count:=_dispatch_size
 		var remain:="%02d / %02d"%[_remaining,count]
 		label(x+8,684,remain,fit_size(remain,heavy,22,w-76),CHALK,w-76,heavy)
@@ -1557,12 +1567,12 @@ func _post_image(t:Dictionary,x:int,y:int,span:int,branch:int,level:int):
 
 func _priority_key()->String:return "T"
 
-func _sale_label(refund:int)->String:return "SELL  +%d"%refund
+func _sale_key()->String:return ""
 
 func _refit_card(t:Dictionary,i:int,x:int,w:int):
 	var branch:int=i if t.level==1 else t.branch
 	var path:Dictionary=game.tower_paths(t.type)[branch]
-	var rect:=Rect2(x,654,w,60)
+	var rect:=_dock_slot(x,w)
 	var available:bool=t.upgrade_cost<=game.scrap
 	if t.level<3:
 		_key("alternate" if i else "upgrade",rect,IRON if available else BASE)
@@ -1574,7 +1584,7 @@ func _refit_card(t:Dictionary,i:int,x:int,w:int):
 	var title:String=path.name.to_upper()
 	if t.level>1:title=path.cap_name.to_upper()+"   /   "+title
 	if t.level<3:
-		keycap(left,658,"U" if t.level==2 else ("E" if i else "Q"))
+		keycap(left,659,"U" if t.level==2 else ("E" if i else "Q"))
 		var ink:=GOLD if available else ORANGE
 		_cost_mark(x+w-44,667,ink)
 		label(x+w-32,673,str(t.upgrade_cost),17,ink,-1,heavy)
@@ -1582,24 +1592,20 @@ func _refit_card(t:Dictionary,i:int,x:int,w:int):
 	else:
 		label(left,673,title,fit_size(title,heavy,17,room),CHALK,-1,heavy)
 	var detail:=refit_benefit(t,branch)
-	label(left,691,detail,fit_size(detail,book,15,room),PAPER,-1,book)
+	label(left,690,detail,fit_size(detail,book,15,room),PAPER,-1,book)
 	var delta:=refit_delta(t,branch)
-	label(left,708,delta,fit_size(delta,book,16,room),GAIN if t.level<3 else SUB,-1,book)
+	label(left,706,delta,fit_size(delta,book,16,room),GAIN if t.level<3 else SUB,-1,book)
 
 func workshop(t:Dictionary):
-	# Read the choices first. The current crew separates the two purchases
-	# from the sale, whose position never changes as refits unlock.
+	# Read from the installed post to each possible refit. Keep Back with
+	# the selection and the sale beyond the far end of both choices.
 	var wide:=_large()
-	# Even at 115% leave 200 points of type beside the refit portrait.
-	var step:=252 if wide else 288
-	for i in (2 if t.level==1 else 1):
-		_refit_card(t,i,8+i*step,step-4 if t.level==1 else 2*step-4)
-	var x:=12+2*step
+	var x:=8
 	var span:=176 if wide else 232
 	var spec:Dictionary=game.tower_spec(t.type)
-	_post_image(t,x,654,32,t.branch,t.level)
+	_post_image(t,x,656,32,t.branch,t.level)
 	var heading:String=spec.name.to_upper()+"   /   L%d"%t.level
-	label(x+36,668,heading,fit_size(heading,heavy,17,span-40),CHALK,-1,heavy)
+	label(x+36,669,heading,fit_size(heading,heavy,17,span-40),CHALK,-1,heavy)
 	var stats:=performance(t)
 	label(x+36,684,stats,fit_size(stats,book,16,span-40),IVORY,-1,book)
 	var tow:bool=t.type=="winch" and game.restriction!="manual"
@@ -1607,24 +1613,34 @@ func workshop(t:Dictionary):
 	var w:=(span-4)/2 if tow or surge else span
 	if t.type=="comb" or t.get("detector",false):
 		var state:String=strip_state(t) if t.type=="comb" else spec.get("hint",reach_text(t.range)+" range")
-		label(x,706,state,fit_size(state,font,15,w-8),GOLD,w)
+		label(x,705,state,fit_size(state,font,15,w-8),GOLD,w)
 	else:
-		_key("priority",Rect2(x,686,w,28),GOLD)
+		_key("priority",Rect2(x,688,w,24),GOLD)
 		var caption:String=_priority_key()+"   "+("" if tow or surge else "TARGET   ")+t.priority.to_upper()
-		label(x,706,caption,fit_size(caption,heavy,16,w-8),STAMP,w,heavy)
+		label(x,705,caption,fit_size(caption,heavy,16,w-8),STAMP,w,heavy)
 	if tow or surge:
 		var active:bool=t.reel if tow else game.can_surge(t.id)
 		var text:String="R  REEL "+("ON" if active else "OFF") if tow else "S  "+("SURGE −1" if active else surge_state(t))
 		var at:=x+w+4
-		_key("reel" if tow else "surge",Rect2(at,686,w,28),(ICE if tow else AQUA) if active else IRON)
-		label(at,706,text,fit_size(text,heavy,15,w-8),STAMP if active else CHALK,w,heavy)
-	var end_x:=x+span+8
-	box(end_x-4,658,1,52,RULE)
-	_key("close",Rect2(end_x,654,92,28),IRON)
-	label(end_x,674,"ESC   BACK",15,CHALK,92,heavy)
-	_key("sell",Rect2(end_x,686,92,28),RUST)
-	var sale:=_sale_label(t.refund)
-	label(end_x,706,sale,fit_size(sale,heavy,15,84),CHALK,92,heavy)
+		_key("reel" if tow else "surge",Rect2(at,688,w,24),(ICE if tow else AQUA) if active else IRON)
+		label(at,705,text,fit_size(text,heavy,15,w-8),STAMP if active else CHALK,w,heavy)
+	var back:=x+span+4
+	_key("close",_dock_slot(back,40),IRON)
+	label(back,679,"ESC",14,SUB,40,heavy)
+	label(back,697,"BACK",15,CHALK,40,heavy)
+	var start:=back+48
+	var step:=252 if wide else 288
+	for i in (2 if t.level==1 else 1):
+		_refit_card(t,i,start+i*step,step-4 if t.level==1 else 2*step-4)
+	# A ruled, three-gutter break protects Sell even at the smallest scale.
+	var sale:=start+2*step+8
+	box(sale-6,660,1,48,RULE)
+	_key("sell",_dock_slot(sale,48),RUST)
+	var key:=_sale_key()
+	if key:label(sale,671,key,13,IVORY,48,heavy)
+	label(sale,687 if key else 679,"SELL",16,CHALK,48,heavy)
+	var refund:="+%d"%t.refund
+	label(sale,704 if key else 698,refund,fit_size(refund,heavy,16,40),PAPER,48,heavy)
 
 func unclaimed_value() -> int:
 	var total:=0
@@ -1893,7 +1909,7 @@ func hint():
 		var px:=fit_size(msg,font,18,floori(1248./zoom)-icon-32)
 		var text_width:=ceili(font.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x/8.)*8
 		var w:=text_width+32+icon
-		_space(Vector2(640,720-80*zoom),minf(zoom,1248./w))
+		_space(Vector2(640,720-80*zoom),minf(zoom,1248./w),1.)
 		var y:=roundi(720-80*zoom)
 		var x:=640-w/2
 		slab(Rect2(x,y-36,w,36),Color("0c1417f7"))
@@ -2261,7 +2277,7 @@ func _setting_options(key:String,y:int,choices:Array,selection:int):
 		_setting_choice(key+str(i),Rect2(SET_X+144*i,y,SET_BUTTON,SET_HEIGHT),choices[i],i==selection)
 
 func settings():
-	_fascia(Rect2(208,8,864,704),"SETTINGS","MAIN 06" if app.title_scene else game.map.title.to_upper())
+	_fascia(Rect2(208,8,864,704),"SETTINGS","REGIONAL LINE" if app.title_scene else game.map.title.to_upper())
 	box(416,92,1,536,RULE)
 	_setting_section(92,"AUDIO")
 	_meter("music",92,"Music")
@@ -2378,7 +2394,7 @@ func pause_panel():
 		_menu_row("restart","RESTART STOP",Rect2(624,400,336,40))
 	var bottom:=432 if _line_exit_only() and not can_end else 464
 	box(624,bottom-16,336,1,EDGE)
-	if _line_exit_only():button("route",624,bottom,336,"B    /    LEAVE FOR CAMPAIGN")
+	if _line_exit_only():button("route",624,bottom,336,"LEAVE FOR CAMPAIGN")
 	elif Dry.active(game) and not app.prefs.dry_road:button("menu",624,464,336,"LEAVE FOR TITLE")
 	else:
 		button("route",624,464,164,"CHANGE CREWS" if Dry.active(game) else "CAMPAIGN")
@@ -2392,6 +2408,63 @@ func pause_panel():
 	label(320,560,objective,fit_size(objective,font,17,640),GOLD,640)
 	label(320,584,copy,fit_size(copy,book,17,640),SUB,640,book)
 
+func leave_confirm(drops_attempt:bool,target:String):
+	_fascia(Rect2(272,176,736,368),"LEAVE THIS STOP?","WAVE %02d"%game.wave)
+	var notice:="Leaving discards this attempt and its wave backup."
+	if not drops_attempt:
+		notice="Continue restores the start of this wave." if game.phase=="wave" else "Continue restores your latest build."
+	label(312,296,game.map.title.to_upper(),25,GOLD,656,heavy)
+	label(312,328,notice,20,CHALK,656,book)
+	button("resume",512,352,256,"ESC   /   STAY PAUSED",true)
+	box(312,416,656,1,EDGE)
+	var destination:="MAIN MENU" if target=="menu" else "CREW SELECTION" if Dry.active(game) else "CAMPAIGN"
+	_key("leave_now",Rect2(512,448,256,40),RUST)
+	label(512,475,"LEAVE FOR "+destination,19,PAPER,256)
+
+func debrief_tip()->Array:
+	if game.restriction=="manual" and game.water>0:
+		return ["Collect wrecks by hand", "before the next wave."]
+	match game.last_leak:
+		"Bowser","Breaker":
+			return ["Cover the next bend", "with a second damage crew."]
+		"Glider","Patch balloon":
+			return ["Cover the flight path.", "Ground traps miss aircraft."]
+		"Runner","Ice runner":
+			return ["Keep a fast crew near", "the depot for stragglers."]
+		"Toll collector":
+			return ["Save the Spillway.", "Use it during the countdown."]
+		"Auger":
+			return ["Cover the stretch where", "the Auger comes back up."]
+	if game.scrap>=100:return ["Spend spare scrap on a", "refit before the next wave."]
+	return ["Place a crew at a bend", "to cover both approaches."]
+
+func report_columns(best:Dictionary):
+	for x in [504,776]:box(x,200,1,232,EDGE)
+	var heading:="BEST CREW" if best else "NEXT TRY"
+	for i in 3:label(240+i*272,216,["DEPOT",heading,"SALVAGE"][i],18,AQUA,256)
+	if best:return
+	var hint:=debrief_tip()
+	var cab:String=game.last_leak if game.phase=="lost" and game.last_leak else game.map.title
+	_enamel(Rect2(520,264,240,56),BASE)
+	label(528,300,cab.to_upper(),fit_size(cab.to_upper(),heavy,23,224),GOLD,224,heavy)
+	for i in 2:label(512,360+i*24,hint[i],19,PAPER,256,book)
+
+# Next or retry is always first in the tab order. Only a choice below
+# the divider may throw away and restart the entire shift.
+func result_actions(retry:bool,following:String,route_text:String,extra:String):
+	var upper:=[]
+	if retry:upper.append(["retry_wave","Y   /   RETRY WAVE %02d"%game.wave])
+	elif following:upper.append(["next_stop","NEXT STOP   /   "+following.to_upper()])
+	if route_text:upper.append(["route",route_text])
+	if upper.is_empty():
+		upper.append([extra,"FIELD GUIDE" if extra=="help" else "MAIN MENU"])
+		extra=""
+	var start:=312 if upper.size()==2 else 480
+	for i in upper.size():button(upper[i][0],start+i*336,536,320,upper[i][1],i==0)
+	box(240,588,800,1,RULE)
+	if extra:button(extra,312,600,320,"FIELD GUIDE" if extra=="help" else "MAIN MENU")
+	button("restart",648 if extra else 480,600,320,"RESTART STOP")
+
 func _best_tower(best:Dictionary):
 	var hub:=Vector2(640,312)
 	draw_circle(hub,66,WELL,true,-1.,true)
@@ -2400,9 +2473,6 @@ func _best_tower(best:Dictionary):
 		var dir:=Vector2.from_angle(TAU*i/24.)
 		draw_line(hub+dir*40,hub+dir*58,EDGE,2,true)
 	draw_circle(hub,49,BASE,true,-1.,true)
-	if best.is_empty():
-		label(512,320,"NO SCORE",21,SUB,256)
-		return
 	var crew:String=game.tower_spec(best.type).name
 	if best.level>1:
 		var path:Dictionary=game.tower_paths(best.type)[best.branch]
@@ -2456,12 +2526,11 @@ func outcome():
 	label(240,168,line,fit_size(line,font,21,472 if trial else 800),CHALK)
 	if trial:label(784,168,"TRIAL   /   CAMPAIGN UNCHANGED",17,SUB,256)
 	box(240,184,800,1,EDGE)
-	for x in [504,776]:box(x,200,1,232,EDGE)
-	for i in 3:label(240+i*272,216,["DEPOT","BEST CREW","SALVAGE"][i],18,AQUA,256)
+	report_columns(_summary.best)
 	var drain:int=_fatal.get("amount",0) if not won and not game.water else 0
 	_gauge(Vector2(368,312),game.water,smoothstep(.12 if drain else 0.,.81,_summary_time),drain)
 	label(240,424,"Reserve left",17,SUB,256,book)
-	_best_tower(_summary.best)
+	if _summary.best:_best_tower(_summary.best)
 	_earnings()
 	box(240,440,800,1,EDGE)
 	if game.overtime:
@@ -2479,25 +2548,10 @@ func outcome():
 	else:_rating(won)
 	if not won and game.map.id=="deadwater" and game.last_leak=="Toll collector":
 		label(240,525,"Clear wrecks before the ram reaches them and use the Spillway as it charges.",17,SUB,800)
-	# Keep the primary action first in the control order. Put the permanent
-	# exits and restart below the divider, never alongside the wave retry.
-	var retry:bool=app.can_retry_wave()
-	var linked:=_line_exit_only()
-	var route_text:="B   /   CAMPAIGN" if linked else "CHANGE CREWS" if trial else "CAMPAIGN"
-	var choices:=[]
-	if retry:
-		button("retry_wave",512,536,256,"Y   /   RETRY WAVE %02d"%game.wave,true)
-		choices.append(["route",route_text])
-	elif not trial or app.prefs.dry_road:
-		button("route",512,536,256,route_text,true)
-	else:
+	if trial and not app.prefs.dry_road:
 		button("menu",512,536,256,"MAIN MENU",true)
 		return
-	choices.append(["restart","RESTART STOP"])
-	if not linked:choices.append(["menu","MAIN MENU"])
-	box(240,588,800,1,RULE)
-	var start:=512-(choices.size()-1)*136
-	for i in choices.size():button(choices[i][0],start+i*272,600,256,choices[i][1])
+	result_actions(app.can_retry_wave(),app.next_stop_name(),"CHANGE CREWS" if trial else "CAMPAIGN","" if _line_exit_only() else "menu")
 
 func confirm():
 	var previous=app.checkpoint_preview()

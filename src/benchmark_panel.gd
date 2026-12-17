@@ -29,7 +29,7 @@ func _draw():
 	drawn_scale=app.prefs.scale
 	_space()
 	game=app.game
-	box(0,0,1280,720,Color("09181eb9"))
+	draw_rect(Frame.bounds(),Color("09181eb9"))
 	if app.stage!=app.Stage.DONE:
 		frame(326,252,628,200,"BENCHMARK")
 		var stopped:bool=app.stage==app.Stage.ERROR

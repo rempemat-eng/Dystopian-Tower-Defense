@@ -49,7 +49,7 @@ func add_child_after_load():
 			host.profile.save()
 	desk.stop=records.first_open()
 	desk.show_map()
-	get_window().title="Dustline    /    Main 06"
+	get_window().title="Dustline    /    Regional Line"
 
 	if direct and host and host.prefs.get("line_stop",0)>0:
 		var previous:int=host.prefs.line_stop-1
@@ -64,7 +64,9 @@ func _page(page:String):
 	match page:
 		"classic","title":
 			desk.hide()
-			if host:finished.emit(page=="classic")
+			if host:
+				get_window().title="Dustline"
+				finished.emit(page=="classic")
 			else:get_tree().quit()
 			return
 		"roster":panel=load("res://src/regional/line/roster_panel.gd").new()
@@ -146,12 +148,15 @@ func _dispatch():
 		host.prefs.line_mode=difficulty
 		host.profile.save()
 	desk.challenge=desk.challenge and records.cleared(current)
+	var following:String=Book.NAMES[current+1] if current+1<Book.IDS.size() else ""
 	var base:int=Book.BASE[current]
 	if base>=0:
 		active=Stage.new()
 		active.commission=_commission
 		active.training_finished.connect(_taught)
 		active.return_to_line.connect(home)
+		active.following_stop=following
+		active.advance_line.connect(home.bind(true))
 		active.settled.connect(report)
 		add_child(active)
 		if host:
@@ -179,6 +184,8 @@ func _dispatch():
 			line.prefs.merge(host.prefs,true)
 			line.prefs.safe=host.prefs.colorblind
 		line.line_home=home
+		line.line_next=home.bind(true)
+		line.following_stop=following
 		line.line_result=report
 		line._boot()
 		if host:
@@ -206,12 +213,17 @@ func report(g):
 		var diff:=records.earned()-before
 		payout="%s held.    +%d training stamp%s    /    %d available"%[Book.NAMES[current],diff,"" if diff==1 else "s",records.balance()]
 
-func home():
+func home(advance:=false):
 	if starting or current<0:return
+	if advance:
+		var g:Stage.Game=get_tree().g if district else active.game
+		if g.phase!="won" or g.overtime or not records.available(current+1):return
+		if district and (get_tree().back or get_tree().relief):return
+		next=current+1
 	starting=true
-	call_deferred("_release")
+	call_deferred("_release",advance)
 
-func _release():
+func _release(advance:bool):
 	var line:=get_tree()
 	if district:
 		fade_hud=line.fade_hud
@@ -229,6 +241,7 @@ func _release():
 			host.prefs.shadows=line.prefs.get("shadows",true)
 			host.prefs.muted=line.muted
 		line.line_home=Callable()
+		line.line_next=Callable()
 		line.line_result=Callable()
 		for n in mounted:n.queue_free()
 		mounted.clear()
@@ -248,8 +261,11 @@ func _release():
 		host.prefs.fade_hud=fade_hud
 		host.profile.save()
 	desk.stop=next
-	get_window().title="Dustline    /    Main 06"
+	get_window().title="Dustline    /    Regional Line"
 	desk.show_map()
 	desk.notice=payout
 	payout=""
 	starting=false
+	# Wait until the previous controller and its input hooks are gone.
+	# show_map selects the new stop, clearing any previous challenge.
+	if advance:desk.issue()

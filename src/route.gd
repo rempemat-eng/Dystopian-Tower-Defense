@@ -48,6 +48,7 @@ func draw(hud):
 	age=Time.get_ticks_msec()*.001
 	dy=roundf((1.15-h.ui_zoom())*144)
 	h._space()
+	h.draw_rect(h.Frame.bounds(),h.INK)
 	_basin()
 	_scratches()
 	_pass()
@@ -60,7 +61,7 @@ func draw(hud):
 	if h.app.modal=="staff":
 		preload("res://src/shift_sheet.gd").draw(h)
 	elif h.app.modal=="shop":
-		h.box(0,0,1280,720,Color("0b1114d4"))
+		h.draw_rect(h.Frame.bounds(),Color("0b1114d4"))
 		h._space(h.CENTER,h.ui_zoom())
 		_shop()
 	else:
@@ -900,7 +901,7 @@ func _shop():
 	var note:=_card(7)
 	h.slab(note,h.WELL)
 	h.box(note.position.x,note.position.y,3,note.size.y,h.GOLD)
-	h.label(669,508,"MAIN  06     /     SERVICE NOTE",18,h.GOLD,-1,h.heavy)
+	h.label(669,508,"QUICK PLAY    /    SERVICE NOTE",18,h.GOLD,-1,h.heavy)
 	h.label(669,534,"Fit one part before departure. You keep your stars.",18,h.PAPER,-1,h.book)
 	h.label(669,557,"The van changes the roster. Normal build costs apply.",18,h.PAPER,-1,h.book)
 	h.label(139,623,"EQUIPPED     /     "+FITS[h.app.fitting],19,h.IVORY,-1,h.heavy)

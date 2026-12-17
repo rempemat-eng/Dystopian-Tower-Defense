@@ -67,6 +67,7 @@ run_suite test/crew_test.gd
 run_suite test/award_test.gd
 run_suite test/hud_test.gd
 run_suite test/menu_grid_test.gd
+run_suite test/safe_exit_test.gd
 run_suite test/window_controls_test.gd
 run_suite test/planning_test.gd
 run_suite test/ledger_test.gd

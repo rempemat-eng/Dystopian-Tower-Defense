@@ -97,6 +97,7 @@ func run():
 	await witness("water")
 	app.action("pause")
 	app.action("route")
+	app.action("leave_now")
 	var previous:=Game.new(3)
 	previous.wave=10
 	previous.phase="won"

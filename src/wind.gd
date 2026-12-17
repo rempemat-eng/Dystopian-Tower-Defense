@@ -87,8 +87,8 @@ static func manifest_rect(map:Map,grade:int,tippers:int,ui:float) -> Rect2:
 	var entry:=Map.screen(lane[10])
 	var width:=185 if tippers else 110
 	var p:=(entry-Vector2(width if grade else 0,31.+1.54*Map.pixels().y)).round()
-	var top:=ceilf(84.*ui)
-	var bottom:=720.-70.*ui
+	var top:=ceilf(84.*ui-preload("res://src/window_frame.gd").extra)
+	var bottom:=720.+preload("res://src/window_frame.gd").extra-70.*ui
 	if p.x<4 or p.x+width>1276 or entry.y<top or entry.y>bottom:return Rect2()
 	p.y=maxf(p.y,top)
 	if p.y+27.+Map.pixels().y>=entry.y:

@@ -1,4 +1,5 @@
 extends Node2D
+const Frame=preload("res://src/window_frame.gd")
 ## The viewfinder stays pinned to the cab. Edge calls are navigation targets,
 ## never a second way to buy, collect a wreck or discharge the Spillway.
 const Map=preload("res://src/map.gd")
@@ -36,7 +37,7 @@ func refresh():
 		return
 	var z:float=app.overlay.ui_zoom()
 	var y:=85. if app.game.mode==0 else 51.
-	var frame:=Rect2(Vector2(1280-118*z,y*z).round(),(Vector2(111,27)*z).round())
+	var frame:=Rect2(Vector2(1280-118*z,y*z-Frame.extra).round(),(Vector2(111,27)*z).round())
 	if app.lesson and app.tutor.skip_rect().intersects(frame):
 		frame.position.y=app.tutor.skip_rect().end.y+4.
 	var percent:=roundi(Map.magnification*100)
@@ -52,7 +53,7 @@ func refresh():
 
 func _watch(g,z:float):
 	# Keep the centre of the top rail clear for wave and tide announcements.
-	var board:=Rect2(0,83*z,1280,720-158*z)
+	var board:=Rect2(0,83*z-Frame.extra,1280,720+2.*Frame.extra-158*z)
 	# Leave room for the full pump hit target, even while its small
 	# number is showing. Hover and camera kick must not move the cue.
 	_signs.clear()

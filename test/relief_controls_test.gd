@@ -78,6 +78,7 @@ func run():
 	app.action("van")
 	check(app.modal=="pause","Cannot recall van")
 	app.action("route")
+	app.action("leave_now")
 	app.action("staff")
 	app.action("day")
 	app.action("resume")

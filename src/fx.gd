@@ -1,4 +1,5 @@
 extends Node2D
+const Frame=preload("res://src/window_frame.gd")
 ## All particles are a function of simulation age. Pausing and changing speed
 ## affect debris, smoke and damage cues together, without per-particle nodes.
 const Survey = preload("res://src/survey.gd")
@@ -402,7 +403,7 @@ static func _priority_axis(priority: String) -> Vector2:
 	return Vector2.RIGHT
 
 static func _visible_anchor(p:Vector2) -> bool:
-	return Map.magnification<=1.001 or Rect2(0,48,1280,602).has_point(p)
+	return Map.magnification<=1.001 or Rect2(0,48-Frame.extra,1280,602+2.*Frame.extra).has_point(p)
 
 func _priority(t: Dictionary, selected: bool, hovered: bool) -> void:
 	if not _visible_anchor(_point(t)):return
@@ -876,7 +877,7 @@ func _snap(p: Vector2, t: float) -> void:
 # Put the price on the free side of a wreck as it nears the build
 # dock. Never bring an off-camera load back on screen with a price.
 static func _price_at(p:Vector2)->Vector2:
-	if p.x<0. or p.x>=1280. or p.y<48. or p.y>=650.:
+	if p.x<0. or p.x>=1280. or p.y<48.-Frame.extra or p.y>=650.+Frame.extra:
 		return p+Vector2(0,10)
 	return Vector2(clampf(p.x,19.,1261.),minf(p.y-26.,592.) if p.y>598. else maxf(85.,p.y+10.))
 

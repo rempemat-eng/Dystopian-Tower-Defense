@@ -313,7 +313,7 @@ func _draw():
 	_visible_plates.clear()
 	for detail in _details:detail.hide()
 	controls.clear()
-	draw_rect(Rect2(0,0,1280,720),Color("080e11ce"))
+	draw_rect(HUD.Frame.bounds(),Color("080e11ce"))
 	var scale_:float=app.overlay.menu_zoom()
 	_view=Transform2D(0,Vector2.ONE*scale_,0,CENTER*(1.-scale_))
 	draw_set_transform_matrix(_view)
@@ -323,7 +323,9 @@ func _draw():
 	_plate(Rect2(88,32,1104,48),LID)
 	HUD.stationery(self,Vector2(128,56),16)
 	_txt(160,66,"FIELD GUIDE",28,PAPER)
-	_txt(360,63,"MAIN 06     /     WATERWORKS UNION",17,AQUA)
+	var edition:="QUICK PLAY"
+	if app.guide_origin in ["","pause"]:edition=app.game.map.title.to_upper()
+	_txt(360,63,edition+"    /    WATERWORKS UNION",17,AQUA)
 	var count:int=pages[1].size()+pages[2].size()+pages[3].size()
 	_txt(912,64,"%02d    /    %02d    RECORDED"%[entries.size(),count],18,SUB,TITLE,264)
 	for i in TAB_NAMES.size():
@@ -353,7 +355,7 @@ func _draw():
 func _basics():
 	# The general rules stay available even on a brand new profile.
 	var notes=[
-		["HOLD THE DIESEL DEPOT","Each raider takes diesel. Keep one drum through wave ten. The Spillway and Standpipe use diesel to pump seawater."] if _reserve=="fuel" else ["HOLD MAIN 06","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
+		["HOLD THE DIESEL DEPOT","Each raider takes diesel. Keep one drum through wave ten. The Spillway and Standpipe use diesel to pump seawater."] if _reserve=="fuel" else ["HOLD THE WATER DEPOT","Raiders take water at the depot. Stop them for ten waves. Lose the last water and the pumps stop."],
 		["STAFF THE ROAD","Choose crews before departure. Build during a wave or take your time between convoys. Inspect a crew to pick its refit."],
 		["READ THE QUEUE","Brake lights mark a queue. After %d seconds lost, a hot engine resists further slows. Arrows point to threats off screen."%Game.DELAY_LIMIT],
 		["SALVAGE","Click a loose wreck for scrap. Passing light traffic raises its value to %d. A heavy or the next wave clears it."%Game.WRECK_CAP],

@@ -195,8 +195,7 @@ func _post_image(t:Dictionary,x:int,y:int,span:int,branch:int,level:int):
 
 func _priority_key()->String:return "TAB" if driver else super._priority_key()
 
-func _sale_label(refund:int)->String:
-	return "DEL  SELL +%d"%refund if driver else super._sale_label(refund)
+func _sale_key()->String:return "DEL" if driver else super._sale_key()
 
 func spill_status()->String:
 	return "DRY SHIFT" if driver and game.challenge else super.spill_status()

@@ -117,6 +117,45 @@ func _salvage_check():
 	lens.goto(Vector2(999,999),3.)
 	settle()
 
+func _window_check():
+	# Send real window pixels through the viewport, including both HUD bars
+	# in the previously letterboxed space. A direct _input call skips this.
+	for size in [Vector2i(1920,1080),Vector2i(3456,2168),Vector2i(1920,1200),Vector2i(1280,720)]:
+		root.size=size
+		for i in 2:await process_frame
+		app._process(0.)
+		await process_frame
+		check(app.rigs.size==size, "Native map after resize "+str(size))
+		for zoom in [1.65,1.]:
+			var point:Vector2=app.game.map.start_site
+			app.surveyor.goto(point,zoom)
+			settle()
+			var model:=Map.stage(Vector3(point.x,0.,point.y))
+			var pixel:Vector2=app.rigs.stage_camera.unproject_position(model)
+			var actual:=root.get_final_transform()*Map.screen(point)
+			check(pixel.distance_to(actual)<.1,"Physical projection agrees with map at "+str(size))
+			var mouse:=InputEventMouseMotion.new()
+			mouse.position=pixel
+			mouse.global_position=pixel
+			root.push_input(mouse)
+			check(Map.ground(app.cursor).distance_to(point)<.01,"Pointer finds placement site at "+str(size))
+		for id in ["pause","repeater"]:
+			var centre:Vector2=app.overlay.controls[id].get_center()
+			var click:=InputEventMouseButton.new()
+			click.button_index=MOUSE_BUTTON_LEFT
+			click.position=root.get_final_transform()*centre
+			click.global_position=click.position
+			for down in [true,false]:
+				click.pressed=down
+				root.push_input(click)
+			if id=="pause":
+				check(app.modal=="pause","Pause at physical top edge")
+				app.action("resume")
+			else:
+				check(app.chosen=="repeater","Crew at physical bottom edge")
+				app.cancel()
+			await process_frame
+
 func run():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
@@ -130,6 +169,7 @@ func run():
 	var lens:Surveyor=app.surveyor
 	check(lens.zoom==1.,"First visit opens at Fit")
 	_pick_check()
+	await _window_check()
 	key(KEY_HOME)
 	settle()
 	var p:=Vector2(432,288)

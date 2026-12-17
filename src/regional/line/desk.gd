@@ -24,7 +24,13 @@ class Print extends Node2D:
 	func box(x,y,w,h,c):draw_rect(Rect2(x,y,w,h),c)
 	func _draw():chart.print_chart(self,stamps)
 
+func _fit_sheet():
+	Frame.fit(get_window())
+	queue_redraw()
+
 func _ready():
+	get_window().size_changed.connect(_fit_sheet)
+	_fit_sheet()
 	app={"cursor":Vector2(-1,-1)}
 	sheet.stamps=stamps
 	add_child(sheet)
@@ -202,7 +208,7 @@ func _legend():
 	draw_colored_polygon([p+Vector2(0,24),p+Vector2(7,-6),p,p+Vector2(-7,-6)],INK)
 	label(61,524,"N",17,PAPER_INK,28,heavy)
 	for i in 6:box(39+i*22,605,22,5,PAPER_INK if i%2 else INK)
-	_text(40,600,"06    /    SURVEY",15,PAPER_INK,-1,heavy)
+	_text(40,600,"ROUTE SURVEY",15,PAPER_INK,-1,heavy)
 
 func _ticket():
 	var stock:String=Logbook.STOCK[stop]
@@ -255,8 +261,7 @@ func _dispatch_note():
 		elif stamps.total()==24:text="All 24 stars earned. Two bonus stamps added."
 		elif stamps.results.size()==8:text="All eight held. The infirmary has heat and the farms have water."
 		else:text="Hold all ten waves to open the next stop. Stars earn stamps."
-	slab(Rect2(176,596,448,36),Color("182729e8"),4)
-	_text(192,620,text,16,ICE if challenge else PAPER,416,book)
+	_text(40,682,text,17,ICE if challenge else PAPER,472,book)
 
 func _draw():
 	_visible_plates.clear()
@@ -265,37 +270,36 @@ func _draw():
 	_space()
 	_legend()
 	for i in 8:_plate(i)
-	_dispatch_note()
 	box(904,72,416,568,WELL)
 	_ticket()
-	box(0,0,1280,72,INK)
+	box(0,-Frame.extra,1280,72+Frame.extra,INK)
 	box(0,70,1280,2,BRASS)
 	box(0,72,16,568,INK)
 	_seal(Vector2(48,36))
-	_text(88,46,"MAIN 06",30,PAPER,104,heavy)
-	_text(200,44,"REGIONAL LINE",18,ICE,112,heavy)
+	_text(88,46,"REGIONAL LINE",30,PAPER,216,heavy)
 	_tab("roster",320,16,120,"R    CREWS")
 	_tab("training",448,16,120,"T    TRAINING")
 	_tab("archive",576,16,120,"A    FIELD GUIDE")
-	_tab("classic",704,16,120,"CLASSIC ROUTE")
+	_tab("classic",704,16,120,"QUICK PLAY")
 	_text(848,43,"%d / 8 HELD"%stamps.results.size(),17,SUB,80,heavy)
 	_star_mark(Vector2(944,36),9.,GOLD)
 	_text(960,43,"%02d / 24"%stamps.total(),17,GOLD,64,heavy)
 	_text(1032,43,"%02d STAMPS"%stamps.balance(),17,ICE,80,heavy)
 	box(1116,16,1,40,EDGE)
 	_tab("reset",1128,16,120,"RESET LINE")
-	box(0,640,1280,80,INK)
+	box(0,640,1280,80+Frame.extra,INK)
 	box(0,640,1280,2,BRASS)
+	_dispatch_note()
 	button("title",544,656,192,"ESC    /    BACK")
 	for x in [16,1264]:
 		for y in [36,676]:_stud(x,y)
 	if confirm_reset:
 		controls.clear()
-		box(0,0,1280,720,Color("0b1114d9"))
+		draw_rect(Frame.bounds(),Color("0b1114d9"))
 		_enamel(Rect2(336,216,608,288),INK,8)
 		_text(376,280,"RESET REGIONAL LINE?",32,GOLD,-1,heavy)
 		_text(376,328,"Erase all eight stops, training, cards and crew choices?",21,PAPER,528)
-		_text(376,360,"Your classic route and settings stay. This cannot be undone.",19,SUB,528)
+		_text(376,360,"Your Quick play saves and settings stay. This cannot be undone.",19,SUB,528)
 		_tab("cancel",376,424,232,"ESC    KEEP PROGRESS")
 		_tab("erase",672,424,232,"Y    RESET THE LINE")
 

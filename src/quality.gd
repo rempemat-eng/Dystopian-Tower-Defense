@@ -1,13 +1,10 @@
 extends RefCounted
 ## The saved preset is a ceiling. Adaptive reductions last for this session.
 ## Clicking a preset retries it. A new process starts at the saved ceiling.
-# 1280×720 is the input and layout coordinate system. Letterboxing belongs
-# to the root Window. Every visible pixel gets its own world sample.
-const DESIGN := Vector2i(1280,720)
+const Frame=preload("res://src/window_frame.gd")
+const DESIGN:=Frame.DESIGN
 static func native_size(output:Vector2i)->Vector2i:
-	if output.x<=0 or output.y<=0:return DESIGN
-	var k:=minf(output.x/1280.,output.y/720.)
-	return Vector2i((Vector2(DESIGN)*k).round()).max(Vector2i.ONE)
+	return Frame.native_size(output)
 
 const NAMES := ["Low","Medium","High"]
 const LIMIT_US := 20000

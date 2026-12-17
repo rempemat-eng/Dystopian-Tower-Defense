@@ -46,6 +46,34 @@ func rects():
 		occupied.append(r)
 	check(valid,"Controls stay distinct and clickable at %d%%"%app.prefs.scale)
 
+func refit_bar():
+	# Compare the actual hit boxes of the two versions of the same dock.
+	# One design point spans 1.5 physical pixels in the 1920×1080 viewport.
+	var watch:Dictionary=app.game.towers.front()
+	for scale in [80,100,150]:
+		app.prefs.scale=scale
+		app.selected=-1
+		await rects()
+		var crew:Rect2=ui.controls[app.game.tower_types().front()]
+		var launch:Rect2=ui.controls.launch
+		var spill:Rect2=ui.controls.spill
+		app.selected=watch.id
+		await rects()
+		var bar:Dictionary=ui.controls
+		var z:float=ui.ui_zoom()
+		var tag:=" at %d%%"%scale
+		check(is_equal_approx(bar.priority.position.x,crew.position.x),"Installed crew leads the bar"+tag)
+		check(bar.priority.end.x<bar.close.position.x and bar.close.end.x<bar.upgrade.position.x,"Back stays with Target before refits"+tag)
+		check(bar.upgrade.end.x<bar.alternate.position.x and bar.upgrade.size.is_equal_approx(bar.alternate.size),"Equal Q and E cards in order"+tag)
+		check(bar.alternate.end.x+11.99*z<=bar.sell.position.x and bar.sell.end.x+11.99*z<=spill.position.x,"Sale isolated from both purchases and Spillway"+tag)
+		check(bar.close.end.x<bar.sell.position.x-2.*bar.upgrade.size.x,"Sale separated from Back by both choices"+tag)
+		check(bar.spill==spill and bar.launch==launch,"Refit does not move the dispatch controls"+tag)
+		for id in ["priority","close","upgrade","alternate","sell"]:
+			var margin:float=(720.-bar[id].end.y)*1.5
+			check(absf(margin-(720.-crew.end.y)*1.5)<.01 and absf(margin-12.*z)<.01,id+" matches the crew bar bottom inset"+tag)
+			if id!="priority":check(is_equal_approx(bar[id].position.y,crew.position.y),id+" matches the crew bar top"+tag)
+	app.selected=-1
+
 func run():
 	app=preload("res://main.tscn").instantiate()
 	app.profile_path=""
@@ -57,6 +85,7 @@ func run():
 	app.new_run()
 	ui=app.overlay
 	var g:Game=app.game
+	await refit_bar()
 	var controls:={}
 	for scale in [90,100,115]:
 		app.prefs.scale=scale

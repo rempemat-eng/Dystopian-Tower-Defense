@@ -9,6 +9,10 @@ func _initialize():
 class Probe extends Node:
 	var count:=0
 	var failures:=0
+	var captions:={}
+
+	func read_caption(face:Font,at:Vector2,copy:String,_align:int,_w:float,px:int,zone:Transform2D):
+		captions[copy]=zone*Rect2(at-Vector2(0,px),face.get_string_size(copy,HORIZONTAL_ALIGNMENT_LEFT,-1,px))
 
 	func check(ok:bool,message:String):
 		count+=1
@@ -27,8 +31,12 @@ class Probe extends Node:
 		var title=preload("res://main.tscn").instantiate()
 		title.profile_path=""
 		tree.root.add_child(title)
+		title.overlay.text_probe=read_caption
 		for step in 3:await tree.process_frame
 		var children:=tree.root.get_child_count()
+		title.overlay.text_probe=Callable()
+		check("REGIONAL LINE" in captions and "MAIN06" not in "".join(captions.keys()).replace(" ",""),"Campaign title uses the public route name")
+		captions.clear()
 		check("begin_line" in title.overlay.controls and "regional" in title.overlay.controls,"Main route and opening shift")
 		title.prefs.tilt=1
 		title.prefs.music=3
@@ -56,14 +64,23 @@ class Probe extends Node:
 		for i in 15:hub.active.surveyor.advance(.15)
 		hub.active.action("pause")
 		key(hub.active,KEY_B)
+		check(hub.active.modal=="pause" and not hub.starting,"B does not abandon a campaign shift")
+		hub.active.action("route")
+		hub.active.action("leave_now")
 		for i in 4:await tree.process_frame
 		check(title.prefs.zoom==140 and title.prefs.line_stop==1,"Keep the chosen distance and last stop")
 		check(hub.desk.is_processing_input(),"Leave restores real route input after a note")
 		key(hub.desk,KEY_2)
 		check("Deadwater Pass" in hub.desk.notice,"Locked stop explains prerequisite")
+		hub.desk.text_probe=read_caption
 		key(hub.desk,KEY_1)
 		for step in 4:await tree.process_frame
 		var map=hub.desk
+		map.text_probe=Callable()
+		check("REGIONAL LINE" in captions and "QUICK PLAY" in captions,"Line and Quick play have distinct headings")
+		var hint:Rect2=captions.get("Hold all ten waves to open the next stop. Stars earn stamps.",Rect2())
+		var back:Rect2=map.controls.title
+		check(hint.has_area() and hint.position.y>=back.position.y and hint.end.y<=back.end.y and hint.end.x<back.position.x,"Route tip shares the footer without touching Back")
 		check(map.visible and hub.current==-1,"One exit to the line")
 		for code in [KEY_A,KEY_R,KEY_T]:
 			key(map,code)
@@ -94,6 +111,9 @@ class Probe extends Node:
 		tree.key(KEY_T)
 		tree.key(KEY_P)
 		tree.key(KEY_B)
+		check(tree.modal=="pause" and not hub.starting,"B does not abandon a regional shift")
+		tree.menu_action("route")
+		tree.menu_action("leave_now")
 		for step in 4:await tree.process_frame
 		check(hub.current==-1 and title.prefs.tilt==2,"Lens change returns home")
 		key(map,KEY_ESCAPE)

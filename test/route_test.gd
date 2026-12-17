@@ -85,8 +85,13 @@ func run():
 			run.wave=run.waves.size()
 			check(preview.save_run(run),"Each stop can appear on Continue")
 			await panel("menu")
-			for key in ["regional","play","continue","training","benchmark","settings","help","quit"]:
+			for key in ["regional","play","continue","training","settings","help","quit"]:
 				check(key in ui.controls,"Menu exposes "+key)
+			check(not ui.controls.has("benchmark"),"Benchmark belongs in Advanced settings")
+			app.return_to="menu"
+			await panel("settings")
+			check(ui.controls.has("benchmark") and ui.controls.has("uncapped"),"Both benchmark modes are under Settings")
+			await panel("menu")
 			app.action("route")
 			app.action("stop"+str(stop))
 			check(app.stop==stop and preview.stop==stop,"Route selection reaches the profile")

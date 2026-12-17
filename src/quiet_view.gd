@@ -1,4 +1,5 @@
 extends RefCounted
+const Frame=preload("res://src/window_frame.gd")
 ## Use wall time. A 2× convoy must not shorten the time available to read
 ## a receipt. The screen edges remain active when the paint disappears.
 const HOLD:=1.4
@@ -10,7 +11,7 @@ func wake(layer:CanvasItem):
 	layer.self_modulate.a=1.
 
 static func edge(at:Vector2,scale:float)->bool:
-	return at.y<89.*scale or at.y>720.-97.*scale
+	return at.y<89.*scale-Frame.extra or at.y>720.+Frame.extra-97.*scale
 
 func step(layer:CanvasItem,dt:float,enabled:bool,at:Vector2,scale:float,pinned:bool):
 	if not enabled or pinned or edge(at,scale):

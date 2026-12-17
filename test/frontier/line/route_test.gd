@@ -118,6 +118,8 @@ class Walk extends Node:
 				tree.line_result.call(g)
 				expect(tree.contracts_open,"A held road opens replay contracts")
 				tree.key(KEY_B)
+				expect(not link.starting,"B is inactive on district results")
+				tree.menu_action("route")
 			else:
 				link.active._close_shift()
 				link.active.action("route")
@@ -136,10 +138,14 @@ class Walk extends Node:
 			if link.panel:link.panel.dismiss()
 			if link.district:
 				tree.key(KEY_P)
-				tree.key(KEY_B)
+				tree.menu_action("route")
+				expect(tree.modal=="leave","District confirms discarding")
+				tree.menu_action("leave_now")
 			else:
 				link.active.action("pause")
-				key(link.active,KEY_B)
+				link.active.action("route")
+				expect(link.active.modal=="leave","Line confirms discarding")
+				link.active.action("leave_now")
 			for j in 4:await tree.process_frame
 			expect(desk.visible and desk.stop==i and link.current==-1,"Pause returns to its own stop")
 		print("Linked line: %d checks, %d failed"%[checks,failed])

@@ -71,6 +71,7 @@ func run():
 	check(app.game.mode==2 and app.game.water==15 and app.has_save,"Depart with selected difficulty")
 	app.action("pause")
 	app.action("menu")
+	app.action("leave_now")
 	app.action("route")
 	app.action("mode0")
 	app.action("depart")

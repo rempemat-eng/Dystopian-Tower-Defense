@@ -198,16 +198,13 @@ func _draw():
 	controls.clear()
 	_visible_plates.clear()
 	if not visible or order.is_empty():return
-	var room:=get_viewport_rect().size
-	box(0,0,room.x,room.y,WELL)
-	var amount:=minf(room.x/1280.,room.y/720.)
-	_zone=Transform2D(0.,Vector2.ONE*amount,0.,(room-Vector2(1280,720)*amount)*.5)
-	draw_set_transform_matrix(_zone)
-	box(0,0,1280,72,INK)
+	_space()
+	draw_rect(Frame.bounds(),WELL)
+	box(0,-Frame.extra,1280,72+Frame.extra,INK)
 	box(0,70,1280,2,BRASS)
 	stationery(self,Vector2(48,36),20)
 	_line(88,48,"CREW ORDER",32,PAPER,232)
-	_line(336,44,"MAIN 06    /    %02d    %s"%[index+1,Book.NAMES[index].to_upper()],21,ICE,440)
+	_line(336,44,"REGIONAL LINE    /    %02d    %s"%[index+1,Book.NAMES[index].to_upper()],21,ICE,440)
 	_line(800,44,"%02d / %02d    CREWS ISSUED"%[records.unlocked_jobs().size(),jobs.size()],18,BRASS,200)
 	box(1016,16,1,40,RULE)
 	_face("confirm",Rect2(944,592,296,40),GOLD)
@@ -231,7 +228,7 @@ func _draw():
 	elif fitted:detail+=fitted+"    /    "+Trade.JOBS[job][records.active[job]][1]
 	else:detail+=Book.Fields.CARDS["t:"+job][3]
 	_line(LEFT,616,notice if notice else detail,18,ORANGE if notice else PAPER,896,book)
-	box(0,640,1280,80,INK)
+	box(0,640,1280,80+Frame.extra,INK)
 	box(0,640,1280,2,BRASS)
 	button("cancel",544,656,192,"ESC    /    BACK")
 	for x in [16,1264]:

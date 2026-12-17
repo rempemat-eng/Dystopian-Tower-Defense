@@ -23,9 +23,8 @@ func snap(file:String):
 	await RenderingServer.frame_post_draw
 	var frame:Image
 	if size.x==3456:
-		# x86 release template with letterboxing has a native 3456x1944
-		# game viewport within the 3456x2168 screen. Capture the swapchain
-		# from the single-purpose, matching Xvfb after the buffer swap.
+		# Capture the complete window, including any bars the game draws.
+		# Do not resize the viewport or alter the project's aspect policy.
 		if OS.get_environment("DUSTLINE_ISOLATED")!="1" or DisplayServer.screen_get_size()!=size:
 			push_error("Need isolated 3456 display")
 			quit(1)
@@ -49,6 +48,9 @@ func snap(file:String):
 func set_app(app):
 	app.profile_path=""
 	root.add_child(app)
+	freeze(app)
+
+func freeze(app):
 	app.set_process(false)
 	app.set_process_input(false)
 	app.cursor=Vector2(-999,-999)
@@ -75,6 +77,10 @@ func title():
 	await process_frame
 	if "classic-only" not in args:
 		await snap("Title")
+		if "1.4.9" in args:
+			app.queue_free()
+			await process_frame
+			return
 		app.action("settings")
 		app.overlay.queue_redraw()
 		await process_frame
@@ -118,6 +124,9 @@ func route():
 	await process_frame
 
 func play_image(file:String):
+	# Refresh navigation and selection exactly as a live frame would.
+	# The reference pilot has already advanced the simulation.
+	if "1.4.9" in args:live._process(0.)
 	live.rigs.sync(live.game,live.clock)
 	live.rigs.render_target_update_mode=SubViewport.UPDATE_ONCE
 	live.overlay.snap_counters()
@@ -129,6 +138,99 @@ func play_image(file:String):
 		live.overlay.queue_redraw()
 		await process_frame
 	await snap(file)
+
+# Enter through the campaign itself. Its ordinary settlement routine must
+# award the result and open Limekiln Cut before either screen is captured.
+func campaign():
+	await title()
+	var station=Station.new(false)
+	root.add_child(station)
+	station.set_process(false)
+	await process_frame
+	await process_frame
+	station.records.teach("deadwater")
+	station.desk.mode=1
+	station.desk.selected_stop(0)
+	station.desk.issue()
+	for i in 6:
+		await process_frame
+		if station.active:break
+	live=station.active
+	if not live:
+		failures+=1
+		push_error("No campaign watch")
+		return
+	freeze(live)
+	live.overlay.set_process(false)
+	live.rigs.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	if not await watch(false,station.records):return
+	live.action("restart")
+	if live.modal!="" or live.game.wave!=1:
+		failures+=1
+		push_error("Deadwater restart failed")
+		return
+	if not await watch(true,station.records):return
+	if not station.records.cleared(0) or not station.records.available(1) or not live.overlay.controls.has("next_stop"):
+		failures+=1
+		push_error("No next stop on the campaign victory screen")
+		return
+	live.action("route")
+	for i in 8:
+		await process_frame
+		if not station.starting and station.desk.visible:break
+	if station.desk.stop!=1 or not station.desk.visible:
+		failures+=1
+		push_error("Campaign did not return to Limekiln Cut")
+		return
+	await snap("Route")
+	station.queue_free()
+
+# Replay both Standard reference orders, including the actual final leak.
+# Never substitute the 1.4.8 layout examples for these dispatches.
+func watch(good:bool,records)->bool:
+	# Load on demand. The earlier comparison checkout predates the pilots.
+	var pilot=load("res://test/frontier/line/pass_pilot.gd").new()
+	var g=live.game
+	if good:
+		live.selected=g.towers.front().id
+		await play_image("Refit")
+		live.selected=-1
+	for wave in range(1,11):
+		if g.phase!="build":break
+		# Acknowledge each first-appearance card without a blocking input.
+		records.learn(Issue.due(g,records))
+		pilot.prepare(g,good)
+		live.action("launch")
+		live.wave_intro=0.
+		for tick in 2000:
+			if g.phase!="wave":break
+			pilot.act(g,good,tick)
+			g.step(.1)
+			live.clock+=.1
+			for e in g.events:
+				if e.kind=="leak":
+					live.overlay.pressure_loss(e.get("lost",e.value),e.get("unit",""),e.get("forfeit",0))
+			g.events.clear()
+			if good and wave==1 and tick==179:
+				live.action("pause")
+				await play_image("Pause")
+				live.action("route")
+				if live.modal!="leave":
+					push_error("Missing Leave confirmation")
+					return false
+				await play_image("Leave")
+				live.action("resume")
+				if live.modal=="pause":live.action("resume")
+				if live.modal!="":
+					push_error("Could not resume after cancelling Leave")
+					return false
+		print("Standard ", "GOOD" if good else "WEAK", " wave ",wave," ",g.water,"/",g.scrap," ",g.phase)
+	if g.phase!=("won" if good else "lost"):
+		push_error("Unexpected Standard result "+g.phase)
+		return false
+	live._close_shift()
+	await play_image("Victory" if good else "Defeat")
+	return true
 
 func do_shift(win:bool):
 	live.profile.set_lesson_complete(0)
@@ -222,10 +324,13 @@ func run():
 	for i in 2:await process_frame
 	print("Root ",root.size, " target ",size," ",folder)
 	if root.size!=size:quit(3);return
-	if "play" not in args and "pause-only" not in args:
+	var full:="1.4.9" in args
+	if full:
+		await campaign()
+	elif "play" not in args and "pause-only" not in args:
 		await title()
 		if "classic-only" not in args:await route()
-	if "desk" not in args and "classic-only" not in args:
+	if not full and "desk" not in args and "classic-only" not in args:
 		live=Stage.new()
 		live.commission=issue
 		set_app(live)
@@ -238,6 +343,7 @@ func run():
 	if "desk" in args:expected=7
 	if "play" in args:expected=6
 	if "pause-only" in args or "classic-only" in args:expected=1
+	if full:expected=7
 	if rendered!=expected:
 		push_error("Rendered %d of %d expected panels"%[rendered,expected])
 		failures+=1

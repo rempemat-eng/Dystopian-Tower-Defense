@@ -178,8 +178,10 @@ func leave_and_resume(where: String):
 		where + " / pause freezes the board")
 	key(KEY_ESCAPE)
 	var direct := where in ["tow", "tide"] or g.challenge
-	if not direct:app.action("menu")
-	app.action("route")
+	app.action("route" if direct else "menu")
+	check(app.modal=="leave" and app.has_save,where+" / exit needs confirmation")
+	app.action("leave_now")
+	if not direct:app.action("route")
 	check(app.modal=="route" and app.has_save, where + " / campaign reached with checkpoint")
 	app.action("stop%d" % ((g.stop + 1) % 4))
 	app.action("mode%d" % ((g.mode + 1) % 3))

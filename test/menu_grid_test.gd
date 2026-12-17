@@ -1,14 +1,15 @@
 extends SceneTree
 ## Exercise the real canvas, labels, pointer rectangles and keyboard handler.
-## Project the 1280×720 design through the actual keep-aspect window. A pixel
+## Project the centered survey through the real full-height window. A pixel
 ## of tolerance refers to the physical output, not to one canvas unit.
 const HUD=preload("res://src/hud.gd")
 const Stage=preload("res://src/regional/line/linked.gd")
 const Book=preload("res://src/regional/line/book.gd")
 const Cards=preload("res://src/regional/line/field_cards.gd")
 const Issue=preload("res://src/regional/line/commission.gd")
+const Frame=preload("res://src/window_frame.gd")
 const VIEW:=Rect2(0,0,1280,720)
-const WINDOWS:=[Vector2i(1280,720),Vector2i(1920,1080),Vector2i(3456,2168)]
+const WINDOWS:=[Vector2i(1280,720),Vector2i(1920,1080),Vector2i(1920,1200),Vector2i(3456,2168)]
 var errors:=0
 var checks:=0
 var runs:=0
@@ -44,7 +45,7 @@ func probe(face:Font,at:Vector2,s:String,align:int,width:float,px:int,zone:Trans
 	# Use actual cap height for stencil capitals. Font ascent includes
 	# space for accents. X bounds use the complete run advance.
 	var ink:=zone*Rect2(Vector2(corner.x,at.y-px*.72),Vector2(span,px*.72))
-	check(VIEW.grow(.3).encloses(ink),"text outside canvas '%s' %s"%[s,ink])
+	check(Frame.bounds().grow(.3).encloses(ink),"text outside canvas '%s' %s"%[s,ink])
 	labels.append([s,ink])
 
 func keys(panel,main:bool,reverse:bool):
@@ -126,6 +127,10 @@ func inspect(panel,name_:String,bounds:=VIEW,back:=""):
 			column(c,["music","effects"])
 			row(c,["benchmark","uncapped"])
 			for s in ["tilt","graphics"]:row(c,[s+"0",s+"1",s+"2"])
+		"Leave":column(c,["resume","leave_now"])
+		"won","lost":
+			row(c,["next_stop" if name_=="won" else "retry_wave","route"])
+			check(c.restart.position.y>=c.route.end.y+16*panel.menu_zoom(),"restart too close to primary")
 		"Pause":
 			column(c,["resume","retry_wave","help","settings","restart"])
 			if c.has("menu"):
@@ -167,7 +172,12 @@ func modal(code:String,caption:String,panel:Rect2,back:=""):
 func test_size(window:Vector2i,scale:int):
 	active="%s @ %d%%"%[window,scale]
 	ratio=minf(window.x/1280.,window.y/720.)
-	viewport=Transform2D(0.,Vector2.ONE*ratio,0.,(Vector2(window)-VIEW.size*ratio)*.5)
+	viewport=root.get_final_transform()
+	var used:=viewport*Frame.bounds()
+	check(used.position.length()<.1 and used.end.distance_to(Vector2(window))<.1,"screen edges")
+	check(app.rigs.size==window and app.title_scene.view.size==window,"native targets")
+	var stage:Rect2=viewport*app.layer.transform*app.layer.get_rect()
+	check(stage.position.length()<.1 and stage.end.distance_to(Vector2(window))<.1,"world covers the window")
 	app.prefs.scale=scale
 	app.modal="menu"
 	app.return_to="menu"
@@ -184,12 +194,16 @@ func test_size(window:Vector2i,scale:int):
 	app.return_to="pause"
 	await modal("settings","In game settings",Rect2(208,8,864,704),"resume")
 	await modal("pause","Pause",Rect2(280,112,720,496))
+	await modal("leave","Leave",Rect2(272,176,736,368))
 	app.modal=""
 	app.wave_clear=1.12
-	await inspect(ui,"Clear")
+	await inspect(ui,"Clear",Frame.bounds())
 	app.wave_clear=0.
+	check(absf((viewport*ui.controls.pause).position.y-6*ratio*ui.ui_zoom())<1.,"top strip flush")
 	app.selected=app.game.towers.front().id
-	await inspect(ui,"Refit")
+	await inspect(ui,"Refit",Frame.bounds())
+	for control in ["priority","sell","upgrade","alternate"]:
+		check(absf(window.y-(viewport*ui.controls[control]).end.y-8*ratio*ui.ui_zoom())<=1.,"bottom margin "+control)
 	app.selected=-1
 	for state in ["lost","won"]:
 		app.game.phase=state

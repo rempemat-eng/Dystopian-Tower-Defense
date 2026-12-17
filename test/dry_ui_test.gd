@@ -120,6 +120,7 @@ func run():
 	app.action("dry_road")
 	app.action("resume")
 	app.action("route")
+	app.action("leave_now")
 	check(app.modal=="menu" and not Profile.new(file).prefs.dry_road and app.profile.shift(0)==day,"Disable without losing old crew order")
 	app.action("continue")
 	check(not app.DryTicket.active(app.game) and app.game.wave==3 and app.game.convoy.r.type=="buggy","Return to intact live campaign")

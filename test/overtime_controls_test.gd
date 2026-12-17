@@ -72,6 +72,7 @@ func run():
 	check(app.has_save and app.save_wave==2 and app.profile.overtime_best(3,0)==1,"First receipt at the next build")
 	app.action("pause")
 	app.action("route")
+	app.action("leave_now")
 	check(app.modal=="route" and app.overtime and app.stop==3,"Returning to the line keeps the order visible")
 	app.action("stop1")
 	check(not app.overtime and not app.challenge,"Changing destinations resets the dispatch type")

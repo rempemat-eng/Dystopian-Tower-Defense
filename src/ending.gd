@@ -1,4 +1,5 @@
 extends Control
+const Frame=preload("res://src/window_frame.gd")
 ## The last call on the water main. All four plates are rendered in-engine
 ## at the same scale and with the same ink and hard edges as the survey.
 signal finished
@@ -58,6 +59,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	draw_rect(Frame.bounds(),_c(INK))
 	match page:
 		0: _valve()
 		1: _outfall()
@@ -72,7 +74,7 @@ func _draw() -> void:
 	_navigation()
 	var shade := 1.-smoothstep(0.,.24,age)
 	if page != CREDITS: shade += smoothstep(PAGE_SECONDS-.23,PAGE_SECONDS,age)
-	if shade > 0.: draw_rect(Rect2(0,0,1280,720),Color("17182b",shade))
+	if shade > 0.: draw_rect(Frame.bounds(),Color("17182b",shade))
 
 
 func _at(x:=0.,y:=0.,scale:=1.,rotation:=0.,height:=1.) -> void:

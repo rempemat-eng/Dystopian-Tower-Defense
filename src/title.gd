@@ -1,4 +1,5 @@
 extends Node2D
+const Frame=preload("res://src/window_frame.gd")
 ## A roadside camera beside the water convoy. The same miniatures and color
 ## pass as the board, lit from the west. Only render while the menu is open.
 const Illustration=preload("res://src/illustration.gd")
@@ -21,7 +22,7 @@ func set_quality(tier:int,cast:bool,pixels:=Vector2i(1280,720)):
 	finish.set_detail(tier)
 	view.size=pixels
 	light.shadow_enabled=cast
-	layer.scale=Vector2(1280,720)/Vector2(view.size)
+	Frame.place(layer,pixels)
 	ink.set_shader_parameter("detail",tier)
 
 func _ready():
@@ -31,7 +32,8 @@ func _ready():
 	view.transparent_bg = true
 	add_child(view)
 	var camera := Camera3D.new()
-	camera.fov = 34.0
+	camera.keep_aspect=Camera3D.KEEP_WIDTH
+	camera.fov=rad_to_deg(2.*atan(tan(deg_to_rad(17.))*1280./720.))
 	view.add_child(camera)
 	camera.position = Vector3(0,1.44,5.65)
 	camera.look_at(Vector3(0,1.04,0))
@@ -169,7 +171,7 @@ func _process(dt):
 func _draw():
 	# Interpolate between the changes in the sky gradient directly in the
 	# root canvas. The convoy is resolved separately at native window size.
-	var top:=0.
+	var top:=-Frame.extra
 	var previous:=Color("343e45")
 	for bottom:float in [134.,142.,150.,325.,400.]:
 		var y:=bottom*.0035
@@ -179,7 +181,7 @@ func _draw():
 				[previous,previous,c,c])
 		previous=c
 		top=bottom
-	draw_rect(Rect2(0,400,1280,320),Color("c6915d"))
+	draw_rect(Rect2(0,400,1280,320+Frame.extra),Color("c6915d"))
 	Illustration.disc(self,Vector2(869,195),149,Color("dbb68533"))
 	Illustration.disc(self,Vector2(869,195),134,Color("ead4af"))
 	for i in 35:

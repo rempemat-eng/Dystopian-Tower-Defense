@@ -376,13 +376,13 @@ func _draw():
 	var job:=id.substr(2)
 	var mark:=PaintCode.tint(job).lightened(.34) if crew else GOLD
 	var r:=Rect2(sheet_origin,Vector2(PANEL_WIDTH+pad,page_height()))
-	box(-20,-20,1320,760,Color("071314cf"))
+	draw_rect(Frame.bounds(),Color("071314cf"))
 	slab(r.grow(3.),BRASS,9)
 	_enamel(r,INK,8)
 	slab(Rect2(left+4,y+4,r.size.x-8,56),WELL,6)
 	stationery(self,Vector2(left+40,y+32),17.)
 	label(left+72,y+40,"FIELD GUIDE" if archive else "NEW CREW" if crew else "NEW VEHICLE",24,PAPER,-1,heavy)
-	label(x+456,y+39,"MAIN 06     /     UNION DISPATCH",17,ICE,240)
+	label(x+456,y+39,"REGIONAL LINE    /    DISPATCH",17,ICE,240)
 	box(left+8,y+62,r.size.x-16,2,BRASS)
 	if archive:_directory()
 	if id:

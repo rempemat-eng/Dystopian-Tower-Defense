@@ -300,7 +300,7 @@ func _notification(what:int):
 
 func report()->String:
 	var lines:=PackedStringArray([
-		"Dustline %s    /    Main 06 frame test"%ProjectSettings.get_setting("application/config/version",""),
+		"Dustline %s    /    Regional Line frame test"%ProjectSettings.get_setting("application/config/version",""),
 		"%s  %s    /    %s    /    Godot %s"%[OS.get_name(),OS.get_version(),Engine.get_architecture_name(),Engine.get_version_info().string],
 		"CPU  "+OS.get_processor_name(),
 		"GPU  "+RenderingServer.get_video_adapter_name(),

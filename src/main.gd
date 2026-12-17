@@ -1,4 +1,5 @@
 extends Node2D
+const Frame=preload("res://src/window_frame.gd")
 
 signal training_finished
 const Game = preload("res://src/game.gd")
@@ -187,12 +188,12 @@ func _apply_settings(window_change:=false):
 func _apply_graphics():
 	var tier := quality.tier
 	var cast:bool=tier==2 and prefs.shadows
-	var pixels:=quality.native_size(get_window().size) if DisplayServer.get_name()!="headless" else quality.DESIGN
+	var pixels:=Frame.fit(get_window())
 	if _applied==tier and rigs.sun.shadow_enabled==cast and rigs.size==pixels:return
 	_applied=tier
 	rigs.sun.shadow_enabled=cast
 	rigs.size=pixels
-	layer.scale=Vector2(1280,720)/Vector2(rigs.size)
+	Frame.place(layer,pixels)
 	ink.set_shader_parameter("detail",tier)
 	rigs.set_quality(tier)
 	effects_layer.tier=tier
@@ -699,12 +700,52 @@ func retry_wave():
 	checkpoint()
 	note("Wave %d restored    /    Adjust crews before starting"%game.wave,"select")
 
+var leave_target:=""
+
+func next_stop_name()->String:
+	if modal!="won" or game.phase!="won" or game.overtime or DryTicket.active(game):return ""
+	if game.reserve_id!="water" or game.stop+1>=Map.MAPS.size():return ""
+	return preload("res://src/regional/line/book.gd").NAMES[game.stop+1]
+
+func _continue_line():
+	# Quick play retains the classic roster, difficulty and four-stop ending.
+	stop=game.stop+1
+	mode=game.mode
+	challenge=false
+	overtime=false
+	reserve_id="water"
+	fitting=0 if fitting_blocked(game.fitting) else game.fitting
+	_remember_route()
+	new_run(false,[stop,mode,fitting])
+
+func _return_to_campaign(target:String):
+	if DryTicket.active(game) and trial_ticket.press(self,target):return
+	if target=="route":_route_control(target)
+	else:show_title()
+
 func action(key:String):
 	if ending:
 		if key=="route":close_ending()
 		else:return
 	if guide:
 		if key=="resume":close_guide()
+		return
+	# A stale click or an unrelated shortcut must never confirm a departure.
+	if modal=="leave":
+		if key not in ["resume","leave_now"]:return
+		var target:=leave_target
+		leave_target=""
+		modal="pause"
+		if key=="leave_now" and target:_return_to_campaign(target)
+		overlay.queue_redraw()
+		return
+	if modal=="pause" and key in ["route","menu"]:
+		leave_target=key
+		modal="leave"
+		overlay.queue_redraw()
+		return
+	if key=="next_stop":
+		if next_stop_name():_continue_line()
 		return
 	if key=="skip_training" and modal in ["","pause"] and lesson:
 		tutor.finish()
@@ -1043,7 +1084,8 @@ func _input(event):
 			KEY_Q, KEY_U: action("upgrade")
 			KEY_E, KEY_I: action("alternate")
 			KEY_G: action("aim")
-			KEY_B: action("spill")
+			KEY_B:
+				if not modal:action("spill")
 			KEY_V:
 				# A repeated key before the first repaint must not also
 				# toggle the crew assigned to the next wave.

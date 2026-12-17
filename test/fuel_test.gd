@@ -145,6 +145,7 @@ func controls():
 		check("diesel" in caption and not "water" in caption,"Each listed vehicle takes the active cargo")
 	app.action("pause")
 	app.action("route")
+	app.action("leave_now")
 	app.action("stop0")
 	check(app.reserve_id=="water" and app.profile.restore().reserve_id=="fuel","Another route cannot rewrite Continue")
 	app.action("continue")

@@ -2,6 +2,8 @@ extends "res://src/main.gd"
 ## A tour of the original four roads uses the regional book for crew orders
 ## and results. Never overwrite a classic checkpoint or trigger its ending.
 signal return_to_line
+signal advance_line
+var following_stop:=""
 signal settled(g)
 const Yard=preload("res://src/regional/yard.gd")
 var commission:=Callable()
@@ -40,11 +42,14 @@ func checkpoint():
 	# checkpoint with a crew travelling from a different district.
 	_discover()
 
-func _input(event):
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_B and not guide and modal in ["pause","won","lost"] and not (event.meta_pressed or event.ctrl_pressed):
-		if not overlay.showing_breach():action("route")
-		return
-	super(event)
+func next_stop_name()->String:
+	return following_stop if modal=="won" and game.phase=="won" and not game.overtime else ""
+
+func _continue_line():
+	advance_line.emit()
+
+func _return_to_campaign(_target:String):
+	return_to_line.emit()
 
 func show_title():pass
 func show_ending(_credits_only:=false):pass
@@ -54,7 +59,7 @@ func _close_shift():
 	settled.emit(game)
 
 func action(key:String):
-	if modal in ["pause","won","lost"] and key in ["route","menu"] and not guide:
+	if modal in ["won","lost"] and key in ["route","menu"] and not guide:
 		return_to_line.emit()
 		return
 	super.action(key)

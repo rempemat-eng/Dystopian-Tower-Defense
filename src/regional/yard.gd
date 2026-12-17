@@ -1,4 +1,5 @@
 extends SceneTree
+const Frame=preload("res://src/window_frame.gd")
 ## Regional shift with a local yard, traffic and equipment controller.
 const Notes=preload("res://src/field_notes.gd")
 const Duty=preload("res://src/regional/return/duty.gd")
@@ -109,6 +110,7 @@ var spilling:bool:
 	get:return chosen=="spill"
 var modal:String:
 	get:
+		if confirming_exit:return "leave"
 		if guide:return "help"
 		if hold:return "settings" if pause_settings else "pause"
 		return g.phase if g and g.phase in ["won","lost"] else ""
@@ -134,6 +136,9 @@ var fade_hud:=false
 var hud_visible:=true
 # Supplied when a shift is dispatched by Main 06.
 var line_home:=Callable()
+var line_next:=Callable()
+var following_stop:=""
+var confirming_exit:=false
 var line_result:=Callable()
 var line_issue:=Callable()
 var back:=false
@@ -199,7 +204,7 @@ func _boot():
 	live=true
 
 func _mount_yard():
-	root.title="Dustline   /   Main 06"
+	root.title="Dustline    /    Regional Line"
 	root.add_child(rigs)
 	curtain.texture=rigs.get_texture()
 	curtain.centered=false
@@ -222,12 +227,14 @@ func _mount_yard():
 
 func _size():
 	if not root.size.x or not root.size.y:return
-	rigs.size=preload("res://src/quality.gd").native_size(root.size)
-	curtain.scale=Vector2(1280,720)/Vector2(rigs.size)
+	rigs.size=Frame.fit(root)
+	Frame.place(curtain,rigs.size)
+	board.queue_redraw()
 	if rigs.plate and rigs.plate.resolution!=rigs.size:
 		rigs.set_quality(preset)
 
 func _reset():
+	confirming_exit=false
 	dispatch_save.forget()
 	fittings.reset()
 	relief_fittings.reset()
@@ -340,8 +347,12 @@ func show_step(dt:float):
 	update_survey()
 	board.queue_redraw()
 
+func _road_view()->Rect2:
+	var z:=board.ui_zoom()
+	return Rect2(0,52*z-Frame.extra,1280,720+2.*Frame.extra-152*z)
+
 func over_ground()->bool:
-	if hold or guide or LOCAL_TOOL.has_point(cursor) or not Rect2(0,52,1280,568).has_point(cursor):return false
+	if hold or guide or not _road_view().has_point(cursor):return false
 	for hit in buttons:
 		if hit[0].has_point(cursor):return false
 	return true
@@ -434,10 +445,12 @@ func command(event:InputEvent):
 	if event is InputEventKey and event.pressed and event.keycode==KEY_TAB:
 		if not event.echo:key(KEY_TAB)
 		return
-	if not modal and lens.handle(event,cursor,cursor.y>52. and cursor.y<620.):return
+	if not modal and lens.handle(event,cursor,_road_view().has_point(cursor)):return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index==MOUSE_BUTTON_RIGHT:key(KEY_ESCAPE)
 		if event.button_index==MOUSE_BUTTON_LEFT:
+			if modal and board.drawn_modal!=modal:return
+			if modal in ["leave","pause","won","lost"] and menu_action(board.hit(cursor)):return
 			if pause_settings:
 				_setting(board.hit(cursor))
 				return
@@ -452,14 +465,42 @@ func command(event:InputEvent):
 				if b[0].has_point(cursor):
 					key(b[1])
 					return
-			if not hold and not guide and g.phase in ["wave","build"] and cursor.y>52. and cursor.y<620.:click(Map.ground(cursor))
+			if not hold and not guide and g.phase in ["wave","build"] and _road_view().has_point(cursor):click(Map.ground(cursor))
 	if event is InputEventKey and event.pressed and not event.echo:key(event.keycode)
 
 func _cancel():
 	chosen=""
 	selected=-1
 
+func next_stop_name()->String:
+	if modal!="won" or g.overtime or relief or back or not line_next.is_valid():return ""
+	return following_stop
+
+# Mouse and focused controls use these named actions. There is deliberately
+# no keyboard binding for abandoning a live shift or confirming the loss.
+func menu_action(id:String)->bool:
+	if confirming_exit:
+		if id=="resume":confirming_exit=false
+		elif id=="leave_now" and line_home.is_valid():line_home.call()
+		board.queue_redraw()
+		return true
+	match id:
+		"route" when line_home.is_valid():
+			if modal=="pause":
+				confirming_exit=true
+				board.queue_redraw()
+			elif modal in ["won","lost"]:line_home.call()
+		"next_stop" when next_stop_name()!="":line_next.call()
+		"retry_wave" when modal=="lost":key(KEY_Y)
+		"help" when modal in ["won","lost"]:key(KEY_H)
+		"restart" when modal in ["pause","won","lost"]:_reset()
+		_:return false
+	return true
+
 func key(code:int):
+	if confirming_exit:
+		if code in [KEY_ESCAPE,KEY_P]:menu_action("resume")
+		return
 	if hold and not guide:
 		if code==KEY_S or (pause_settings and code==KEY_ESCAPE):
 			pause_settings=not pause_settings
@@ -475,9 +516,6 @@ func key(code:int):
 		prefs.fade_hud=fade_hud
 		board.quiet.wake(board)
 		board.queue_redraw()
-		return
-	if code==KEY_B and not guide and line_home.is_valid() and (hold or g.phase in ["won","lost"]):
-		line_home.call()
 		return
 	if code==KEY_M:
 		muted=not muted
@@ -518,7 +556,7 @@ func key(code:int):
 		say("Wave %d restored. Adjust crews before starting."%g.wave)
 		return
 	if code==KEY_ENTER and (g.phase in ["lost","won"] or hold):
-		_reset()
+		if not line_home.is_valid():_reset()
 		return
 	if g.phase in ["won","lost"]:return
 	if not hold and code==KEY_ESCAPE and (chosen or selected>=0):
@@ -670,8 +708,9 @@ func label(x:float,y:float,s:String,n:int,c:Color,width:float=-1):
 	board.menu_text(Face,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,width,n,c)
 
 func button(at:Rect2,keycode:int,s:String,c:Color=Paper,active:=false):
-	buttons.append([at,keycode])
-	var hot:=at.has_point(cursor)
+	var region:=board._zone*at
+	buttons.append([region,keycode])
+	var hot:=region.has_point(cursor)
 	var face:=board.ENAMEL if active else board.IRON
 	board._enamel(at,face.lightened(.11) if hot else face,4)
 	var key_name:=s.get_slice(" ",0)
@@ -785,6 +824,12 @@ func draw_hud():
 	if not live:board.snap_counters()
 	board.top_bar()
 	board.dock()
+	# District equipment is a second row under the top bar. Its pick
+	# rectangles must move with the paint even when the dock is scaled.
+	var top_y:=48.*(board.ui_zoom()-1.)-Frame.extra
+	board._space()
+	board._zone.origin.y=top_y
+	board.draw_set_transform_matrix(board._zone)
 	var grade:String=Books.MODES[difficulty]+"    /    "+contract_title()
 	var initial:bool=g.phase=="build" and g.wave==1 and not g.ledger.spent and not g.ledger.sales
 	button(LOCAL_TOOL,KEY_F,"F    "+local_status(g),Jade,true)
@@ -812,6 +857,7 @@ func draw_hud():
 			label(x+10,75,road_text,18,Paper,span-20)
 	if not selected_post and not chosen and not guide and not hold and g.phase in ["build","wave"]:
 		board.spend_receipt()
+	board._space()
 	signals.draw(self,selected_post)
 	if board.controls.get("reserve",Rect2()).has_point(cursor):
 		message=board.reserve_hint()
@@ -826,6 +872,9 @@ func draw_hud():
 		for key in g.tower_types():
 			if board.controls.get(key,Rect2()).has_point(cursor):
 				message=g.tower_spec(key).description.replace("one water","one "+unit())
+	board._space()
+	board._zone.origin.y=70.*(1.-board.ui_zoom())+Frame.extra
+	board.draw_set_transform_matrix(board._zone)
 	board.box(0,622,1280,28,board.WELL)
 	board.box(0,622,1280,1,board.EDGE)
 	board.label(14,641,g.map.title.to_upper(),16,board.CHALK,-1,board.heavy)
@@ -847,9 +896,10 @@ func panel():
 	board.drawn_selection=selected
 	board.drawn_scale=prefs.scale
 	board._space()
-	board.draw_rect(Rect2(0,0,1280,720),Color("080f12ac"))
+	board.draw_rect(Frame.bounds(),Color("080f12ac"))
 	board._space(board.CENTER,board.menu_zoom())
-	if guide:_guide()
+	if confirming_exit:board.leave_confirm(true,"route")
+	elif guide:_guide()
 	elif pause_settings:
 		board.settings()
 		# Preserve the district shortcuts for cycling the graphics and camera.
@@ -902,8 +952,8 @@ func _pause():
 	_choice(KEY_S,624,304,336,"S   /   SETTINGS")
 	_choice(KEY_H,624,352,336,"H   /   FIELD GUIDE")
 	board.box(624,404,336,1,board.EDGE)
-	_choice(KEY_ENTER,624,416,336,"RESTART STOP")
-	if line_home.is_valid():_choice(KEY_B,624,464,336,"B   /   LEAVE FOR CAMPAIGN")
+	if line_home.is_valid():board.button("route",624,432,336,"LEAVE FOR CAMPAIGN")
+	else:_choice(KEY_ENTER,624,416,336,"RESTART STOP")
 	board.box(320,536,640,1,board.EDGE)
 	var copy:="Leaving ends this attempt and clears the wave backup." if line_home.is_valid() else "Restarting ends this attempt."
 	board.label(320,560,contract_title()+"    /    "+g.map.objective,17,board.GOLD,640)
@@ -920,30 +970,17 @@ func _results():
 	if not won:detail=board.loss_reason()
 	label(240,168,g.map.title+"    /    "+detail,21,Paper,800)
 	board.box(240,184,800,1,board.EDGE)
-	for x in [504,776]:board.box(x,200,1,232,board.EDGE)
-	for i in 3:board.label(240+i*272,216,["DEPOT","BEST CREW","SALVAGE"][i],18,Jade,256)
+	board.report_columns(result.best)
 	board._gauge(Vector2(368,312),g.water,1.)
 	board.label(240,424,"Reserve left",17,board.SUB,256,board.book)
 	if result.best:
 		board.glyph(result.best.type,Vector2(640,304),96,1.)
 		board.label(512,400,g.tower_spec(result.best.type).name.to_upper(),18,Paper,256,board.heavy)
 		board.label(512,424,"Most impact this shift",17,board.SUB,256,board.book)
-	else:board.label(512,320,"NO SCORE",21,board.SUB,256)
 	board._earnings()
 	board.box(240,440,800,1,board.EDGE)
 	if not g.challenge and not g.overtime:board._rating(won)
-	var retry:=dispatch_save.ready(g) and not won
-	if retry:_choice(KEY_Y,512,536,256,"Y   /   RETRY WAVE %02d"%g.wave,true)
-	elif line_home.is_valid():_choice(KEY_B,512,536,256,"B   /   CAMPAIGN",true)
-	else:_choice(KEY_H,512,536,256,"H   /   FIELD GUIDE",true)
-	board.box(240,588,800,1,board.RULE)
-	var exit_button:=retry and line_home.is_valid()
-	var guide_button:=retry or line_home.is_valid()
-	var x:=512-136*(int(exit_button)+int(guide_button))
-	if exit_button:
-		_choice(KEY_B,x,600,256,"B   /   CAMPAIGN")
-		x+=272
-	if guide_button:
-		_choice(KEY_H,x,600,256,"H   /   FIELD GUIDE")
-		x+=272
-	_choice(KEY_ENTER,x,600,256,"RESTART STOP")
+	board.result_actions(dispatch_save.ready(g) and not won,next_stop_name(),"CAMPAIGN" if line_home.is_valid() else "","help")
+	# The standalone desk still binds Enter to restart the same contract.
+	# Campaign shifts require an explicit choice from the results panel.
+	if not line_home.is_valid():buttons.append([board.controls.restart,KEY_ENTER])
