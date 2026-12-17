@@ -1,0 +1,66 @@
+name: Candidate watch proofs
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Stop to film
+        type: choice
+        options: [salt, registry, ferry, beds, gallery, zero, taps]
+        default: salt
+      crew:
+        description: Focus crew on later stops
+        type: choice
+        options: [none, ball, ferry_hand]
+        default: none
+      order:
+        description: First-visit kit and schedule JSON on later stops
+        type: string
+        default: '{}'
+permissions:
+  contents: write
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 38
+    concurrency: proofs-201-${{ inputs.site }}-${{ inputs.crew }}
+    env:
+      STOP: ${{ inputs.site }}
+      SUBJECT: ${{ inputs.crew != 'none' && inputs.crew || '' }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+    - name: Prepare only the requested revision
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+    - name: Import the staged game with Godot 4.7.2
+      run: |
+        set -euo pipefail
+        zip=Godot_v4.7.2-stable_macos.universal.zip
+        curl -fsSL --retry 3 -o "$RUNNER_TEMP/$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "c58a24e31d720be9d62f60cb5627c4e695fb72f21b0cfe1bc9ccaa9a3b3ba63e  $RUNNER_TEMP/$zip" | shasum -a 256 -c
+        ditto -x -k "$RUNNER_TEMP/$zip" "$RUNNER_TEMP"
+        engine="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+        echo "GODOT=$engine" >> "$GITHUB_ENV"
+        "$engine" --headless --import > "$RUNNER_TEMP/import.log"
+        if ! command -v ffprobe >/dev/null || ! command -v ffmpeg >/dev/null; then
+          npm install --ignore-scripts --no-fund --no-audit --prefix "$RUNNER_TEMP/bin-media" @ffmpeg-installer/darwin-arm64 @ffprobe-installer/darwin-arm64
+          for tool in ffmpeg ffprobe; do
+            bin="$RUNNER_TEMP/bin-media/node_modules/@$tool-installer/darwin-arm64"
+            chmod +x "$bin/$tool"
+            echo "$bin" >> "$GITHUB_PATH"
+          done
+        fi
+    - name: Film the full watch, three stills and any requested close action
+      env:
+        ORDERS: ${{ inputs.order }}
+      run: bash tools/replay201/capture.sh
+    - name: Supply unreferenced review blobs for inspection
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python3 tools/replay201/store.py
