@@ -47,6 +47,8 @@ jobs:
           if [ "$fail" != 0 ]; then touch "flag-$1"; fi
         ' _
         for i in $(seq "$FIRST" "$(( FIRST + 3 ))"); do
-          cat "out-$i"
+          grep -E "^(ULTRA |SCORE |Ultra encounters:|SCRIPT ERROR|ERROR:)" "out-$i" | head -n 20 | sed 's/^/::notice::/' || true
+          grep "^LEG " "out-$i" >> receipts || true
         done
+        gzip -c receipts | base64 -w 0 | fold -w 34000 | awk '{print "::notice::DATA " NR " " $0}'
         ! compgen -G 'flag-*' >/dev/null
