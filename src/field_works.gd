@@ -68,21 +68,24 @@ static func _spares(b,stage:int):
 			b.beam(c+r*.151,c+r.rotated(X,.045)*.176,.036,.026,EDGE)
 	b.pipe(Vector3(.879,.272,.144),Vector3(1.026,.272,.144),.024,RUST,8)
 	if stage>=3:
-		var heel:=Vector3(.948,.116,-.202)
+		var heel:=Vector3(.932,.116,-.215)
 		b.block(heel-Y*.046,Vector3(.167,.109,.211),.024,IRON)
 		b.beam(heel-Y*.05,heel-Y*.05-X*.373,.072,.073,STEEL)
-		# A low saddle tank clears the underside of the moving chain rail.
-		var vessel:=heel+X*.111+Y*.113-Z*.11
-		b.beam(heel,vessel,.102,.119,STEEL)
-		b.beam(heel-X*.164,heel-X*.031-Z*.148,.093,.079,STEEL)
-		b.beam(heel-X*.031-Z*.148,vessel-Z*.081,.096,.087,LEAD)
-		b.pipe(vessel-Z*.205,vessel+Z*.211,.156,GUIDE,18)
+		# The narrow tank runs tangent to the service step, between
+		# its turning envelope and the outer lip of the crib.
+		var vessel:=Vector3(.903,.308,-.313)
+		var axis:=Vector3(.313,0.,.903).normalized()
 		for side:float in BOTH:
-			var band:=vessel+Z*.152*side
-			b.pipe(band-Z*.023,band+Z*.023,.168,HEMP,18)
-		b.pipe(vessel+Y*.145,vessel+Y*.193,.069,BRASS,10)
-		b.pipe(vessel+Z*.21,vessel+Z*.238,.099,STEEL,14)
-		_run(b,[vessel+Z*.23,vessel+Z*.261,vessel+Z*.261-Y*.126,heel],.022,RUBBER)
+			var band:=vessel+axis*.147*side
+			var foot:=band-Y*.206
+			b.beam(foot,band,.07,.056,STEEL)
+			b.beam(foot-X*.24,foot,.069,.062,STEEL)
+			b.pipe(band-axis*.019,band+axis*.019,.087,HEMP,18)
+		b.pipe(vessel-axis*.194,vessel+axis*.194,.079,GUIDE,18)
+		b.pipe(vessel+Y*.072,vessel+Y*.112,.046,BRASS,10)
+		b.pipe(vessel+axis*.193,vessel+axis*.217,.051,STEEL,14)
+		var feed:=vessel+axis*.233
+		_run(b,[vessel+axis*.214,feed,feed-Y*.16,heel],.017,RUBBER)
 
 static func _shield(b,full:bool):
 	# The second cowl brackets the outboard ends of the twin axle.
