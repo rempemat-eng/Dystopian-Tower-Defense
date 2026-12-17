@@ -1,0 +1,152 @@
+Order,Result,Stars,Reserve,Waves,In band,Quiet %,Starter refund,Spent,Scrap left,Paid posts,Crew list in order
+deadwater-1,won,2,13,18,7,14.9,45,2086,102,"Stovepipe ×3, Tow hook ×2",mortar winch repeater
+deadwater-2,won,1,1,18,6,16.86,45,2086,50,"Tow hook ×2, Stovepipe ×3",winch mortar repeater
+deadwater-3,won,2,13,18,7,14.9,45,2086,102,"Stovepipe ×3, Tow hook ×2",mortar winch repeater
+limekiln-1,lost,0,0,17,9,39.35,45,1749,71,"Cloudburst ×2, Stovepipe ×2, Pitch pot",flak mortar pitch repeater winch
+limekiln-2,won,2,12,18,12,20.54,45,2043,40,"Pitch pot ×3, Stovepipe ×2, Cloudburst ×2",pitch mortar flak repeater winch
+limekiln-3,won,2,14,18,12,19.14,45,1970,112,"Stovepipe ×3, Cloudburst ×2, Pitch pot",mortar flak pitch repeater winch
+limekiln-4,won,2,12,18,12,20.53,45,2037,46,"Pitch pot ×3, Stovepipe ×2, Cloudburst, Road comb",pitch mortar flak comb repeater
+limekiln-5,won,1,7,18,10,16.23,45,2201,60,"Tow hook ×2, Stovepipe ×2, Cloudburst ×2, Pitch pot",winch mortar flak pitch repeater
+limekiln-6,won,2,14,18,12,19.16,45,2050,32,"Stovepipe ×3, Cloudburst, Pitch pot ×2, Road comb",mortar flak pitch comb repeater
+salt-1,lost,0,0,6,2,37.03,45,689,73,"Cloudburst ×2, Stovepipe, Long sight",flak mortar sight winch repeater comb
+salt-2,lost,0,0,4,0,51.65,45,382,38,"Pitch pot, Stovepipe, Cloudburst",pitch mortar flak sight winch repeater
+salt-3,lost,0,0,8,1,24.36,45,971,32,"Long sight, Stovepipe, Cloudburst ×2",sight mortar flak winch repeater comb
+salt-4,lost,0,0,5,0,32.3,45,660,92,"Bottle rack, Stovepipe, Cloudburst",rack mortar flak sight winch repeater
+salt-5,lost,0,0,9,0,21.63,45,1014,70,"Stovepipe ×2, Cloudburst ×2",mortar flak sight winch repeater comb
+salt-6,lost,0,0,4,0,46.05,45,486,41,"Cloudburst, Stovepipe, Road comb",flak mortar comb sight winch repeater
+salt-7,lost,0,0,6,0,24.64,45,693,69,"Tow hook, Stovepipe, Cloudburst ×2",winch mortar flak sight repeater comb
+salt-8,won,1,1,18,7,16.08,45,1915,72,"Stovepipe ×2, Long sight ×2, Cloudburst",mortar sight flak winch repeater comb
+salt-9,lost,0,0,12,1,19.2,45,1159,153,"Long sight, Stovepipe, Bottle rack, Cloudburst",sight mortar rack flak winch repeater
+salt-10,lost,0,0,4,0,45.33,45,506,67,"Cloudburst, Stovepipe, Pitch pot",flak mortar pitch sight winch rack
+coast-1,lost,0,0,4,0,52.92,45,450,1,"Standpipe, Stovepipe, Cloudburst",standpipe mortar flak repeater winch rack
+coast-2,lost,0,0,4,0,64.5,45,574,39,"Cloudburst ×2, Stovepipe",flak mortar standpipe repeater winch rack
+coast-3,lost,0,0,7,3,48.48,45,908,110,"Pitch pot, Stovepipe, Cloudburst",pitch mortar flak rack repeater standpipe
+coast-4,won,1,7,18,14,19.79,45,2174,33,"Long sight ×2, Stovepipe ×2, Cloudburst ×2",sight mortar flak repeater standpipe winch
+coast-5,lost,0,0,4,0,64.5,45,574,39,"Cloudburst ×2, Stovepipe",flak mortar sight repeater standpipe winch
+coast-6,won,1,7,18,12,22.02,45,2028,90,"Stovepipe ×3, Cloudburst ×2",mortar flak repeater standpipe winch rack
+coast-7,won,2,14,18,12,21.42,45,1997,125,"Stovepipe ×3, Cloudburst, Standpipe",mortar flak standpipe repeater winch rack
+coast-8,lost,0,0,8,4,31.49,45,1118,23,"Bottle rack, Stovepipe, Cloudburst",rack mortar flak repeater standpipe winch
+coast-9,lost,0,0,7,3,48.48,45,908,110,"Pitch pot, Stovepipe, Cloudburst",pitch mortar flak standpipe repeater winch
+coast-10,lost,0,0,4,0,21.76,45,558,146,"Night watch, Stovepipe, Cloudburst",watch mortar flak sight repeater standpipe
+coast-11,won,2,14,18,13,21.65,45,2026,90,"Stovepipe ×3, Cloudburst, Bottle rack",mortar flak rack standpipe repeater winch
+coast-12,lost,0,0,4,0,64.5,45,574,39,"Cloudburst ×2, Stovepipe",flak mortar comb standpipe repeater winch
+canal-1,lost,0,0,6,0,22.79,45,891,12,"Pitch pot, Line gang, Blade crew, Long sight",pitch gang blade sight mortar decant
+canal-2,lost,0,0,9,1,15.36,45,1034,57,"Long sight ×2, Line gang, Blade crew",sight gang blade mortar decant repeater
+canal-3,lost,0,0,4,0,68.33,45,586,62,"Cloudburst, Line gang, Blade crew, Long sight",flak gang blade sight mortar decant
+canal-4,lost,0,0,8,1,18.44,45,1021,61,"Stovepipe, Line gang, Long sight ×2",mortar gang sight decant blade repeater
+canal-5,lost,0,0,8,1,21.9,45,1055,19,"Standpipe, Line gang, Long sight ×2",standpipe gang sight mortar decant blade
+canal-6,lost,0,0,9,0,21.44,45,1068,26,"Bottle rack, Line gang, Long sight ×2",rack gang sight mortar decant blade
+canal-7,lost,0,0,8,0,17.4,45,987,104,"Tow hook, Line gang, Long sight ×2",winch gang sight mortar decant blade
+canal-8,lost,0,0,9,2,14.67,45,1081,51,"Long sight ×2, Line gang, Stovepipe",sight gang mortar decant blade repeater
+canal-9,lost,0,0,8,4,19.43,45,1039,26,"Pitch pot, Line gang, Stovepipe, Long sight",pitch gang mortar sight decant blade
+canal-10,won,1,9,22,6,7.61,45,2201,12,"Long sight ×3, Line gang, Cloudburst ×2, Stovepipe, Stand scale, Blade crew",sight gang flak mortar decant blade
+canal-11,lost,0,0,4,0,64.35,45,600,85,"Cloudburst, Line gang, Stovepipe, Long sight",flak gang mortar sight decant blade
+canal-12,won,3,20,22,9,12.43,45,2086,110,"Cloudburst ×2, Line gang, Long sight ×2, Stovepipe, Stand scale, Blade crew",flak gang sight mortar decant blade
+mill-1,lost,0,0,10,1,35.46,45,912,87,"Pitch pot, Night watch, Long sight ×2",pitch watch sight sorter mortar repeater
+mill-2,lost,0,0,5,0,45.73,45,606,49,"Blade crew, Night watch, Long sight ×2",blade watch sight sorter mortar repeater
+mill-3,lost,0,0,6,0,40.7,45,715,84,"Stovepipe, Night watch, Long sight ×2",mortar watch sight sorter repeater nest
+mill-4,lost,0,0,4,0,44.88,45,496,45,"Standpipe, Night watch, Long sight ×2",standpipe watch sight sorter mortar repeater
+mill-5,lost,0,0,4,0,33.09,45,563,65,"Cloudburst, Night watch, Long sight ×2",flak watch sight sorter mortar repeater
+mill-6,lost,0,0,6,0,44.27,45,770,19,"Bottle rack, Night watch, Long sight, Cloudburst",rack watch sight flak sorter mortar
+mill-7,lost,0,0,14,1,39.71,45,1211,95,"Long sight ×2, Night watch, Cloudburst",sight watch flak sorter mortar repeater
+mill-8,lost,0,0,4,0,32.56,45,558,69,"Cloudburst, Night watch, Long sight, Stovepipe",flak watch sight mortar sorter repeater
+mill-9,lost,0,0,6,0,40.38,45,722,77,"Stovepipe, Night watch, Long sight, Blade crew",mortar watch sight blade sorter repeater
+mill-10,lost,0,0,10,0,44.71,45,1002,40,"Long sight ×2, Night watch, Stovepipe",sight watch mortar sorter repeater nest
+mill-11,lost,0,0,8,0,35.94,45,808,58,"Pitch pot, Night watch, Long sight, Cloudburst",pitch watch sight flak sorter mortar
+mill-12,lost,0,0,4,0,24.85,45,547,35,"Night watch ×2, Long sight ×2",watch sight sorter mortar repeater nest
+dock-1,won,3,18,22,20,36.75,45,2207,22,"Pitch pot ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",pitch scale sight capstan mortar repeater
+dock-2,won,3,20,22,19,44.48,45,2326,37,"Standpipe ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",standpipe scale sight capstan mortar repeater
+dock-3,won,1,7,22,18,32.74,45,2388,23,"Blade crew ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",blade scale sight capstan mortar repeater
+dock-4,won,3,20,22,21,36.83,45,2309,48,"Stovepipe ×3, Checkweigher, Long sight ×2, Mooring post",mortar scale sight capstan repeater pitch
+dock-5,lost,0,0,8,1,43.16,45,825,47,"Cloudburst, Checkweigher, Long sight, Mooring post",flak scale sight capstan mortar repeater
+dock-6,lost,0,0,10,4,43.15,45,1129,4,"Stovepipe, Checkweigher, Cloudburst, Mooring post",mortar scale flak capstan sight repeater
+dock-7,lost,0,0,8,1,60.76,45,803,105,"Bottle rack, Checkweigher, Cloudburst, Mooring post",rack scale flak capstan mortar sight
+dock-8,lost,0,0,4,0,50.39,45,524,46,"Cloudburst, Checkweigher, Stovepipe, Mooring post",flak scale mortar capstan sight repeater
+dock-9,won,2,12,22,17,31.86,45,2117,36,"Pitch pot ×2, Checkweigher, Stovepipe ×2, Mooring post, Long sight",pitch scale mortar capstan sight repeater
+dock-10,lost,0,0,11,5,47.65,45,1073,178,"Long sight, Checkweigher, Cloudburst, Mooring post",sight scale flak capstan mortar repeater
+dock-11,won,2,14,22,16,30.51,45,2368,52,"Long sight ×3, Checkweigher, Pitch pot, Mooring post, Stovepipe",sight scale pitch capstan mortar repeater
+dock-12,lost,0,0,5,0,68.0,45,533,7,"Cloudburst, Checkweigher, Blade crew, Mooring post",flak scale blade capstan mortar sight
+thaw-1,lost,0,0,21,13,31.04,45,1995,36,"Pitch pot ×2, Condenser, Gritter, Long sight ×2, Stovepipe",pitch condenser grit sight mortar repeater
+thaw-2,lost,0,0,4,0,64.58,45,460,63,"Blade crew, Condenser",blade condenser grit sight mortar repeater
+thaw-3,lost,0,0,22,10,31.0,45,2094,53,"Standpipe ×2, Condenser, Gritter, Long sight ×2, Stovepipe",standpipe condenser grit sight mortar repeater
+thaw-4,won,3,20,22,3,29.8,45,2229,22,"Stovepipe ×3, Condenser, Gritter, Long sight ×2",mortar condenser grit sight repeater winch
+thaw-5,lost,0,0,4,0,63.06,45,475,48,"Cloudburst, Condenser, Gritter",flak condenser grit sight mortar repeater
+thaw-6,lost,0,0,4,0,68.48,45,553,3,"Condenser ×2, Gritter, Long sight",condenser grit sight mortar repeater winch
+thaw-7,won,2,13,22,9,26.69,45,2209,57,"Long sight ×3, Condenser ×2, Gritter, Stovepipe",sight condenser grit mortar repeater winch
+thaw-8,lost,0,0,4,0,62.32,45,518,9,"Gritter ×2, Condenser, Long sight",grit condenser sight mortar repeater winch
+thaw-9,won,1,11,22,9,26.3,45,2163,94,"Long sight ×3, Condenser, Gritter, Cloudburst, Stovepipe",sight condenser grit flak mortar repeater
+thaw-10,lost,0,0,15,6,39.17,45,1465,96,"Standpipe, Condenser, Gritter, Long sight, Cloudburst",standpipe condenser grit sight flak mortar
+thaw-11,won,2,13,22,8,34.61,45,2256,17,"Bottle rack ×2, Condenser, Gritter, Long sight ×2",rack condenser grit sight mortar repeater
+thaw-12,lost,0,0,14,8,40.26,45,1401,54,"Pitch pot, Condenser, Gritter, Long sight, Cloudburst",pitch condenser grit sight flak mortar
+salt-g1,won,1,1,18,7,16.22,45,1915,72,"Stovepipe ×2, Long sight ×2, Cloudburst",mortar sight flak winch repeater comb
+salt-g2,lost,0,0,18,7,15.41,45,1859,60,"Long sight ×3, Stovepipe, Cloudburst",sight mortar flak winch repeater comb
+salt-g3,lost,0,0,7,0,20.93,45,958,14,"Long sight, Stovepipe, Cloudburst ×2",sight mortar flak winch repeater comb
+salt-g4,lost,0,0,13,4,16.97,45,1427,41,"Long sight, Stovepipe ×2, Cloudburst",sight mortar flak winch repeater comb
+salt-g5,won,1,1,18,4,15.32,45,1915,72,"Stovepipe ×2, Long sight ×2, Cloudburst",mortar sight flak winch repeater comb
+salt-g6,lost,0,0,9,0,19.33,45,1120,33,"Stovepipe ×2, Cloudburst ×2",mortar flak sight winch repeater comb
+salt-g7,won,1,1,18,7,16.75,45,1915,72,"Stovepipe ×2, Long sight ×2, Cloudburst",mortar sight flak winch repeater comb
+salt-g8,lost,0,0,6,0,19.48,45,765,52,"Long sight, Stovepipe, Cloudburst",sight mortar flak winch repeater comb
+salt-g9,won,1,10,18,4,17.7,45,1945,72,"Stovepipe, Long sight ×2, Cloudburst, Tow hook",mortar sight flak winch repeater comb
+salt-g10,lost,0,0,9,0,27.13,45,1081,75,"Stovepipe, Long sight, Cloudburst",mortar sight flak winch repeater comb
+salt-g11,lost,0,0,9,1,19.84,45,1025,55,"Long sight ×2, Cloudburst",sight flak winch repeater comb mortar
+salt-g12,lost,0,0,18,9,14.34,45,1859,131,"Long sight ×3, Stovepipe, Cloudburst",sight mortar flak winch repeater comb
+mill-g1,won,3,18,22,1,41.63,45,1983,117,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-g2,lost,0,0,11,0,48.17,45,1112,37,"Long sight ×2, Night watch, Pitch pot",sight watch pitch sorter mortar repeater
+mill-g3,lost,0,0,11,0,45.69,45,1142,12,"Long sight ×2, Night watch, Stovepipe",sight watch mortar sorter repeater nest
+mill-g4,won,3,18,22,1,41.75,45,1983,117,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-g5,won,2,16,22,1,41.02,45,1983,110,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-g6,lost,0,0,11,0,53.47,45,1112,30,"Long sight ×2, Night watch, Pitch pot",sight watch pitch sorter mortar repeater
+mill-g7,lost,0,0,11,0,54.08,45,1002,140,"Long sight ×2, Night watch, Stovepipe",sight watch mortar sorter repeater nest
+mill-g8,won,2,16,22,1,40.96,45,1983,110,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-g9,lost,0,0,9,0,46.04,45,936,54,"Cloudburst, Long sight ×2, Night watch",flak sight watch sorter mortar repeater
+mill-g10,lost,0,0,11,0,55.21,45,1059,78,"Long sight ×2, Pitch pot, Night watch",sight pitch watch sorter mortar repeater
+mill-g11,lost,0,0,11,0,58.0,45,1094,54,"Long sight ×2, Stovepipe, Night watch",sight mortar watch sorter repeater nest
+mill-g12,won,1,10,22,1,44.66,45,1971,110,"Long sight ×3, Cloudburst, Night watch, Rag picker",sight flak watch sorter mortar repeater
+mill-g13,lost,0,0,11,0,61.12,45,1135,37,"Stovepipe, Long sight ×2, Night watch",mortar sight watch sorter repeater nest
+mill-g14,lost,0,0,11,0,57.58,45,1059,84,"Long sight ×2, Pitch pot, Night watch",sight pitch watch sorter mortar repeater
+mill-g15,lost,0,0,11,0,56.54,45,1094,49,"Long sight ×2, Stovepipe, Night watch",sight mortar watch sorter repeater nest
+mill-g16,won,1,8,22,3,51.52,45,1971,112,"Long sight ×3, Cloudburst, Night watch, Rag picker",sight flak watch sorter mortar repeater
+mill-g17,lost,0,0,11,0,60.36,45,1086,56,"Long sight ×3, Night watch",sight watch sorter mortar repeater nest
+mill-g18,won,1,4,22,5,43.0,45,1983,101,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-g19,lost,0,0,11,0,55.62,45,1142,7,"Stovepipe, Night watch, Long sight ×2",mortar watch sight sorter repeater nest
+mill-g20,lost,0,0,11,0,53.06,45,1044,26,"Pitch pot, Night watch, Long sight ×2",pitch watch sight sorter mortar repeater
+dock-g1,lost,0,0,22,13,17.13,45,2268,74,"Blade crew ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",blade scale sight capstan mortar repeater
+dock-g2,won,2,12,22,13,16.22,45,2326,67,"Pitch pot ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",pitch scale sight capstan mortar repeater
+dock-g3,won,3,18,22,4,16.88,45,2326,90,"Standpipe ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",standpipe scale sight capstan mortar repeater
+dock-g4,won,3,20,22,10,30.14,45,2236,49,"Long sight ×3, Checkweigher, Pitch pot, Mooring post, Stovepipe",sight scale pitch capstan mortar repeater
+dock-g5,won,1,6,22,14,19.33,45,2268,136,"Blade crew ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",blade scale sight capstan mortar repeater
+dock-g6,won,3,18,22,18,19.55,45,2326,84,"Pitch pot ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",pitch scale sight capstan mortar repeater
+dock-g7,won,3,20,22,5,19.62,45,2326,91,"Standpipe ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",standpipe scale sight capstan mortar repeater
+dock-g8,won,3,20,22,16,25.31,45,2236,31,"Long sight ×3, Checkweigher, Pitch pot, Mooring post, Stovepipe",sight scale pitch capstan mortar repeater
+dock-g9,lost,0,0,8,2,46.62,45,821,18,"Blade crew, Checkweigher, Long sight, Mooring post",blade scale sight capstan mortar repeater
+dock-g10,won,2,16,22,18,31.33,45,2326,44,"Pitch pot ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",pitch scale sight capstan mortar repeater
+dock-g11,won,1,5,22,11,30.15,45,2216,57,"Standpipe ×2, Checkweigher, Long sight ×2, Mooring post, Stovepipe",standpipe scale sight capstan mortar repeater
+dock-g12,won,1,10,22,11,30.67,45,2368,40,"Long sight ×3, Checkweigher, Pitch pot, Mooring post, Stovepipe",sight scale pitch capstan mortar repeater
+salt-s1,won,1,11,18,4,17.29,45,1945,73,"Stovepipe, Long sight ×2, Cloudburst, Tow hook",mortar sight flak winch repeater comb
+salt-s2,won,1,1,18,6,16.51,45,1915,72,"Stovepipe ×2, Long sight ×2, Cloudburst",mortar sight flak winch repeater comb
+salt-s3,won,1,2,18,4,15.6,45,1915,79,"Stovepipe ×2, Long sight ×2, Cloudburst",mortar sight flak winch repeater comb
+salt-s4,won,1,1,18,7,17.13,45,1915,72,"Stovepipe ×2, Long sight ×2, Cloudburst",mortar sight flak winch repeater comb
+mill-s1,won,2,14,22,2,38.96,45,2077,43,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s2,won,2,12,22,1,32.68,45,2077,42,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s3,won,2,12,22,1,29.35,45,2077,42,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s4,won,1,2,22,4,28.74,45,2077,35,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s5,won,2,12,22,9,32.77,45,2077,42,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s6,lost,0,0,10,0,39.2,45,1011,66,"Long sight ×2, Night watch, Cloudburst",sight watch flak sorter mortar repeater
+mill-s7,lost,0,0,10,0,39.05,45,1011,66,"Long sight ×2, Night watch, Cloudburst",sight watch flak sorter mortar repeater
+mill-s8,lost,0,0,11,0,46.96,45,1079,56,"Long sight ×2, Night watch, Cloudburst",sight watch flak sorter mortar repeater
+mill-s9,won,2,14,22,2,40.89,45,1983,101,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s10,won,2,16,22,1,33.6,45,1983,121,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s11,won,1,6,22,0,29.47,45,1983,116,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s12,won,1,4,22,4,28.66,45,1983,113,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s13,won,2,12,22,9,33.81,45,1983,107,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s14,lost,0,0,11,0,38.79,45,1079,73,"Long sight ×2, Night watch, Cloudburst",sight watch flak sorter mortar repeater
+mill-s15,lost,0,0,11,1,38.25,45,1079,72,"Long sight ×2, Night watch, Cloudburst",sight watch flak sorter mortar repeater
+mill-s16,lost,0,0,13,0,45.66,45,1079,130,"Long sight ×2, Night watch, Cloudburst",sight watch flak sorter mortar repeater
+mill-s17,won,2,12,22,8,33.05,45,2077,43,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s18,won,1,10,22,7,32.38,45,2077,42,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s19,won,2,12,22,9,29.44,45,2077,42,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s20,won,1,6,22,10,27.42,45,2077,35,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s21,won,2,14,22,9,31.01,45,2077,38,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s22,won,1,10,22,7,32.45,45,2077,36,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s23,won,2,12,22,9,31.0,45,2077,42,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater
+mill-s24,won,2,12,22,9,36.11,45,2077,42,"Long sight ×3, Night watch, Cloudburst, Rag picker",sight watch flak sorter mortar repeater

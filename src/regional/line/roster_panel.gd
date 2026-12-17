@@ -4,6 +4,7 @@ extends "res://src/regional/ledger.gd"
 signal closed
 const Book=preload("res://src/regional/line/book.gd")
 const Trade=preload("res://src/regional/line/trade.gd")
+const ReliefOrders=preload("res://src/regional/line/relief_orders.gd")
 const ROLES:={
 	"bore":"Pierce a straight queue.",
 	"ball":"Shove a queue and hit two.",
@@ -31,6 +32,8 @@ var ultra:=false
 var records:Book
 var index:=-1
 var order:=[]
+var proposal:=[]
+var previous_order:=[]
 var slot:=0
 var candidate:=0
 var hover_id:=""
@@ -51,12 +54,15 @@ func _ready():
 func _process(_delta):pass
 func _unhandled_input(_event):pass
 
-func open(sheets:Book,site:int,for_ultra:=false)->bool:
+func open(sheets:Book,site:int,for_ultra:=false,campaign:=true)->bool:
 	ultra=for_ultra
 	if ultra and (not sheets.ultra_open() or sheets.ultra_leg(site)):return false
 	if not sheets.available(site):return false
 	records=sheets
 	index=site
+	previous_order=[]
+	proposal=ReliefOrders.PLANS.get(Book.IDS[site],[]) if campaign and not ultra else []
+	if proposal and not records._valid_team(site,proposal[0]):proposal=[]
 	order=records.ultra_loadout(site) if ultra else records.loadout(site)
 	controls.clear()
 	_pick(0)
@@ -82,6 +88,7 @@ func _choose(job:String):
 	if not records.unlocked(job):
 		notice="Reach %s to call in this crew."%Book.NAMES[Book.ISSUE[job]]
 		return
+	previous_order=[]
 	var other:=order.find(job)
 	if other!=-1:order[other]=order[slot]
 	order[slot]=job
@@ -92,7 +99,16 @@ func _activate(code:String):
 		_pick(int(code.trim_prefix("slot")))
 	elif code in jobs:
 		_choose(code)
+	elif code=="alternative" and proposal:
+		if previous_order:
+			order=previous_order
+			previous_order=[]
+		else:
+			previous_order=order
+			order=proposal[0].duplicate()
+		_pick(0)
 	elif code=="defaults":
+		previous_order=[]
 		order=records.defaults(index)
 		if ultra:
 			for job in records.unlocked_jobs():
@@ -134,6 +150,9 @@ func _input(event):
 			KEY_ESCAPE:_activate("cancel")
 			KEY_ENTER,KEY_KP_ENTER:_activate("confirm")
 			KEY_D:_activate("defaults")
+			KEY_V:
+				if not proposal:return
+				_activate("alternative")
 			_:
 				var at:int=event.keycode-KEY_1
 				if at<0 or at>=order.size():return
@@ -232,6 +251,12 @@ func _draw():
 	_line(336,196,helper,17,SUB,592,book)
 	_line(944,196,"ARROWS    BROWSE       SPACE    ASSIGN",16,ICE,296)
 	for j in jobs.size():_cell(j)
+	if proposal:
+		# Last two empty cells beside the final two crew cards.
+		_line(648,550,proposal[1].to_upper(),18,BRASS,284)
+		_line(648,572,proposal[2],15,PAPER,284,book)
+		_face("alternative",Rect2(944,536,296,40),IRON)
+		label(944,562,"V    UNDO PREVIEW" if previous_order else "V    TRY THIS ORDER",18,ICE,296,heavy)
 	_face("defaults",Rect2(1048,16,192,40),IRON)
 	label(1048,42,"D    RESTORE DEFAULTS",17,PAPER,192,heavy)
 	var job:String=hover_id if hover_id in jobs else jobs[candidate]

@@ -1,0 +1,3341 @@
+[
+  {
+    "id": "deadwater-1",
+    "installed": [
+      {
+        "at": [
+          -21.5,
+          0.18
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 136785,
+        "first": 1,
+        "job": "mortar",
+        "kills": 108,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 0,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          2.63,
+          -2.59
+        ],
+        "braking": 200.03,
+        "branch": 0,
+        "damage": 158080,
+        "first": 2,
+        "job": "mortar",
+        "kills": 462,
+        "marks": 0,
+        "rescues": 2,
+        "salvage": 0,
+        "slot": 1,
+        "stage": 6,
+        "support": 74010,
+        "tick": 0
+      },
+      {
+        "at": [
+          9.21,
+          -6.89
+        ],
+        "braking": 73.49,
+        "branch": 1,
+        "damage": 17859,
+        "first": 8,
+        "job": "winch",
+        "kills": 84,
+        "marks": 13,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 2,
+        "stage": 6,
+        "support": 29707,
+        "tick": 600
+      },
+      {
+        "at": [
+          8.94,
+          -0.53
+        ],
+        "braking": 20.92,
+        "branch": 1,
+        "damage": 5935,
+        "first": 12,
+        "job": "winch",
+        "kills": 27,
+        "marks": 0,
+        "rescues": 1,
+        "salvage": 0,
+        "slot": 3,
+        "stage": 6,
+        "support": 8533,
+        "tick": 450
+      },
+      {
+        "at": [
+          2.68,
+          2.54
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 17442,
+        "first": 16,
+        "job": "mortar",
+        "kills": 29,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 4,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      }
+    ],
+    "kit": [
+      "mortar",
+      "winch",
+      "repeater"
+    ],
+    "phase": "won",
+    "posts": [
+      "mortar",
+      "mortar",
+      "winch",
+      "winch",
+      "mortar",
+      "winch",
+      "mortar",
+      "winch"
+    ],
+    "replay": false,
+    "reserve": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      18,
+      18,
+      17,
+      16,
+      16,
+      14,
+      13,
+      13
+    ],
+    "rota": "mortar winch",
+    "sales": 45,
+    "scrap": 102,
+    "side": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "site": "deadwater",
+    "spent": 2086,
+    "stars": 2,
+    "water": 13,
+    "wave": 18,
+    "waves": [
+      [
+        2884,
+        8.5,
+        128.4,
+        274,
+        135,
+        130,
+        [
+          "mortar Issue"
+        ]
+      ],
+      [
+        2976,
+        8.4,
+        128.62,
+        261,
+        145,
+        130,
+        [
+          "mortar Issue"
+        ]
+      ],
+      [
+        3630,
+        77.7,
+        31.37,
+        149,
+        80,
+        230,
+        [
+          "mortar II",
+          "mortar III",
+          "mortar E1",
+          "mortar II",
+          "mortar III",
+          "mortar Q1"
+        ]
+      ],
+      [
+        4128,
+        78.4,
+        30.29,
+        142,
+        104,
+        73,
+        [
+          "mortar Q2"
+        ]
+      ],
+      [
+        4799,
+        81.7,
+        25.75,
+        182,
+        39,
+        140,
+        [
+          "mortar Q3"
+        ]
+      ],
+      [
+        4142,
+        31.7,
+        95.89,
+        121,
+        57,
+        73,
+        [
+          "mortar E2"
+        ]
+      ],
+      [
+        4262,
+        83.4,
+        23.27,
+        57,
+        165,
+        0,
+        []
+      ],
+      [
+        4349,
+        79.8,
+        28.38,
+        36,
+        47,
+        240,
+        [
+          "mortar E3",
+          "winch Issue"
+        ]
+      ],
+      [
+        5055,
+        79.2,
+        29.21,
+        78,
+        66,
+        95,
+        [
+          "winch II",
+          "winch III",
+          "winch E1"
+        ]
+      ],
+      [
+        4729,
+        73.9,
+        36.7,
+        138,
+        72,
+        55,
+        [
+          "winch E2"
+        ]
+      ],
+      [
+        5737,
+        100.0,
+        0.0,
+        54,
+        75,
+        106,
+        [
+          "winch E3"
+        ]
+      ],
+      [
+        4561,
+        80.8,
+        26.89,
+        44,
+        17,
+        155,
+        [
+          "winch Issue",
+          "winch II",
+          "winch III"
+        ]
+      ],
+      [
+        4766,
+        100.0,
+        0.0,
+        66,
+        82,
+        40,
+        [
+          "winch E1"
+        ]
+      ],
+      [
+        4276,
+        100.0,
+        0.0,
+        25,
+        114,
+        55,
+        [
+          "winch E2"
+        ]
+      ],
+      [
+        5442,
+        75.9,
+        33.78,
+        144,
+        134,
+        106,
+        [
+          "winch E3"
+        ]
+      ],
+      [
+        4987,
+        100.0,
+        0.0,
+        104,
+        36,
+        197,
+        [
+          "mortar Issue",
+          "mortar II",
+          "mortar III"
+        ]
+      ],
+      [
+        5307,
+        100.0,
+        0.0,
+        129,
+        32,
+        121,
+        [
+          "mortar Q1",
+          "mortar Q2"
+        ]
+      ],
+      [
+        5732,
+        79.4,
+        28.95,
+        26,
+        102,
+        140,
+        [
+          "mortar Q3"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "limekiln-4",
+    "installed": [
+      {
+        "at": [
+          -3.84,
+          -5.69
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 103495,
+        "first": 1,
+        "job": "pitch",
+        "kills": 242,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 0,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          11.43,
+          6.68
+        ],
+        "braking": 17.85,
+        "branch": 0,
+        "damage": 30743,
+        "first": 2,
+        "job": "mortar",
+        "kills": 242,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 1,
+        "stage": 6,
+        "support": 6425,
+        "tick": 0
+      },
+      {
+        "at": [
+          5.24,
+          1.49
+        ],
+        "braking": 44.19,
+        "branch": 0,
+        "damage": 72434,
+        "first": 6,
+        "job": "mortar",
+        "kills": 276,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 2,
+        "stage": 6,
+        "support": 15910,
+        "tick": 450
+      },
+      {
+        "at": [
+          -5.55,
+          7.82
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 2161,
+        "first": 7,
+        "job": "flak",
+        "kills": 13,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 3,
+        "stage": 6,
+        "support": 0,
+        "tick": 300
+      },
+      {
+        "at": [
+          8.34,
+          6.83
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 1821,
+        "first": 16,
+        "job": "pitch",
+        "kills": 3,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 4,
+        "stage": 4,
+        "support": 0,
+        "tick": 300
+      },
+      {
+        "at": [
+          -9.0,
+          8.19
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 0,
+        "first": 17,
+        "job": "comb",
+        "kills": 0,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 5,
+        "stage": 4,
+        "support": 0,
+        "tick": 600
+      },
+      {
+        "at": [
+          -2.08,
+          7.45
+        ],
+        "braking": 0.0,
+        "branch": -1,
+        "damage": 1384,
+        "first": 18,
+        "job": "pitch",
+        "kills": 1,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 6,
+        "stage": 2,
+        "support": 0,
+        "tick": 450
+      }
+    ],
+    "kit": [
+      "pitch",
+      "mortar",
+      "flak",
+      "comb",
+      "repeater"
+    ],
+    "phase": "won",
+    "posts": [
+      "pitch",
+      "mortar",
+      "mortar",
+      "flak",
+      "pitch",
+      "comb",
+      "pitch"
+    ],
+    "replay": false,
+    "reserve": [
+      18,
+      18,
+      18,
+      17,
+      17,
+      14,
+      14,
+      14,
+      13,
+      13,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12
+    ],
+    "rota": "pitch comb",
+    "sales": 45,
+    "scrap": 46,
+    "side": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "site": "limekiln",
+    "spent": 2037,
+    "stars": 2,
+    "water": 12,
+    "wave": 18,
+    "waves": [
+      [
+        4162,
+        100.0,
+        0.0,
+        453,
+        170,
+        95,
+        [
+          "pitch Issue"
+        ]
+      ],
+      [
+        4107,
+        60.9,
+        43.66,
+        337,
+        132,
+        159,
+        [
+          "mortar Issue",
+          "mortar II"
+        ]
+      ],
+      [
+        4023,
+        63.4,
+        40.82,
+        193,
+        62,
+        243,
+        [
+          "mortar III",
+          "mortar Q1",
+          "pitch II",
+          "pitch III",
+          "pitch E1",
+          "mortar Q2"
+        ]
+      ],
+      [
+        4281,
+        100.0,
+        0.0,
+        244,
+        166,
+        0,
+        []
+      ],
+      [
+        4598,
+        62.6,
+        41.76,
+        220,
+        117,
+        140,
+        [
+          "mortar Q3"
+        ]
+      ],
+      [
+        4988,
+        100.0,
+        0.0,
+        113,
+        83,
+        130,
+        [
+          "mortar Issue"
+        ]
+      ],
+      [
+        4634,
+        61.9,
+        42.3,
+        132,
+        80,
+        90,
+        [
+          "flak Issue"
+        ]
+      ],
+      [
+        5058,
+        68.0,
+        35.71,
+        102,
+        130,
+        62,
+        [
+          "pitch E2"
+        ]
+      ],
+      [
+        4797,
+        100.0,
+        0.0,
+        77,
+        46,
+        186,
+        [
+          "pitch E3",
+          "mortar II",
+          "mortar III"
+        ]
+      ],
+      [
+        3885,
+        85.8,
+        15.78,
+        196,
+        61,
+        48,
+        [
+          "mortar Q1"
+        ]
+      ],
+      [
+        5160,
+        100.0,
+        0.0,
+        123,
+        82,
+        73,
+        [
+          "mortar Q2"
+        ]
+      ],
+      [
+        4780,
+        67.8,
+        35.86,
+        84,
+        37,
+        140,
+        [
+          "mortar Q3"
+        ]
+      ],
+      [
+        4640,
+        63.6,
+        40.55,
+        86,
+        56,
+        76,
+        [
+          "flak II",
+          "flak III",
+          "flak Q1"
+        ]
+      ],
+      [
+        4097,
+        62.4,
+        41.98,
+        117,
+        73,
+        55,
+        [
+          "flak Q2"
+        ]
+      ],
+      [
+        4627,
+        74.5,
+        28.33,
+        95,
+        91,
+        106,
+        [
+          "flak Q3"
+        ]
+      ],
+      [
+        4859,
+        64.3,
+        39.78,
+        70,
+        62,
+        144,
+        [
+          "pitch Issue",
+          "pitch II",
+          "pitch III"
+        ]
+      ],
+      [
+        4914,
+        73.3,
+        29.68,
+        97,
+        54,
+        110,
+        [
+          "pitch Q1",
+          "comb Issue"
+        ]
+      ],
+      [
+        5142,
+        73.0,
+        29.95,
+        93,
+        46,
+        180,
+        [
+          "pitch Issue",
+          "comb II",
+          "comb III",
+          "comb E1",
+          "pitch II"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "salt-s1",
+    "installed": [
+      {
+        "at": [
+          -10.38,
+          -3.98
+        ],
+        "braking": 277.03,
+        "branch": 0,
+        "damage": 236862,
+        "first": 1,
+        "job": "mortar",
+        "kills": 341,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 0,
+        "stage": 6,
+        "support": 99729,
+        "tick": 0
+      },
+      {
+        "at": [
+          -3.7,
+          -3.5
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 119562,
+        "first": 2,
+        "job": "sight",
+        "kills": 307,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 1,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          4.4,
+          -3.5
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 10716,
+        "first": 5,
+        "job": "flak",
+        "kills": 31,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 2,
+        "stage": 6,
+        "support": 0,
+        "tick": 300
+      },
+      {
+        "at": [
+          3.9,
+          3.35
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 22071,
+        "first": 11,
+        "job": "sight",
+        "kills": 75,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 3,
+        "stage": 6,
+        "support": 0,
+        "tick": 750
+      },
+      {
+        "at": [
+          -8.0,
+          3.05
+        ],
+        "braking": 18.06,
+        "branch": 0,
+        "damage": 2192,
+        "first": 16,
+        "job": "winch",
+        "kills": 6,
+        "marks": 8,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 4,
+        "stage": 6,
+        "support": 8502,
+        "tick": 450
+      }
+    ],
+    "kit": [
+      "mortar",
+      "sight",
+      "flak",
+      "winch",
+      "repeater",
+      "comb"
+    ],
+    "phase": "won",
+    "posts": [
+      "mortar",
+      "sight",
+      "flak",
+      "sight",
+      "winch",
+      "sight"
+    ],
+    "replay": false,
+    "reserve": [
+      20,
+      20,
+      20,
+      18,
+      18,
+      18,
+      18,
+      16,
+      16,
+      16,
+      13,
+      13,
+      13,
+      13,
+      13,
+      13,
+      12,
+      11
+    ],
+    "rota": "mortar sight",
+    "sales": 45,
+    "scrap": 73,
+    "side": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "site": "salt",
+    "spent": 1945,
+    "stars": 1,
+    "water": 11,
+    "wave": 18,
+    "waves": [
+      [
+        2674,
+        59.1,
+        46.82,
+        193,
+        132,
+        130,
+        [
+          "mortar Issue"
+        ]
+      ],
+      [
+        4031,
+        21.3,
+        90.03,
+        301,
+        162,
+        115,
+        [
+          "sight Issue"
+        ]
+      ],
+      [
+        4292,
+        59.4,
+        46.48,
+        149,
+        140,
+        188,
+        [
+          "mortar II",
+          "mortar III",
+          "mortar Q1",
+          "mortar Q2"
+        ]
+      ],
+      [
+        3811,
+        100.0,
+        0.0,
+        355,
+        49,
+        227,
+        [
+          "mortar Q3",
+          "sight II",
+          "sight III",
+          "sight E1"
+        ]
+      ],
+      [
+        3776,
+        26.0,
+        84.71,
+        93,
+        50,
+        90,
+        [
+          "flak Issue"
+        ]
+      ],
+      [
+        5031,
+        52.9,
+        53.94,
+        148,
+        73,
+        68,
+        [
+          "sight E2"
+        ]
+      ],
+      [
+        4790,
+        51.3,
+        55.75,
+        166,
+        30,
+        151,
+        [
+          "sight E3",
+          "flak II"
+        ]
+      ],
+      [
+        4757,
+        100.0,
+        0.0,
+        128,
+        61,
+        57,
+        [
+          "flak III",
+          "flak Q1"
+        ]
+      ],
+      [
+        4802,
+        58.2,
+        47.84,
+        107,
+        104,
+        55,
+        [
+          "flak Q2"
+        ]
+      ],
+      [
+        3309,
+        25.7,
+        85.02,
+        60,
+        78,
+        106,
+        [
+          "flak Q3"
+        ]
+      ],
+      [
+        4810,
+        100.0,
+        0.0,
+        126,
+        12,
+        115,
+        [
+          "sight Issue"
+        ]
+      ],
+      [
+        4784,
+        75.5,
+        28.04,
+        97,
+        17,
+        87,
+        [
+          "sight II",
+          "sight III",
+          "sight E1"
+        ]
+      ],
+      [
+        4705,
+        77.9,
+        25.28,
+        84,
+        55,
+        68,
+        [
+          "sight E2"
+        ]
+      ],
+      [
+        4839,
+        74.4,
+        29.24,
+        37,
+        20,
+        132,
+        [
+          "sight E3"
+        ]
+      ],
+      [
+        4199,
+        48.3,
+        59.12,
+        50,
+        63,
+        0,
+        []
+      ],
+      [
+        5020,
+        60.6,
+        45.1,
+        100,
+        35,
+        124,
+        [
+          "winch Issue",
+          "winch II"
+        ]
+      ],
+      [
+        4761,
+        100.0,
+        0.0,
+        54,
+        21,
+        126,
+        [
+          "winch III",
+          "winch Q1",
+          "winch Q2"
+        ]
+      ],
+      [
+        5748,
+        100.0,
+        0.0,
+        62,
+        73,
+        106,
+        [
+          "winch Q3"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "coast-7",
+    "installed": [
+      {
+        "at": [
+          -18.0,
+          -3.6
+        ],
+        "braking": 161.52,
+        "branch": 0,
+        "damage": 183004,
+        "first": 1,
+        "job": "mortar",
+        "kills": 301,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 0,
+        "stage": 6,
+        "support": 58146,
+        "tick": 0
+      },
+      {
+        "at": [
+          -17.65,
+          4.9
+        ],
+        "braking": 51.48,
+        "branch": 0,
+        "damage": 49859,
+        "first": 2,
+        "job": "mortar",
+        "kills": 309,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 1,
+        "stage": 6,
+        "support": 18531,
+        "tick": 0
+      },
+      {
+        "at": [
+          -12.65,
+          -5.3
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 17764,
+        "first": 3,
+        "job": "flak",
+        "kills": 58,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 2,
+        "stage": 6,
+        "support": 0,
+        "tick": 40
+      },
+      {
+        "at": [
+          -15.34,
+          -3.73
+        ],
+        "braking": 50.82,
+        "branch": 0,
+        "damage": 86009,
+        "first": 8,
+        "job": "mortar",
+        "kills": 139,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 3,
+        "stage": 6,
+        "support": 18295,
+        "tick": 600
+      },
+      {
+        "at": [
+          4.96,
+          -2.21
+        ],
+        "braking": 1.72,
+        "branch": 0,
+        "damage": 7717,
+        "first": 16,
+        "job": "standpipe",
+        "kills": 17,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 4,
+        "stage": 5,
+        "support": 618,
+        "tick": 300
+      }
+    ],
+    "kit": [
+      "mortar",
+      "flak",
+      "standpipe",
+      "repeater",
+      "winch",
+      "rack"
+    ],
+    "phase": "won",
+    "posts": [
+      "mortar",
+      "mortar",
+      "flak",
+      "mortar",
+      "standpipe",
+      "mortar",
+      "standpipe",
+      "mortar"
+    ],
+    "replay": false,
+    "reserve": [
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      18,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      14
+    ],
+    "rota": "mortar standpipe",
+    "sales": 45,
+    "scrap": 125,
+    "side": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "site": "coast",
+    "spent": 1997,
+    "stars": 2,
+    "water": 14,
+    "wave": 18,
+    "waves": [
+      [
+        4742,
+        100.0,
+        0.0,
+        411,
+        147,
+        130,
+        [
+          "mortar Issue"
+        ]
+      ],
+      [
+        4206,
+        62.3,
+        50.64,
+        265,
+        206,
+        130,
+        [
+          "mortar Issue"
+        ]
+      ],
+      [
+        3952,
+        62.2,
+        50.9,
+        234,
+        60,
+        320,
+        [
+          "mortar II",
+          "mortar III",
+          "flak Issue",
+          "mortar Q1",
+          "mortar II",
+          "mortar III",
+          "mortar Q1"
+        ]
+      ],
+      [
+        4177,
+        61.2,
+        52.14,
+        190,
+        143,
+        73,
+        [
+          "mortar Q2"
+        ]
+      ],
+      [
+        5900,
+        60.0,
+        53.8,
+        372,
+        95,
+        140,
+        [
+          "mortar Q3"
+        ]
+      ],
+      [
+        5686,
+        61.4,
+        51.95,
+        230,
+        117,
+        73,
+        [
+          "mortar Q2"
+        ]
+      ],
+      [
+        4809,
+        100.0,
+        0.0,
+        137,
+        73,
+        140,
+        [
+          "mortar Q3"
+        ]
+      ],
+      [
+        4705,
+        100.0,
+        0.0,
+        158,
+        19,
+        130,
+        [
+          "mortar Issue"
+        ]
+      ],
+      [
+        5202,
+        71.2,
+        38.71,
+        88,
+        57,
+        67,
+        [
+          "mortar II",
+          "mortar III"
+        ]
+      ],
+      [
+        3603,
+        59.8,
+        54.08,
+        103,
+        37,
+        92,
+        [
+          "mortar Q1",
+          "flak II",
+          "flak III"
+        ]
+      ],
+      [
+        4758,
+        68.9,
+        41.81,
+        115,
+        49,
+        87,
+        [
+          "flak E1",
+          "flak E2"
+        ]
+      ],
+      [
+        4847,
+        67.2,
+        44.13,
+        132,
+        49,
+        106,
+        [
+          "flak E3"
+        ]
+      ],
+      [
+        4978,
+        67.0,
+        44.39,
+        106,
+        84,
+        73,
+        [
+          "mortar Q2"
+        ]
+      ],
+      [
+        4792,
+        66.9,
+        44.52,
+        120,
+        24,
+        140,
+        [
+          "mortar Q3"
+        ]
+      ],
+      [
+        3988,
+        60.9,
+        52.61,
+        123,
+        92,
+        0,
+        []
+      ],
+      [
+        4549,
+        65.5,
+        46.45,
+        125,
+        45,
+        151,
+        [
+          "standpipe Issue",
+          "standpipe II"
+        ]
+      ],
+      [
+        4939,
+        81.9,
+        24.37,
+        92,
+        47,
+        79,
+        [
+          "standpipe III",
+          "standpipe Q1"
+        ]
+      ],
+      [
+        5319,
+        100.0,
+        0.0,
+        39,
+        125,
+        66,
+        [
+          "standpipe Q2"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "canal-12",
+    "installed": [
+      {
+        "at": [
+          -7.0,
+          -2.51
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 26371,
+        "first": 1,
+        "job": "flak",
+        "kills": 112,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 0,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          -9.45,
+          -7.68
+        ],
+        "braking": 440.72,
+        "branch": 0,
+        "damage": 0,
+        "first": 1,
+        "job": "gang",
+        "kills": 0,
+        "marks": 300,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 1,
+        "stage": 6,
+        "support": 233659,
+        "tick": 0
+      },
+      {
+        "at": [
+          5.79,
+          1.63
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 38078,
+        "first": 1,
+        "job": "sight",
+        "kills": 259,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 2,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          -19.67,
+          2.81
+        ],
+        "braking": 0.0,
+        "branch": -1,
+        "damage": 60167,
+        "first": 3,
+        "job": "sight",
+        "kills": 64,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 3,
+        "stage": 1,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          -5.18,
+          -7.76
+        ],
+        "braking": 93.75,
+        "branch": 0,
+        "damage": 78264,
+        "first": 10,
+        "job": "mortar",
+        "kills": 183,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 4,
+        "stage": 6,
+        "support": 33751,
+        "tick": 720
+      },
+      {
+        "at": [
+          15.25,
+          1.26
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 0,
+        "first": 14,
+        "job": "decant",
+        "kills": 0,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 5,
+        "stage": 6,
+        "support": 0,
+        "tick": 600
+      },
+      {
+        "at": [
+          -13.02,
+          -2.21
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 17025,
+        "first": 18,
+        "job": "blade",
+        "kills": 9,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 6,
+        "stage": 4,
+        "support": 0,
+        "tick": 240
+      },
+      {
+        "at": [
+          7.63,
+          6.92
+        ],
+        "braking": 0.0,
+        "branch": -1,
+        "damage": 0,
+        "first": 21,
+        "job": "flak",
+        "kills": 0,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 7,
+        "stage": 1,
+        "support": 0,
+        "tick": 120
+      }
+    ],
+    "kit": [
+      "flak",
+      "gang",
+      "sight",
+      "mortar",
+      "decant",
+      "blade"
+    ],
+    "phase": "won",
+    "posts": [
+      "flak",
+      "gang",
+      "sight",
+      "sight",
+      "mortar",
+      "decant",
+      "blade",
+      "flak",
+      "sight",
+      "sight",
+      "flak",
+      "mortar"
+    ],
+    "replay": false,
+    "reserve": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20
+    ],
+    "rota": "flak sight",
+    "sales": 45,
+    "scrap": 110,
+    "side": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "site": "canal",
+    "spent": 2086,
+    "stars": 3,
+    "water": 20,
+    "wave": 22,
+    "waves": [
+      [
+        4389,
+        68.9,
+        25.16,
+        497,
+        106,
+        283,
+        [
+          "flak Issue",
+          "gang Issue",
+          "sight Issue"
+        ]
+      ],
+      [
+        5686,
+        69.1,
+        25.02,
+        538,
+        284,
+        0,
+        []
+      ],
+      [
+        4111,
+        61.2,
+        31.37,
+        102,
+        89,
+        302,
+        [
+          "sight Issue",
+          "flak II",
+          "flak III",
+          "flak Q1",
+          "gang II",
+          "gang III",
+          "gang Q1",
+          "flak Q2"
+        ]
+      ],
+      [
+        3808,
+        65.0,
+        28.34,
+        99,
+        27,
+        144,
+        [
+          "flak Q3",
+          "gang Q2"
+        ]
+      ],
+      [
+        3800,
+        61.1,
+        31.46,
+        99,
+        26,
+        96,
+        [
+          "gang Q3",
+          "sight II"
+        ]
+      ],
+      [
+        4279,
+        63.1,
+        29.85,
+        128,
+        42,
+        65,
+        [
+          "sight III",
+          "sight E1"
+        ]
+      ],
+      [
+        4268,
+        57.7,
+        34.25,
+        96,
+        59,
+        68,
+        [
+          "sight E2"
+        ]
+      ],
+      [
+        4981,
+        60.7,
+        31.84,
+        83,
+        144,
+        0,
+        []
+      ],
+      [
+        5031,
+        53.3,
+        37.83,
+        122,
+        69,
+        132,
+        [
+          "sight E3"
+        ]
+      ],
+      [
+        5014,
+        56.4,
+        35.32,
+        19,
+        21,
+        130,
+        [
+          "mortar Issue"
+        ]
+      ],
+      [
+        4835,
+        62.2,
+        30.56,
+        24,
+        23,
+        115,
+        [
+          "mortar II",
+          "mortar III",
+          "mortar Q1"
+        ]
+      ],
+      [
+        4418,
+        47.6,
+        42.38,
+        13,
+        13,
+        73,
+        [
+          "mortar Q2"
+        ]
+      ],
+      [
+        4307,
+        53.2,
+        37.88,
+        10,
+        146,
+        0,
+        []
+      ],
+      [
+        4393,
+        49.8,
+        40.63,
+        14,
+        9,
+        227,
+        [
+          "mortar Q3",
+          "decant Issue",
+          "decant II"
+        ]
+      ],
+      [
+        4321,
+        49.8,
+        40.63,
+        19,
+        17,
+        79,
+        [
+          "decant III",
+          "decant Q1",
+          "decant Q2"
+        ]
+      ],
+      [
+        4649,
+        53.0,
+        38.0,
+        36,
+        60,
+        73,
+        [
+          "decant Q3"
+        ]
+      ],
+      [
+        4624,
+        53.0,
+        38.06,
+        51,
+        89,
+        0,
+        []
+      ],
+      [
+        4578,
+        53.0,
+        38.06,
+        21,
+        30,
+        116,
+        [
+          "blade Issue"
+        ]
+      ],
+      [
+        4416,
+        49.8,
+        40.63,
+        18,
+        35,
+        54,
+        [
+          "blade II",
+          "blade III"
+        ]
+      ],
+      [
+        4961,
+        53.3,
+        37.83,
+        9,
+        87,
+        39,
+        [
+          "blade Q1"
+        ]
+      ],
+      [
+        4834,
+        53.1,
+        37.94,
+        14,
+        60,
+        90,
+        [
+          "flak Issue"
+        ]
+      ],
+      [
+        5363,
+        67.6,
+        26.26,
+        81,
+        110,
+        0,
+        []
+      ]
+    ]
+  },
+  {
+    "id": "mill-s19",
+    "installed": [
+      {
+        "at": [
+          -17.0,
+          -6.08
+        ],
+        "braking": 11.27,
+        "branch": 0,
+        "damage": 127947,
+        "first": 1,
+        "job": "sight",
+        "kills": 517,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 0,
+        "stage": 6,
+        "support": 4056,
+        "tick": 0
+      },
+      {
+        "at": [
+          -6.0,
+          -6.0
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 3554,
+        "first": 1,
+        "job": "watch",
+        "kills": 0,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 1,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          3.5,
+          -6.0
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 12562,
+        "first": 2,
+        "job": "sight",
+        "kills": 116,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 2,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          11.34,
+          -0.47
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 2211,
+        "first": 3,
+        "job": "flak",
+        "kills": 16,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 3,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          -10.0,
+          -0.28
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 23990,
+        "first": 14,
+        "job": "sight",
+        "kills": 89,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 4,
+        "stage": 6,
+        "support": 0,
+        "tick": 480
+      },
+      {
+        "at": [
+          -3.0,
+          -6.15
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 0,
+        "first": 18,
+        "job": "sorter",
+        "kills": 0,
+        "marks": 24,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 5,
+        "stage": 6,
+        "support": 6000,
+        "tick": 480
+      }
+    ],
+    "kit": [
+      "sight",
+      "watch",
+      "flak",
+      "sorter",
+      "mortar",
+      "repeater"
+    ],
+    "phase": "won",
+    "posts": [
+      "sight",
+      "watch",
+      "sight",
+      "flak",
+      "sight",
+      "sorter",
+      "flak",
+      "sight",
+      "mortar"
+    ],
+    "replay": false,
+    "reserve": [
+      16,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      14,
+      12
+    ],
+    "rota": "sight flak",
+    "sales": 45,
+    "scrap": 42,
+    "side": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site": "mill",
+    "spent": 2077,
+    "stars": 2,
+    "water": 12,
+    "wave": 22,
+    "waves": [
+      [
+        3057,
+        100.0,
+        0.0,
+        302,
+        115,
+        195,
+        [
+          "sight Issue",
+          "watch Issue"
+        ]
+      ],
+      [
+        2757,
+        100.0,
+        0.0,
+        89,
+        99,
+        115,
+        [
+          "sight Issue"
+        ]
+      ],
+      [
+        2706,
+        71.0,
+        17.4,
+        137,
+        52,
+        196,
+        [
+          "flak Issue",
+          "sight II",
+          "sight III",
+          "sight Q1",
+          "flak II"
+        ]
+      ],
+      [
+        3203,
+        45.7,
+        32.54,
+        136,
+        84,
+        125,
+        [
+          "flak III",
+          "flak Q1",
+          "sight Q2"
+        ]
+      ],
+      [
+        3857,
+        45.9,
+        32.47,
+        257,
+        121,
+        0,
+        []
+      ],
+      [
+        3529,
+        69.4,
+        18.34,
+        246,
+        20,
+        183,
+        [
+          "sight Q3",
+          "sight II",
+          "sight III"
+        ]
+      ],
+      [
+        3794,
+        50.9,
+        29.47,
+        334,
+        36,
+        36,
+        [
+          "sight Q1"
+        ]
+      ],
+      [
+        4291,
+        72.5,
+        16.51,
+        336,
+        79,
+        55,
+        [
+          "flak Q2"
+        ]
+      ],
+      [
+        5061,
+        27.0,
+        43.97,
+        431,
+        36,
+        106,
+        [
+          "flak Q3"
+        ]
+      ],
+      [
+        4670,
+        67.9,
+        19.27,
+        242,
+        28,
+        68,
+        [
+          "sight Q2"
+        ]
+      ],
+      [
+        4299,
+        67.9,
+        19.23,
+        182,
+        111,
+        0,
+        []
+      ],
+      [
+        3815,
+        50.5,
+        29.66,
+        254,
+        16,
+        132,
+        [
+          "sight Q3"
+        ]
+      ],
+      [
+        4818,
+        67.9,
+        19.23,
+        141,
+        80,
+        0,
+        []
+      ],
+      [
+        4684,
+        49.2,
+        30.48,
+        115,
+        27,
+        115,
+        [
+          "sight Issue"
+        ]
+      ],
+      [
+        3978,
+        67.9,
+        19.23,
+        132,
+        28,
+        87,
+        [
+          "sight II",
+          "sight III",
+          "sight E1"
+        ]
+      ],
+      [
+        4709,
+        53.9,
+        27.64,
+        179,
+        23,
+        68,
+        [
+          "sight E2"
+        ]
+      ],
+      [
+        4809,
+        49.6,
+        30.25,
+        183,
+        25,
+        132,
+        [
+          "sight E3"
+        ]
+      ],
+      [
+        3997,
+        70.1,
+        17.94,
+        145,
+        10,
+        116,
+        [
+          "sorter Issue",
+          "sorter II",
+          "sorter III"
+        ]
+      ],
+      [
+        4383,
+        49.7,
+        30.16,
+        232,
+        29,
+        24,
+        [
+          "sorter Q1"
+        ]
+      ],
+      [
+        4733,
+        53.7,
+        27.79,
+        129,
+        13,
+        112,
+        [
+          "sorter Q2",
+          "sorter Q3"
+        ]
+      ],
+      [
+        4019,
+        70.3,
+        17.79,
+        70,
+        55,
+        118,
+        [
+          "watch II",
+          "watch III",
+          "watch E1",
+          "watch E2"
+        ]
+      ],
+      [
+        4065,
+        100.0,
+        0.0,
+        107,
+        42,
+        94,
+        [
+          "watch E3"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "dock-g6",
+    "installed": [
+      {
+        "at": [
+          7.32,
+          -0.4
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 10786,
+        "first": 1,
+        "job": "pitch",
+        "kills": 66,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 0,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      },
+      {
+        "at": [
+          -5.0,
+          -1.08
+        ],
+        "braking": 413.89,
+        "branch": 0,
+        "damage": 0,
+        "first": 1,
+        "job": "scale",
+        "kills": 0,
+        "marks": 307,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 1,
+        "stage": 6,
+        "support": 225752,
+        "tick": 0
+      },
+      {
+        "at": [
+          -8.6,
+          -1.98
+        ],
+        "braking": 36.86,
+        "branch": 0,
+        "damage": 170855,
+        "first": 1,
+        "job": "sight",
+        "kills": 423,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 2,
+        "stage": 6,
+        "support": 13268,
+        "tick": 0
+      },
+      {
+        "at": [
+          10.98,
+          -1.62
+        ],
+        "braking": 4.27,
+        "branch": -1,
+        "damage": 0,
+        "first": 3,
+        "job": "capstan",
+        "kills": 0,
+        "marks": 16,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 3,
+        "stage": 1,
+        "support": 5538,
+        "tick": 0
+      },
+      {
+        "at": [
+          -1.72,
+          -0.61
+        ],
+        "braking": 57.97,
+        "branch": 0,
+        "damage": 36958,
+        "first": 11,
+        "job": "mortar",
+        "kills": 132,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 4,
+        "stage": 6,
+        "support": 20870,
+        "tick": 480
+      },
+      {
+        "at": [
+          16.74,
+          -3.1
+        ],
+        "braking": 1.65,
+        "branch": 0,
+        "damage": 2847,
+        "first": 17,
+        "job": "sight",
+        "kills": 6,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 5,
+        "stage": 6,
+        "support": 594,
+        "tick": 0
+      },
+      {
+        "at": [
+          7.05,
+          5.08
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 1632,
+        "first": 21,
+        "job": "pitch",
+        "kills": 4,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 6,
+        "stage": 6,
+        "support": 0,
+        "tick": 0
+      }
+    ],
+    "kit": [
+      "pitch",
+      "scale",
+      "sight",
+      "capstan",
+      "mortar",
+      "repeater"
+    ],
+    "phase": "won",
+    "posts": [
+      "pitch",
+      "scale",
+      "sight",
+      "capstan",
+      "mortar",
+      "sight",
+      "pitch",
+      "sight",
+      "sight"
+    ],
+    "replay": false,
+    "reserve": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18
+    ],
+    "rota": "pitch sight",
+    "sales": 45,
+    "scrap": 84,
+    "side": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "site": "dock",
+    "spent": 2326,
+    "stars": 3,
+    "water": 18,
+    "wave": 22,
+    "waves": [
+      [
+        2737,
+        45.5,
+        34.89,
+        246,
+        47,
+        338,
+        [
+          "pitch Issue",
+          "scale Issue",
+          "sight Issue",
+          "pitch II",
+          "pitch III"
+        ]
+      ],
+      [
+        2836,
+        63.5,
+        23.35,
+        159,
+        96,
+        35,
+        [
+          "pitch Q1"
+        ]
+      ],
+      [
+        2765,
+        67.5,
+        20.78,
+        109,
+        37,
+        149,
+        [
+          "capstan Issue",
+          "scale II",
+          "scale III",
+          "scale Q1"
+        ]
+      ],
+      [
+        3609,
+        69.9,
+        19.27,
+        169,
+        50,
+        87,
+        [
+          "sight II",
+          "sight III",
+          "sight Q1"
+        ]
+      ],
+      [
+        3981,
+        65.9,
+        21.82,
+        200,
+        49,
+        62,
+        [
+          "pitch Q2"
+        ]
+      ],
+      [
+        3585,
+        69.2,
+        19.71,
+        90,
+        121,
+        0,
+        []
+      ],
+      [
+        4252,
+        64.1,
+        23.0,
+        288,
+        50,
+        119,
+        [
+          "pitch Q3"
+        ]
+      ],
+      [
+        4304,
+        68.1,
+        20.41,
+        199,
+        71,
+        68,
+        [
+          "sight Q2"
+        ]
+      ],
+      [
+        4274,
+        68.7,
+        20.01,
+        145,
+        164,
+        0,
+        []
+      ],
+      [
+        3743,
+        73.2,
+        17.18,
+        65,
+        26,
+        248,
+        [
+          "sight Q3",
+          "scale Q2",
+          "scale Q3"
+        ]
+      ],
+      [
+        4180,
+        100.0,
+        0.0,
+        131,
+        15,
+        159,
+        [
+          "mortar Issue",
+          "mortar II"
+        ]
+      ],
+      [
+        4626,
+        48.2,
+        33.12,
+        276,
+        23,
+        38,
+        [
+          "mortar III"
+        ]
+      ],
+      [
+        4249,
+        60.3,
+        25.43,
+        166,
+        65,
+        48,
+        [
+          "mortar Q1"
+        ]
+      ],
+      [
+        4307,
+        64.0,
+        23.03,
+        128,
+        63,
+        73,
+        [
+          "mortar Q2"
+        ]
+      ],
+      [
+        4465,
+        66.0,
+        21.78,
+        137,
+        46,
+        140,
+        [
+          "mortar Q3"
+        ]
+      ],
+      [
+        4898,
+        64.0,
+        23.07,
+        114,
+        126,
+        0,
+        []
+      ],
+      [
+        4420,
+        61.2,
+        24.86,
+        144,
+        33,
+        166,
+        [
+          "sight Issue",
+          "sight II",
+          "sight III"
+        ]
+      ],
+      [
+        5223,
+        60.8,
+        25.09,
+        68,
+        35,
+        104,
+        [
+          "sight Q1",
+          "sight Q2"
+        ]
+      ],
+      [
+        4958,
+        65.7,
+        21.98,
+        61,
+        138,
+        0,
+        []
+      ],
+      [
+        5188,
+        62.3,
+        24.14,
+        54,
+        113,
+        132,
+        [
+          "sight Q3"
+        ]
+      ],
+      [
+        5030,
+        73.6,
+        16.85,
+        45,
+        94,
+        179,
+        [
+          "pitch Issue",
+          "pitch II",
+          "pitch III",
+          "pitch Q1"
+        ]
+      ],
+      [
+        5718,
+        86.6,
+        8.05,
+        48,
+        84,
+        181,
+        [
+          "pitch Q2",
+          "pitch Q3"
+        ]
+      ]
+    ]
+  },
+  {
+    "id": "thaw-7",
+    "installed": [
+      {
+        "at": [
+          12.88,
+          -5.0
+        ],
+        "braking": 50.29,
+        "branch": 0,
+        "damage": 218686,
+        "first": 1,
+        "job": "sight",
+        "kills": 419,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 0,
+        "stage": 6,
+        "support": 18105,
+        "tick": 0
+      },
+      {
+        "at": [
+          15.23,
+          -4.76
+        ],
+        "braking": 311.3,
+        "branch": 0,
+        "damage": 0,
+        "first": 1,
+        "job": "condenser",
+        "kills": 0,
+        "marks": 752,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 1,
+        "stage": 6,
+        "support": 300067,
+        "tick": 0
+      },
+      {
+        "at": [
+          -6.3,
+          -6.14
+        ],
+        "braking": 212.73,
+        "branch": -1,
+        "damage": 0,
+        "first": 3,
+        "job": "grit",
+        "kills": 0,
+        "marks": 217,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 2,
+        "stage": 1,
+        "support": 130832,
+        "tick": 0
+      },
+      {
+        "at": [
+          -12.57,
+          3.58
+        ],
+        "braking": 0.0,
+        "branch": 1,
+        "damage": 25831,
+        "first": 4,
+        "job": "sight",
+        "kills": 70,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 3,
+        "stage": 6,
+        "support": 0,
+        "tick": 360
+      },
+      {
+        "at": [
+          8.67,
+          2.1
+        ],
+        "braking": 34.92,
+        "branch": 1,
+        "damage": 0,
+        "first": 10,
+        "job": "condenser",
+        "kills": 0,
+        "marks": 167,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 4,
+        "stage": 6,
+        "support": 54321,
+        "tick": 480
+      },
+      {
+        "at": [
+          14.43,
+          3.31
+        ],
+        "braking": 0.0,
+        "branch": 0,
+        "damage": 63526,
+        "first": 14,
+        "job": "sight",
+        "kills": 90,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 5,
+        "stage": 6,
+        "support": 0,
+        "tick": 360
+      },
+      {
+        "at": [
+          0.44,
+          5.61
+        ],
+        "braking": 5.8,
+        "branch": 0,
+        "damage": 17271,
+        "first": 18,
+        "job": "mortar",
+        "kills": 13,
+        "marks": 0,
+        "rescues": 0,
+        "salvage": 0,
+        "slot": 6,
+        "stage": 6,
+        "support": 2089,
+        "tick": 600
+      }
+    ],
+    "kit": [
+      "sight",
+      "condenser",
+      "grit",
+      "mortar",
+      "repeater",
+      "winch"
+    ],
+    "phase": "won",
+    "posts": [
+      "sight",
+      "condenser",
+      "grit",
+      "sight",
+      "condenser",
+      "sight",
+      "mortar",
+      "condenser"
+    ],
+    "replay": false,
+    "reserve": [
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      19,
+      13
+    ],
+    "rota": "sight condenser",
+    "sales": 45,
+    "scrap": 57,
+    "side": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "site": "thaw",
+    "spent": 2209,
+    "stars": 2,
+    "water": 13,
+    "wave": 22,
+    "waves": [
+      [
+        2603,
+        30.8,
+        94.06,
+        393,
+        143,
+        339,
+        [
+          "sight Issue",
+          "condenser Issue",
+          "sight II",
+          "sight III",
+          "sight Q1",
+          "sight Q2"
+        ]
+      ],
+      [
+        2902,
+        31.1,
+        93.64,
+        367,
+        90,
+        132,
+        [
+          "sight Q3"
+        ]
+      ],
+      [
+        2950,
+        40.3,
+        81.25,
+        260,
+        94,
+        79,
+        [
+          "grit Issue"
+        ]
+      ],
+      [
+        3744,
+        36.6,
+        86.25,
+        353,
+        40,
+        148,
+        [
+          "sight Issue",
+          "condenser II",
+          "condenser III"
+        ]
+      ],
+      [
+        4212,
+        34.1,
+        89.63,
+        316,
+        51,
+        61,
+        [
+          "condenser Q1",
+          "condenser Q2"
+        ]
+      ],
+      [
+        3864,
+        43.8,
+        76.47,
+        296,
+        30,
+        121,
+        [
+          "condenser Q3",
+          "sight II",
+          "sight III"
+        ]
+      ],
+      [
+        4603,
+        47.1,
+        71.88,
+        328,
+        63,
+        36,
+        [
+          "sight E1"
+        ]
+      ],
+      [
+        4191,
+        58.9,
+        55.88,
+        226,
+        79,
+        68,
+        [
+          "sight E2"
+        ]
+      ],
+      [
+        4323,
+        61.8,
+        51.9,
+        224,
+        45,
+        132,
+        [
+          "sight E3"
+        ]
+      ],
+      [
+        4418,
+        58.5,
+        56.48,
+        183,
+        27,
+        102,
+        [
+          "condenser Issue",
+          "condenser II",
+          "condenser III"
+        ]
+      ],
+      [
+        4759,
+        64.2,
+        48.75,
+        133,
+        52,
+        61,
+        [
+          "condenser E1",
+          "condenser E2"
+        ]
+      ],
+      [
+        4575,
+        61.3,
+        52.64,
+        127,
+        52,
+        70,
+        [
+          "condenser E3"
+        ]
+      ],
+      [
+        4496,
+        68.0,
+        43.47,
+        144,
+        109,
+        0,
+        []
+      ],
+      [
+        4434,
+        61.1,
+        52.92,
+        119,
+        22,
+        202,
+        [
+          "sight Issue",
+          "sight II",
+          "sight III",
+          "sight Q1"
+        ]
+      ],
+      [
+        4509,
+        65.3,
+        47.24,
+        84,
+        57,
+        68,
+        [
+          "sight Q2"
+        ]
+      ],
+      [
+        4397,
+        61.1,
+        52.85,
+        77,
+        13,
+        132,
+        [
+          "sight Q3"
+        ]
+      ],
+      [
+        4590,
+        43.5,
+        76.83,
+        119,
+        83,
+        0,
+        []
+      ],
+      [
+        5406,
+        61.1,
+        52.96,
+        177,
+        20,
+        159,
+        [
+          "mortar Issue",
+          "mortar II"
+        ]
+      ],
+      [
+        5121,
+        97.8,
+        3.03,
+        81,
+        59,
+        38,
+        [
+          "mortar III"
+        ]
+      ],
+      [
+        5527,
+        61.2,
+        52.73,
+        97,
+        82,
+        48,
+        [
+          "mortar Q1"
+        ]
+      ],
+      [
+        5452,
+        100.0,
+        0.0,
+        103,
+        112,
+        73,
+        [
+          "mortar Q2"
+        ]
+      ],
+      [
+        5613,
+        100.0,
+        0.0,
+        94,
+        57,
+        140,
+        [
+          "mortar Q3"
+        ]
+      ]
+    ]
+  }
+]

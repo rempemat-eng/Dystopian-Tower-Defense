@@ -70,12 +70,17 @@ func verify():
 	await picture("DockOrder")
 	key(KEY_2)
 	await picture("TrainedOrder")
-	expect(page.controls.size()==Book.ISSUE.size()+page.order.size()+3,"All slot buttons")
+	expect(page.controls.size()==Book.ISSUE.size()+page.order.size()+4,"All slot buttons")
 	for button in page.controls:
 		var r:Rect2=page.controls[button]
 		expect(r.size.x>25 and r.size.y>28,"Useful click area "+button)
 		for other in page.controls:
 			if other!=button:expect(not r.intersects(page.controls[other]),"No shared click areas")
+	tap("alternative")
+	expect(page.order==page.proposal[0] and page.order!=records.loadout(6),"Preview without signing")
+	await picture("DockPreview")
+	key(KEY_V)
+	expect(page.order==records.defaults(6),"Undo with V")
 	for j in page.jobs.size():
 		page.candidate=j
 		key(KEY_UP)
@@ -103,5 +108,32 @@ func verify():
 	tap("defaults")
 	tap("confirm")
 	expect(records.loadout(6)==records.defaults(6) and closed==3,"Restore default from signed changes")
+	var fresh:=Book.new(false)
+	for i in range(1,8):
+		fresh.results[Book.IDS[i-1]]={"Standard":Vector2i(1,7)}
+		expect(page.open(fresh,i),"Accessible on first visit")
+		var signed_order:=fresh.loadout(i)
+		expect(not page.proposal.is_empty(),"First visit recommendation at "+Book.IDS[i])
+		if page.proposal.is_empty():continue
+		key(KEY_V)
+		expect(fresh._valid_team(i,page.order) and page.order==page.proposal[0],"Legal suggestion")
+		var plan=page.order.duplicate()
+		page._activate(page.order[1])
+		expect(plan!=page.order and plan==page.proposal[0],"Manual swap leaves suggestion intact")
+		var draft=page.order.duplicate()
+		key(KEY_V)
+		key(KEY_V)
+		expect(draft==page.order,"Undo restores unfinished draft")
+		key(KEY_V)
+		key(KEY_ESCAPE)
+		expect(fresh.loadout(i)==signed_order,"Could cancel preview without writing")
+		expect(page.open(fresh,i),"Reopen for approval")
+		key(KEY_V)
+		key(KEY_ENTER)
+		expect(fresh.loadout(i)==plan,"Only confirm signs preview")
+		expect(page.open(fresh,i,false,false) and page.proposal.is_empty(),"No campaign tips in other modes")
+		key(KEY_V)
+		expect(page.order==plan,"Inactive preview shortcut")
+		key(KEY_ESCAPE)
 	print("Crew order: %d checks, %d failed"%[count,failed])
 	quit(1 if failed else 0)

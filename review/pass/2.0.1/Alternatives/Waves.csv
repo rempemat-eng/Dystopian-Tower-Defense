@@ -1,0 +1,2144 @@
+Order,Wave,Frames at 60 Hz,Reach %,Closest m,Lost,Reserve,Quiet seconds,Spent,Scrap left,Purchases
+deadwater-1,1,2884,8.5,128.4,0,20,27.4,130,135,Stovepipe Issue
+deadwater-1,2,2976,8.4,128.62,0,20,26.1,130,145,Stovepipe Issue
+deadwater-1,3,3630,77.7,31.37,0,20,14.9,230,80,Stovepipe II · Stovepipe III · Stovepipe R1 · Stovepipe II · Stovepipe III · Stovepipe L1
+deadwater-1,4,4128,78.4,30.29,0,20,14.2,73,104,Stovepipe L2
+deadwater-1,5,4799,81.7,25.75,0,20,18.2,140,39,Stovepipe L3
+deadwater-1,6,4142,31.7,95.89,0,20,12.1,73,57,Stovepipe R2
+deadwater-1,7,4262,83.4,23.27,0,20,5.7,0,165,
+deadwater-1,8,4349,79.8,28.38,0,20,3.6,240,47,Stovepipe R3 · Tow hook Issue
+deadwater-1,9,5055,79.2,29.21,0,20,7.8,95,66,Tow hook II · Tow hook III · Tow hook R1
+deadwater-1,10,4729,73.9,36.7,0,20,13.8,55,72,Tow hook R2
+deadwater-1,11,5737,100.0,0.0,2,18,5.4,106,75,Tow hook R3
+deadwater-1,12,4561,80.8,26.89,0,18,4.4,155,17,Tow hook Issue · Tow hook II · Tow hook III
+deadwater-1,13,4766,100.0,0.0,1,17,6.6,40,82,Tow hook R1
+deadwater-1,14,4276,100.0,0.0,1,16,2.5,55,114,Tow hook R2
+deadwater-1,15,5442,75.9,33.78,0,16,14.4,106,134,Tow hook R3
+deadwater-1,16,4987,100.0,0.0,2,14,10.4,197,36,Stovepipe Issue · Stovepipe II · Stovepipe III
+deadwater-1,17,5307,100.0,0.0,1,13,12.9,121,32,Stovepipe L1 · Stovepipe L2
+deadwater-1,18,5732,79.4,28.95,0,13,2.6,140,102,Stovepipe L3
+deadwater-2,1,4499,100.0,0.0,4,16,49.9,100,158,Tow hook Issue
+deadwater-2,2,3608,27.1,102.32,0,16,22.1,154,159,Stovepipe Issue · Tow hook II
+deadwater-2,3,4556,100.0,0.0,1,15,18.0,259,46,Tow hook III · Tow hook R1 · Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe L2
+deadwater-2,4,4829,100.0,0.0,2,13,11.0,0,137,
+deadwater-2,5,4212,81.0,26.63,0,13,6.4,195,18,Stovepipe L3 · Tow hook R2
+deadwater-2,6,5015,75.0,35.04,0,13,20.1,0,111,
+deadwater-2,7,4750,75.1,34.99,0,13,12.4,106,109,Tow hook R3
+deadwater-2,8,4730,100.0,0.0,1,12,12.6,195,25,Tow hook Issue · Tow hook II · Tow hook III · Tow hook R1
+deadwater-2,9,5720,100.0,0.0,3,9,13.0,55,80,Tow hook R2
+deadwater-2,10,4740,72.0,39.24,0,9,15.6,106,42,Tow hook R3
+deadwater-2,11,5609,100.0,0.0,4,5,7.4,130,22,Stovepipe Issue
+deadwater-2,12,4624,76.9,32.46,0,5,1.6,67,47,Stovepipe II · Stovepipe III
+deadwater-2,13,4971,100.0,0.0,2,3,9.9,121,50,Stovepipe R1 · Stovepipe R2
+deadwater-2,14,4349,100.0,0.0,1,2,3.0,0,134,
+deadwater-2,15,5498,75.5,34.38,0,2,20.6,140,115,Stovepipe R3
+deadwater-2,16,5022,82.0,25.22,0,2,9.0,197,20,Stovepipe Issue · Stovepipe II · Stovepipe III
+deadwater-2,17,5123,79.6,28.67,0,2,7.3,48,80,Stovepipe L1
+deadwater-2,18,5955,100.0,0.0,1,1,6.8,213,50,Stovepipe L2 · Stovepipe L3
+deadwater-3,1,2884,8.5,128.4,0,20,27.4,130,135,Stovepipe Issue
+deadwater-3,2,2976,8.4,128.62,0,20,26.1,130,145,Stovepipe Issue
+deadwater-3,3,3630,77.7,31.37,0,20,14.9,230,80,Stovepipe II · Stovepipe III · Stovepipe R1 · Stovepipe II · Stovepipe III · Stovepipe L1
+deadwater-3,4,4128,78.4,30.29,0,20,14.2,73,104,Stovepipe L2
+deadwater-3,5,4799,81.7,25.75,0,20,18.2,140,39,Stovepipe L3
+deadwater-3,6,4142,31.7,95.89,0,20,12.1,73,57,Stovepipe R2
+deadwater-3,7,4262,83.4,23.27,0,20,5.7,0,165,
+deadwater-3,8,4349,79.8,28.38,0,20,3.6,240,47,Stovepipe R3 · Tow hook Issue
+deadwater-3,9,5055,79.2,29.21,0,20,7.8,95,66,Tow hook II · Tow hook III · Tow hook R1
+deadwater-3,10,4729,73.9,36.7,0,20,13.8,55,72,Tow hook R2
+deadwater-3,11,5737,100.0,0.0,2,18,5.4,106,75,Tow hook R3
+deadwater-3,12,4561,80.8,26.89,0,18,4.4,155,17,Tow hook Issue · Tow hook II · Tow hook III
+deadwater-3,13,4766,100.0,0.0,1,17,6.6,40,82,Tow hook R1
+deadwater-3,14,4276,100.0,0.0,1,16,2.5,55,114,Tow hook R2
+deadwater-3,15,5442,75.9,33.78,0,16,14.4,106,134,Tow hook R3
+deadwater-3,16,4987,100.0,0.0,2,14,10.4,197,36,Stovepipe Issue · Stovepipe II · Stovepipe III
+deadwater-3,17,5307,100.0,0.0,1,13,12.9,121,32,Stovepipe L1 · Stovepipe L2
+deadwater-3,18,5732,79.4,28.95,0,13,2.6,140,102,Stovepipe L3
+limekiln-1,1,5068,100.0,0.0,4,16,84.5,90,142,Cloudburst Issue
+limekiln-1,2,4344,100.0,0.0,1,15,42.6,130,132,Stovepipe Issue
+limekiln-1,3,4254,100.0,0.0,2,13,34.5,191,112,Stovepipe II · Stovepipe III · Stovepipe L1 · Cloudburst II · Cloudburst III · Cloudburst R1
+limekiln-1,4,4608,65.7,38.27,0,13,53.9,73,144,Stovepipe L2
+limekiln-1,5,4658,73.8,29.18,0,13,44.9,140,89,Stovepipe L3
+limekiln-1,6,4981,100.0,0.0,4,9,24.7,130,49,Stovepipe Issue
+limekiln-1,7,4625,64.3,39.6,0,9,26.7,90,46,Cloudburst Issue
+limekiln-1,8,5567,100.0,0.0,3,6,28.2,55,107,Cloudburst R2
+limekiln-1,9,4946,74.7,28.22,0,6,18.8,173,31,Cloudburst R3 · Stovepipe II · Stovepipe III
+limekiln-1,10,3948,64.1,40.08,0,6,24.6,48,46,Stovepipe L1
+limekiln-1,11,5231,100.0,0.0,3,3,20.7,73,54,Stovepipe L2
+limekiln-1,12,4938,100.0,0.0,1,2,25.7,0,148,
+limekiln-1,13,4697,69.9,33.55,0,2,16.6,216,27,Stovepipe L3 · Cloudburst II · Cloudburst III · Cloudburst L1
+limekiln-1,14,4197,62.3,42.07,0,2,21.4,55,50,Cloudburst L2
+limekiln-1,15,4697,77.6,24.94,0,2,17.7,106,56,Cloudburst L3
+limekiln-1,16,4951,70.8,32.59,0,2,20.6,144,27,Pitch pot Issue · Pitch pot II · Pitch pot III
+limekiln-1,17,4145,100.0,0.0,2,0,17.6,35,71,Pitch pot L1
+limekiln-2,1,4162,100.0,0.0,2,18,45.3,95,170,Pitch pot Issue
+limekiln-2,2,4107,60.9,43.66,0,18,33.7,159,132,Stovepipe Issue · Stovepipe II
+limekiln-2,3,4023,63.4,40.82,0,18,19.3,243,62,Stovepipe III · Stovepipe L1 · Pitch pot II · Pitch pot III · Pitch pot R1 · Stovepipe L2
+limekiln-2,4,4281,100.0,0.0,1,17,24.4,0,166,
+limekiln-2,5,4598,62.6,41.76,0,17,22.0,140,117,Stovepipe L3
+limekiln-2,6,4988,100.0,0.0,3,14,11.3,130,83,Stovepipe Issue
+limekiln-2,7,4634,61.9,42.3,0,14,13.2,90,80,Cloudburst Issue
+limekiln-2,8,5058,68.0,35.71,0,14,10.2,62,130,Pitch pot R2
+limekiln-2,9,4797,100.0,0.0,1,13,7.7,186,46,Pitch pot R3 · Stovepipe II · Stovepipe III
+limekiln-2,10,3885,85.8,15.78,0,13,19.6,48,61,Stovepipe L1
+limekiln-2,11,5160,100.0,0.0,1,12,12.3,73,82,Stovepipe L2
+limekiln-2,12,4780,67.8,35.86,0,12,8.4,140,37,Stovepipe L3
+limekiln-2,13,4640,63.6,40.55,0,12,8.6,76,56,Cloudburst II · Cloudburst III · Cloudburst L1
+limekiln-2,14,4097,62.4,41.98,0,12,11.7,55,73,Cloudburst L2
+limekiln-2,15,4627,74.5,28.33,0,12,9.5,106,91,Cloudburst L3
+limekiln-2,16,4859,64.3,39.78,0,12,7.0,144,62,Pitch pot Issue · Pitch pot II · Pitch pot III
+limekiln-2,17,4914,73.3,29.68,0,12,9.8,125,39,Pitch pot L1 · Cloudburst Issue
+limekiln-2,18,5142,73.0,29.95,0,12,9.3,171,40,Pitch pot Issue · Cloudburst II · Cloudburst III · Cloudburst R1
+limekiln-3,1,3587,36.5,70.82,0,20,42.9,130,137,Stovepipe Issue
+limekiln-3,2,4165,65.0,39.02,0,20,27.6,130,140,Stovepipe Issue
+limekiln-3,3,4004,64.7,39.39,0,20,16.0,303,37,Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe II · Stovepipe III · Stovepipe R1 · Stovepipe L2
+limekiln-3,4,3996,100.0,0.0,1,19,18.6,0,147,
+limekiln-3,5,4394,63.7,40.51,0,19,14.3,140,92,Stovepipe L3
+limekiln-3,6,4953,100.0,0.0,3,16,12.4,130,52,Stovepipe Issue
+limekiln-3,7,4582,62.1,42.12,0,16,13.6,90,49,Cloudburst Issue
+limekiln-3,8,5008,64.0,40.15,0,16,11.3,73,70,Stovepipe R2
+limekiln-3,9,4532,100.0,0.0,1,15,6.9,140,26,Stovepipe R3
+limekiln-3,10,3639,85.8,15.78,0,15,14.6,67,28,Stovepipe II · Stovepipe III
+limekiln-3,11,4917,100.0,0.0,1,14,10.3,48,80,Stovepipe L1
+limekiln-3,12,4609,64.0,40.16,0,14,8.2,73,102,Stovepipe L2
+limekiln-3,13,4346,63.9,40.29,0,14,9.0,140,39,Stovepipe L3
+limekiln-3,14,3763,60.6,43.98,0,14,7.1,76,35,Cloudburst II · Cloudburst III · Cloudburst L1
+limekiln-3,15,4545,75.2,27.52,0,14,11.0,55,98,Cloudburst L2
+limekiln-3,16,4623,61.8,42.55,0,14,9.5,106,107,Cloudburst L3
+limekiln-3,17,4780,73.3,29.68,0,14,11.8,179,48,Pitch pot Issue · Pitch pot II · Pitch pot III · Pitch pot L1
+limekiln-3,18,5012,73.0,29.95,0,14,8.4,90,112,Cloudburst Issue
+limekiln-4,1,4162,100.0,0.0,2,18,45.3,95,170,Pitch pot Issue
+limekiln-4,2,4107,60.9,43.66,0,18,33.7,159,132,Stovepipe Issue · Stovepipe II
+limekiln-4,3,4023,63.4,40.82,0,18,19.3,243,62,Stovepipe III · Stovepipe L1 · Pitch pot II · Pitch pot III · Pitch pot R1 · Stovepipe L2
+limekiln-4,4,4281,100.0,0.0,1,17,24.4,0,166,
+limekiln-4,5,4598,62.6,41.76,0,17,22.0,140,117,Stovepipe L3
+limekiln-4,6,4988,100.0,0.0,3,14,11.3,130,83,Stovepipe Issue
+limekiln-4,7,4634,61.9,42.3,0,14,13.2,90,80,Cloudburst Issue
+limekiln-4,8,5058,68.0,35.71,0,14,10.2,62,130,Pitch pot R2
+limekiln-4,9,4797,100.0,0.0,1,13,7.7,186,46,Pitch pot R3 · Stovepipe II · Stovepipe III
+limekiln-4,10,3885,85.8,15.78,0,13,19.6,48,61,Stovepipe L1
+limekiln-4,11,5160,100.0,0.0,1,12,12.3,73,82,Stovepipe L2
+limekiln-4,12,4780,67.8,35.86,0,12,8.4,140,37,Stovepipe L3
+limekiln-4,13,4640,63.6,40.55,0,12,8.6,76,56,Cloudburst II · Cloudburst III · Cloudburst L1
+limekiln-4,14,4097,62.4,41.98,0,12,11.7,55,73,Cloudburst L2
+limekiln-4,15,4627,74.5,28.33,0,12,9.5,106,91,Cloudburst L3
+limekiln-4,16,4859,64.3,39.78,0,12,7.0,144,62,Pitch pot Issue · Pitch pot II · Pitch pot III
+limekiln-4,17,4914,73.3,29.68,0,12,9.7,110,54,Pitch pot L1 · Road comb Issue
+limekiln-4,18,5142,73.0,29.95,0,12,9.3,180,46,Pitch pot Issue · Road comb II · Road comb III · Road comb R1 · Pitch pot II
+limekiln-5,1,4311,100.0,0.0,4,16,39.1,100,156,Tow hook Issue
+limekiln-5,2,4229,100.0,0.0,1,15,22.5,130,161,Stovepipe Issue
+limekiln-5,3,4283,72.3,30.9,0,15,16.8,283,62,Stovepipe II · Stovepipe III · Stovepipe L1 · Tow hook II · Tow hook III · Tow hook R1 · Stovepipe L2
+limekiln-5,4,4282,100.0,0.0,1,14,16.0,0,169,
+limekiln-5,5,4653,69.0,34.6,0,14,17.5,140,122,Stovepipe L3
+limekiln-5,6,5000,100.0,0.0,3,11,10.3,130,101,Stovepipe Issue
+limekiln-5,7,4703,69.5,34.06,0,11,11.9,145,46,Cloudburst Issue · Tow hook R2
+limekiln-5,8,5194,100.0,0.0,1,10,11.1,106,60,Tow hook R3
+limekiln-5,9,4994,100.0,0.0,2,8,8.0,115,43,Stovepipe II · Stovepipe III · Stovepipe L1
+limekiln-5,10,3921,85.8,15.78,0,8,15.5,73,46,Stovepipe L2
+limekiln-5,11,5228,100.0,0.0,1,7,9.3,0,146,
+limekiln-5,12,4990,64.6,39.53,0,7,6.9,216,50,Stovepipe L3 · Cloudburst II · Cloudburst III · Cloudburst L1
+limekiln-5,13,4875,64.9,39.1,0,7,7.5,55,104,Cloudburst L2
+limekiln-5,14,4270,69.4,34.13,0,7,7.9,106,83,Cloudburst L3
+limekiln-5,15,4936,69.4,33.99,0,7,8.1,179,20,Pitch pot Issue · Pitch pot II · Pitch pot III · Pitch pot L1
+limekiln-5,16,5159,69.8,33.62,0,7,6.8,0,143,
+limekiln-5,17,5392,73.5,29.41,0,7,8.7,190,98,Cloudburst Issue · Tow hook Issue
+limekiln-5,18,5627,70.8,32.38,0,7,8.8,233,60,Cloudburst II · Cloudburst III · Cloudburst R1 · Tow hook II · Tow hook III · Tow hook L1 · Pitch pot L2
+limekiln-6,1,3587,36.5,70.82,0,20,42.9,130,137,Stovepipe Issue
+limekiln-6,2,4165,65.0,39.02,0,20,27.6,130,140,Stovepipe Issue
+limekiln-6,3,4004,64.7,39.39,0,20,16.0,303,37,Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe II · Stovepipe III · Stovepipe R1 · Stovepipe L2
+limekiln-6,4,3996,100.0,0.0,1,19,18.6,0,147,
+limekiln-6,5,4394,63.7,40.51,0,19,14.3,140,92,Stovepipe L3
+limekiln-6,6,4953,100.0,0.0,3,16,12.4,130,52,Stovepipe Issue
+limekiln-6,7,4582,62.1,42.12,0,16,13.6,90,49,Cloudburst Issue
+limekiln-6,8,5008,64.0,40.15,0,16,11.3,73,70,Stovepipe R2
+limekiln-6,9,4532,100.0,0.0,1,15,6.9,140,26,Stovepipe R3
+limekiln-6,10,3639,85.8,15.78,0,15,14.6,67,28,Stovepipe II · Stovepipe III
+limekiln-6,11,4917,100.0,0.0,1,14,10.3,48,80,Stovepipe L1
+limekiln-6,12,4609,64.0,40.16,0,14,8.2,73,102,Stovepipe L2
+limekiln-6,13,4346,63.9,40.29,0,14,9.0,140,39,Stovepipe L3
+limekiln-6,14,3763,60.6,43.98,0,14,7.1,76,35,Cloudburst II · Cloudburst III · Cloudburst L1
+limekiln-6,15,4545,75.2,27.52,0,14,11.0,55,98,Cloudburst L2
+limekiln-6,16,4623,61.8,42.55,0,14,9.5,106,107,Cloudburst L3
+limekiln-6,17,4780,73.3,29.68,0,14,11.8,179,48,Pitch pot Issue · Pitch pot II · Pitch pot III · Pitch pot L1
+limekiln-6,18,4959,73.0,29.95,0,14,8.5,170,32,Pitch pot Issue · Road comb Issue
+salt-1,1,4485,100.0,0.0,6,14,74.8,90,142,Cloudburst Issue
+salt-1,2,4917,100.0,0.0,6,8,33.7,130,133,Stovepipe Issue
+salt-1,3,5021,69.5,34.88,0,8,18.1,249,44,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Cloudburst II
+salt-1,4,4909,60.4,45.29,0,8,32.9,147,37,Cloudburst III · Cloudburst R1 · Cloudburst Issue
+salt-1,5,4465,100.0,0.0,2,6,6.1,73,53,Stovepipe L2
+salt-1,6,3768,100.0,0.0,6,0,4.5,0,73,
+salt-2,1,4485,100.0,0.0,6,14,74.8,95,137,Pitch pot Issue
+salt-2,2,4917,100.0,0.0,6,8,33.7,130,128,Stovepipe Issue
+salt-2,3,5921,100.0,0.0,6,2,29.5,157,30,Cloudburst Issue · Stovepipe II · Stovepipe III
+salt-2,4,1509,100.0,0.0,2,0,6.9,0,38,
+salt-3,1,3199,100.0,0.0,4,16,16.0,115,143,Long sight Issue
+salt-3,2,4031,21.3,90.03,0,16,30.1,130,158,Stovepipe Issue
+salt-3,3,4318,61.1,44.52,0,16,14.2,256,68,Cloudburst Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Long sight II · Long sight III
+salt-3,4,3890,100.0,0.0,1,15,25.0,126,80,Long sight R1 · Cloudburst Issue
+salt-3,5,4317,100.0,0.0,3,12,14.5,73,95,Stovepipe L2
+salt-3,6,5151,100.0,0.0,6,6,10.6,159,20,Stovepipe L3 · Cloudburst II
+salt-3,7,4803,100.0,0.0,1,5,13.0,112,15,Cloudburst III · Cloudburst R1 · Cloudburst R2
+salt-3,8,2600,100.0,0.0,5,0,7.8,0,32,
+salt-4,1,3686,100.0,0.0,6,14,33.5,175,80,Bottle rack Issue
+salt-4,2,4930,100.0,0.0,6,8,35.2,0,219,
+salt-4,3,4962,100.0,0.0,4,4,15.7,335,46,Stovepipe Issue · Cloudburst Issue · Stovepipe II · Stovepipe III · Stovepipe L1
+salt-4,4,3997,100.0,0.0,1,3,20.6,88,96,Bottle rack II · Bottle rack III
+salt-4,5,2521,100.0,0.0,3,0,3.2,62,92,Bottle rack R1
+salt-5,1,3255,56.3,50.02,0,20,28.0,130,132,Stovepipe Issue
+salt-5,2,4054,26.3,84.38,0,20,19.8,130,147,Stovepipe Issue
+salt-5,3,4894,100.0,0.0,1,19,14.7,272,40,Cloudburst Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe II · Stovepipe III
+salt-5,4,3890,100.0,0.0,1,18,20.7,138,40,Stovepipe R1 · Cloudburst Issue
+salt-5,5,3624,100.0,0.0,2,16,4.9,73,57,Stovepipe L2
+salt-5,6,5473,100.0,0.0,6,10,12.0,0,141,
+salt-5,7,4803,100.0,0.0,2,8,14.2,216,31,Stovepipe L3 · Cloudburst II · Cloudburst III · Cloudburst R1
+salt-5,8,4630,100.0,0.0,6,2,13.4,55,55,Cloudburst R2
+salt-5,9,2270,100.0,0.0,2,0,5.3,0,70,
+salt-6,1,4485,100.0,0.0,6,14,74.8,90,142,Cloudburst Issue
+salt-6,2,4917,100.0,0.0,6,8,33.7,130,133,Stovepipe Issue
+salt-6,3,5680,100.0,0.0,6,2,20.8,142,58,Road comb Issue · Stovepipe II · Stovepipe III
+salt-6,4,4317,100.0,0.0,2,0,19.6,124,41,Stovepipe L1 · Cloudburst II · Cloudburst III · Cloudburst R1
+salt-7,1,4485,100.0,0.0,6,14,42.8,100,147,Tow hook Issue
+salt-7,2,4186,52.8,54.0,0,14,14.8,130,146,Stovepipe Issue
+salt-7,3,5027,100.0,0.0,6,8,8.1,260,41,Cloudburst Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Tow hook II · Tow hook III
+salt-7,4,3966,100.0,0.0,1,7,19.5,130,50,Tow hook R1 · Cloudburst Issue
+salt-7,5,4317,100.0,0.0,6,1,7.7,73,61,Stovepipe L2
+salt-7,6,1589,100.0,0.0,1,0,3.9,0,69,
+salt-8,1,3255,56.3,50.02,0,20,28.0,130,132,Stovepipe Issue
+salt-8,2,4054,26.3,84.38,0,20,19.8,130,147,Stovepipe Issue
+salt-8,3,4897,60.3,45.43,0,20,15.7,259,48,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe II
+salt-8,4,3890,100.0,0.0,2,18,20.9,86,98,Stovepipe III · Stovepipe R1
+salt-8,5,3624,59.2,46.73,0,18,4.9,163,26,Cloudburst Issue · Stovepipe L2
+salt-8,6,5406,68.9,35.55,0,18,13.0,0,117,
+salt-8,7,4467,65.6,39.37,0,18,4.1,162,63,Stovepipe L3 · Long sight II
+salt-8,8,4630,100.0,0.0,6,12,13.4,133,12,Long sight III · Long sight R1 · Long sight R2
+salt-8,9,5338,58.7,47.25,0,12,13.2,0,110,
+salt-8,10,4157,55.1,51.41,0,12,14.0,132,58,Long sight R3
+salt-8,11,5470,60.5,45.22,0,12,14.8,73,36,Stovepipe R2
+salt-8,12,5253,100.0,0.0,6,6,12.0,0,118,
+salt-8,13,5352,61.3,44.31,0,6,15.9,184,40,Stovepipe R3 · Cloudburst II · Cloudburst III
+salt-8,14,5335,74.1,29.64,0,6,10.7,87,50,Cloudburst R1 · Cloudburst R2
+salt-8,15,4289,59.5,46.4,0,6,3.8,0,93,
+salt-8,16,5345,100.0,0.0,2,4,12.2,106,81,Cloudburst R3
+salt-8,17,4764,71.7,32.35,0,4,7.7,166,28,Long sight Issue · Long sight II · Long sight III
+salt-8,18,5450,100.0,0.0,3,1,3.7,104,72,Long sight R1 · Long sight R2
+salt-9,1,3199,100.0,0.0,4,16,16.0,115,143,Long sight Issue
+salt-9,2,4031,21.3,90.03,0,16,30.1,130,158,Stovepipe Issue
+salt-9,3,4896,65.2,39.8,0,16,14.3,290,34,Bottle rack Issue · Stovepipe II · Stovepipe III · Stovepipe L1
+salt-9,4,3890,100.0,0.0,2,14,26.2,87,83,Long sight II · Long sight III · Long sight R1
+salt-9,5,3930,100.0,0.0,1,13,4.2,90,83,Cloudburst Issue
+salt-9,6,5281,58.7,47.3,0,13,6.1,73,101,Stovepipe L2
+salt-9,7,4857,56.3,49.98,0,13,11.9,178,31,Stovepipe L3 · Bottle rack II
+salt-9,8,4759,100.0,0.0,6,7,15.5,50,63,Bottle rack III
+salt-9,9,5239,100.0,0.0,1,6,15.4,146,14,Bottle rack R1 · Bottle rack R2
+salt-9,10,3425,55.8,50.56,0,6,4.6,0,94,
+salt-9,11,5512,100.0,0.0,1,5,14.3,0,144,
+salt-9,12,1962,100.0,0.0,5,0,4.5,0,153,
+salt-10,1,4485,100.0,0.0,6,14,74.8,90,142,Cloudburst Issue
+salt-10,2,4917,100.0,0.0,6,8,33.7,130,133,Stovepipe Issue
+salt-10,3,5157,100.0,0.0,6,2,13.5,162,84,Pitch pot Issue · Stovepipe II · Stovepipe III
+salt-10,4,4317,100.0,0.0,2,0,20.6,124,67,Stovepipe L1 · Cloudburst II · Cloudburst III · Cloudburst R1
+coast-1,1,5269,100.0,0.0,6,14,58.1,125,121,Standpipe Issue
+coast-1,2,5911,100.0,0.0,6,8,67.9,0,154,
+coast-1,3,4869,100.0,0.0,6,2,16.8,235,86,Stovepipe Issue · Standpipe II · Standpipe III · Standpipe L1
+coast-1,4,981,100.0,0.0,2,0,7.4,90,1,Cloudburst Issue
+coast-2,1,5560,100.0,0.0,6,14,92.7,90,142,Cloudburst Issue
+coast-2,2,4799,100.0,0.0,6,8,39.0,130,190,Stovepipe Issue
+coast-2,3,4882,100.0,0.0,6,2,36.7,281,73,Cloudburst II · Cloudburst III · Cloudburst Issue · Cloudburst L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+coast-2,4,2759,100.0,0.0,2,0,25.1,73,39,Stovepipe L2
+coast-3,1,5560,100.0,0.0,6,14,92.7,95,137,Pitch pot Issue
+coast-3,2,4799,100.0,0.0,6,8,39.0,130,185,Stovepipe Issue
+coast-3,3,4609,100.0,0.0,6,2,21.0,289,66,Pitch pot II · Pitch pot III · Cloudburst Issue · Pitch pot L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+coast-3,4,4322,62.3,50.73,0,2,28.0,73,149,Stovepipe L2
+coast-3,5,5872,70.2,40.04,0,2,49.8,202,39,Stovepipe L3 · Pitch pot L2
+coast-3,6,5922,72.2,37.41,0,2,36.7,0,134,
+coast-3,7,5289,100.0,0.0,2,0,26.7,119,110,Pitch pot L3
+coast-4,1,4743,100.0,0.0,6,14,30.9,115,156,Long sight Issue
+coast-4,2,4279,71.1,38.82,0,14,18.0,152,202,Stovepipe Issue · Long sight II
+coast-4,3,4181,62.2,50.83,0,14,18.9,343,57,Long sight III · Cloudburst Issue · Long sight L1 · Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe L2
+coast-4,4,3879,61.7,51.57,0,14,11.3,140,97,Stovepipe L3
+coast-4,5,5784,62.4,50.51,0,14,33.6,68,127,Long sight L2
+coast-4,6,5831,68.3,42.59,0,14,22.0,132,102,Long sight L3
+coast-4,7,4695,72.0,37.69,0,14,15.3,197,20,Stovepipe Issue · Stovepipe II · Stovepipe III
+coast-4,8,4369,100.0,0.0,3,11,17.8,67,35,Stovepipe L1 · Cloudburst II
+coast-4,9,4934,100.0,0.0,1,10,9.3,112,39,Cloudburst III · Cloudburst R1 · Cloudburst R2
+coast-4,10,3685,60.8,52.69,0,10,11.5,0,117,
+coast-4,11,5076,64.1,48.34,0,10,13.5,179,19,Cloudburst R3 · Stovepipe L2
+coast-4,12,4935,70.9,39.08,0,10,12.4,0,125,
+coast-4,13,4678,100.0,0.0,3,7,9.4,140,72,Stovepipe L3
+coast-4,14,5158,71.0,38.94,0,7,18.4,134,18,Cloudburst Issue · Cloudburst II · Cloudburst III
+coast-4,15,4426,60.8,52.67,0,7,17.0,32,66,Cloudburst L1
+coast-4,16,4948,66.7,44.82,0,7,17.0,55,109,Cloudburst L2
+coast-4,17,5073,68.1,42.86,0,7,4.6,106,90,Cloudburst L3
+coast-4,18,5416,69.7,40.74,0,7,3.1,202,33,Long sight Issue · Long sight II · Long sight III · Long sight R1
+coast-5,1,5560,100.0,0.0,6,14,92.7,90,142,Cloudburst Issue
+coast-5,2,4799,100.0,0.0,6,8,39.0,130,190,Stovepipe Issue
+coast-5,3,4882,100.0,0.0,6,2,36.7,281,73,Cloudburst II · Cloudburst III · Cloudburst Issue · Cloudburst L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+coast-5,4,2759,100.0,0.0,2,0,25.1,73,39,Stovepipe L2
+coast-6,1,4742,100.0,0.0,1,19,41.1,130,147,Stovepipe Issue
+coast-6,2,4206,62.3,50.64,0,19,26.5,130,206,Stovepipe Issue
+coast-6,3,3952,62.2,50.9,0,19,23.4,320,60,Stovepipe II · Stovepipe III · Cloudburst Issue · Stovepipe L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+coast-6,4,4177,61.2,52.14,0,19,19.0,73,143,Stovepipe L2
+coast-6,5,5900,60.0,53.8,0,19,37.2,140,95,Stovepipe L3
+coast-6,6,5686,61.4,51.95,0,19,23.0,73,117,Stovepipe L2
+coast-6,7,4809,100.0,0.0,1,18,13.7,140,73,Stovepipe L3
+coast-6,8,4705,100.0,0.0,3,15,15.8,130,19,Stovepipe Issue
+coast-6,9,5202,71.2,38.71,0,15,8.8,67,57,Stovepipe II · Stovepipe III
+coast-6,10,3603,59.8,54.08,0,15,10.3,92,37,Stovepipe L1 · Cloudburst II · Cloudburst III
+coast-6,11,4758,68.9,41.81,0,15,11.5,87,49,Cloudburst R1 · Cloudburst R2
+coast-6,12,4847,67.2,44.13,0,15,13.2,106,49,Cloudburst R3
+coast-6,13,4978,67.0,44.39,0,15,10.6,73,84,Stovepipe L2
+coast-6,14,4792,66.9,44.52,0,15,12.0,140,24,Stovepipe L3
+coast-6,15,3988,60.9,52.61,0,15,12.3,0,92,
+coast-6,16,4822,65.5,46.45,0,15,16.5,166,30,Cloudburst Issue · Cloudburst II · Cloudburst III · Cloudburst L1
+coast-6,17,4978,100.0,0.0,4,11,12.0,55,60,Cloudburst L2
+coast-6,18,5593,100.0,0.0,4,7,7.7,106,90,Cloudburst L3
+coast-7,1,4742,100.0,0.0,1,19,41.1,130,147,Stovepipe Issue
+coast-7,2,4206,62.3,50.64,0,19,26.5,130,206,Stovepipe Issue
+coast-7,3,3952,62.2,50.9,0,19,23.4,320,60,Stovepipe II · Stovepipe III · Cloudburst Issue · Stovepipe L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+coast-7,4,4177,61.2,52.14,0,19,19.0,73,143,Stovepipe L2
+coast-7,5,5900,60.0,53.8,0,19,37.2,140,95,Stovepipe L3
+coast-7,6,5686,61.4,51.95,0,19,23.0,73,117,Stovepipe L2
+coast-7,7,4809,100.0,0.0,1,18,13.7,140,73,Stovepipe L3
+coast-7,8,4705,100.0,0.0,3,15,15.8,130,19,Stovepipe Issue
+coast-7,9,5202,71.2,38.71,0,15,8.8,67,57,Stovepipe II · Stovepipe III
+coast-7,10,3603,59.8,54.08,0,15,10.3,92,37,Stovepipe L1 · Cloudburst II · Cloudburst III
+coast-7,11,4758,68.9,41.81,0,15,11.5,87,49,Cloudburst R1 · Cloudburst R2
+coast-7,12,4847,67.2,44.13,0,15,13.2,106,49,Cloudburst R3
+coast-7,13,4978,67.0,44.39,0,15,10.6,73,84,Stovepipe L2
+coast-7,14,4792,66.9,44.52,0,15,12.0,140,24,Stovepipe L3
+coast-7,15,3988,60.9,52.61,0,15,12.3,0,92,
+coast-7,16,4549,65.5,46.45,0,15,12.5,151,45,Standpipe Issue · Standpipe II
+coast-7,17,4939,81.9,24.37,0,15,9.2,79,47,Standpipe III · Standpipe L1
+coast-7,18,5319,100.0,0.0,1,14,3.9,66,125,Standpipe L2
+coast-8,1,4585,100.0,0.0,6,14,38.9,175,94,Bottle rack Issue
+coast-8,2,4804,100.0,0.0,6,8,33.4,0,265,
+coast-8,3,4269,100.0,0.0,6,2,14.8,399,46,Stovepipe Issue · Bottle rack II · Bottle rack III · Bottle rack L1 · Cloudburst Issue · Stovepipe II
+coast-8,4,4177,69.9,40.54,0,2,19.3,159,55,Stovepipe III · Stovepipe L1 · Stovepipe L2
+coast-8,5,5821,64.7,47.52,0,2,37.4,140,19,Stovepipe L3
+coast-8,6,5655,69.4,41.13,0,2,25.5,84,42,Bottle rack L2
+coast-8,7,4815,72.4,37.15,0,2,14.7,0,160,
+coast-8,8,2667,100.0,0.0,2,0,9.1,161,23,Bottle rack L3
+coast-9,1,5560,100.0,0.0,6,14,92.7,95,137,Pitch pot Issue
+coast-9,2,4799,100.0,0.0,6,8,39.0,130,185,Stovepipe Issue
+coast-9,3,4609,100.0,0.0,6,2,21.0,289,66,Pitch pot II · Pitch pot III · Cloudburst Issue · Pitch pot L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+coast-9,4,4322,62.3,50.73,0,2,28.0,73,149,Stovepipe L2
+coast-9,5,5872,70.2,40.04,0,2,49.8,202,39,Stovepipe L3 · Pitch pot L2
+coast-9,6,5922,72.2,37.41,0,2,36.7,0,134,
+coast-9,7,5289,100.0,0.0,2,0,26.7,119,110,Pitch pot L3
+coast-10,1,5560,100.0,0.0,6,14,32.7,80,152,Night watch Issue
+coast-10,2,4799,100.0,0.0,6,8,17.0,148,184,Stovepipe Issue · Night watch II
+coast-10,3,4609,100.0,0.0,6,2,10.3,257,82,Night watch III · Cloudburst Issue · Night watch L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+coast-10,4,4695,100.0,0.0,2,0,11.3,73,146,Stovepipe L2
+coast-11,1,4742,100.0,0.0,1,19,41.1,130,147,Stovepipe Issue
+coast-11,2,4206,62.3,50.64,0,19,26.5,130,206,Stovepipe Issue
+coast-11,3,3952,62.2,50.9,0,19,23.4,320,60,Stovepipe II · Stovepipe III · Cloudburst Issue · Stovepipe L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+coast-11,4,4177,61.2,52.14,0,19,19.0,73,143,Stovepipe L2
+coast-11,5,5900,60.0,53.8,0,19,37.2,140,95,Stovepipe L3
+coast-11,6,5686,61.4,51.95,0,19,23.0,73,117,Stovepipe L2
+coast-11,7,4809,100.0,0.0,1,18,13.7,140,73,Stovepipe L3
+coast-11,8,4705,100.0,0.0,3,15,15.8,130,19,Stovepipe Issue
+coast-11,9,5202,71.2,38.71,0,15,8.8,67,57,Stovepipe II · Stovepipe III
+coast-11,10,3603,59.8,54.08,0,15,10.3,92,37,Stovepipe L1 · Cloudburst II · Cloudburst III
+coast-11,11,4758,68.9,41.81,0,15,11.5,87,49,Cloudburst R1 · Cloudburst R2
+coast-11,12,4847,67.2,44.13,0,15,13.2,106,49,Cloudburst R3
+coast-11,13,4978,67.0,44.39,0,15,10.6,73,84,Stovepipe L2
+coast-11,14,4792,66.9,44.52,0,15,12.0,140,24,Stovepipe L3
+coast-11,15,3988,60.9,52.61,0,15,12.3,0,92,
+coast-11,16,4822,65.5,46.45,0,15,16.5,175,21,Bottle rack Issue
+coast-11,17,4833,68.2,42.72,0,15,9.4,38,64,Bottle rack II
+coast-11,18,5342,100.0,0.0,1,14,3.6,112,90,Bottle rack III · Bottle rack L1
+coast-12,1,5560,100.0,0.0,6,14,92.7,90,142,Cloudburst Issue
+coast-12,2,4799,100.0,0.0,6,8,39.0,130,190,Stovepipe Issue
+coast-12,3,4882,100.0,0.0,6,2,36.7,281,73,Cloudburst II · Cloudburst III · Cloudburst Issue · Cloudburst L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+coast-12,4,2759,100.0,0.0,2,0,25.1,73,39,Stovepipe L2
+canal-1,1,3519,100.0,0.0,6,14,40.0,173,202,Pitch pot Issue · Line gang Issue
+canal-1,2,3660,100.0,0.0,3,11,21.4,116,258,Blade crew Issue
+canal-1,3,3452,100.0,0.0,3,8,2.5,317,46,Long sight Issue · Pitch pot II · Pitch pot III · Pitch pot L1 · Line gang II · Line gang III · Line gang L1 · Pitch pot L2
+canal-1,4,3092,100.0,0.0,3,5,1.6,0,126,
+canal-1,5,3443,46.3,43.43,0,5,4.4,157,76,Pitch pot L3 · Line gang L2
+canal-1,6,3260,100.0,0.0,5,0,7.7,128,12,Line gang L3 · Blade crew II · Blade crew III
+canal-2,1,3365,49.5,40.86,0,20,23.4,193,196,Long sight Issue · Line gang Issue
+canal-2,2,3428,100.0,0.0,3,17,11.9,116,252,Blade crew Issue
+canal-2,3,3364,64.5,28.73,0,17,4.0,326,28,Long sight Issue · Long sight II · Long sight III · Long sight L1 · Line gang II · Line gang III · Line gang L1 · Long sight L2
+canal-2,4,3092,38.9,49.49,0,17,1.6,0,110,
+canal-2,5,3305,34.0,53.42,0,17,3.7,170,47,Long sight L3 · Line gang L2
+canal-2,6,3875,100.0,0.0,6,11,7.3,97,25,Line gang L3 · Blade crew II
+canal-2,7,3995,100.0,0.0,3,8,6.3,70,37,Blade crew III · Blade crew R1
+canal-2,8,5203,100.0,0.0,6,2,16.7,62,54,Blade crew R2
+canal-2,9,1079,100.0,0.0,2,0,3.7,0,57,
+canal-3,1,7470,100.0,0.0,6,14,112.0,284,93,Cloudburst Issue · Line gang Issue · Blade crew Issue
+canal-3,2,8030,100.0,0.0,6,8,115.3,0,229,
+canal-3,3,5079,100.0,0.0,6,2,28.4,247,57,Long sight Issue · Cloudburst II · Cloudburst III · Cloudburst L1 · Line gang II · Line gang III · Line gang L1
+canal-3,4,2014,100.0,0.0,2,0,1.6,55,62,Cloudburst L2
+canal-4,1,3804,100.0,0.0,6,14,33.2,208,168,Stovepipe Issue · Line gang Issue
+canal-4,2,3420,61.4,31.22,0,14,24.1,115,231,Long sight Issue
+canal-4,3,3435,52.8,38.18,0,14,2.5,286,42,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Line gang II · Line gang III · Line gang L1
+canal-4,4,3092,38.3,49.97,0,14,1.6,73,51,Stovepipe L2
+canal-4,5,3305,40.7,47.99,0,14,2.7,140,18,Stovepipe L3
+canal-4,6,3961,100.0,0.0,6,8,8.1,38,67,Line gang L2
+canal-4,7,4064,100.0,0.0,3,5,6.1,125,24,Line gang L3 · Long sight II · Long sight III
+canal-4,8,5055,100.0,0.0,5,0,14.3,36,61,Long sight R1
+canal-5,1,3720,100.0,0.0,6,14,44.4,203,172,Standpipe Issue · Line gang Issue
+canal-5,2,3485,69.0,25.12,0,14,22.4,115,235,Long sight Issue
+canal-5,3,3385,57.6,34.3,0,14,4.4,276,61,Long sight Issue · Standpipe II · Standpipe III · Standpipe L1 · Line gang II · Line gang III · Line gang L1
+canal-5,4,3092,39.5,48.98,0,14,1.6,66,77,Standpipe L2
+canal-5,5,3420,48.2,41.91,0,14,4.9,166,18,Standpipe L3 · Line gang L2
+canal-5,6,4003,100.0,0.0,6,8,10.9,74,19,Line gang L3
+canal-5,7,4000,100.0,0.0,3,5,7.2,87,14,Long sight II · Long sight III · Long sight R1
+canal-5,8,5055,100.0,0.0,5,0,14.3,68,19,Long sight R2
+canal-6,1,3519,100.0,0.0,4,16,39.9,253,132,Bottle rack Issue · Line gang Issue
+canal-6,2,3305,53.0,38.06,0,16,23.2,115,195,Long sight Issue
+canal-6,3,3364,52.8,38.18,0,16,4.3,279,13,Long sight Issue · Bottle rack II · Bottle rack III · Bottle rack L1 · Line gang II
+canal-6,4,3092,52.7,38.29,0,16,1.6,42,48,Line gang III · Line gang L1
+canal-6,5,3343,57.7,34.21,0,16,3.7,84,71,Bottle rack L2
+canal-6,6,3921,100.0,0.0,6,10,9.2,0,158,
+canal-6,7,3995,100.0,0.0,3,7,7.1,199,41,Bottle rack L3 · Line gang L2
+canal-6,8,5203,100.0,0.0,6,1,16.7,96,24,Line gang L3 · Long sight II
+canal-6,9,1009,100.0,0.0,1,0,4.2,0,26,
+canal-7,1,4386,100.0,0.0,6,14,33.3,178,204,Tow hook Issue · Line gang Issue
+canal-7,2,3516,53.0,38.06,0,14,12.2,115,268,Long sight Issue
+canal-7,3,3478,52.8,38.18,0,14,1.9,321,56,Long sight Issue · Tow hook II · Tow hook III · Tow hook L1 · Line gang II · Line gang III · Line gang L1 · Tow hook L2
+canal-7,4,3092,52.7,38.29,0,14,1.6,106,32,Tow hook L3
+canal-7,5,3500,52.8,38.24,0,14,5.3,112,27,Line gang L2 · Line gang L3
+canal-7,6,4119,100.0,0.0,6,8,12.8,87,15,Long sight II · Long sight III · Long sight R1
+canal-7,7,4157,100.0,0.0,3,5,9.8,68,31,Long sight R2
+canal-7,8,5055,100.0,0.0,5,0,13.9,0,104,
+canal-8,1,3365,49.5,40.86,0,20,23.4,193,196,Long sight Issue · Line gang Issue
+canal-8,2,3428,69.5,24.69,0,20,11.4,130,244,Stovepipe Issue
+canal-8,3,3364,60.8,31.74,0,20,4.0,326,20,Long sight Issue · Long sight II · Long sight III · Long sight L1 · Line gang II · Line gang III · Line gang L1 · Long sight L2
+canal-8,4,3092,38.9,49.49,0,20,1.6,0,102,
+canal-8,5,3305,34.0,53.42,0,20,3.7,170,39,Long sight L3 · Line gang L2
+canal-8,6,3875,100.0,0.0,6,14,7.3,103,11,Line gang L3 · Stovepipe II
+canal-8,7,3995,100.0,0.0,3,11,6.3,38,55,Stovepipe III
+canal-8,8,5203,100.0,0.0,6,5,16.7,121,13,Stovepipe R1 · Stovepipe R2
+canal-8,9,2311,100.0,0.0,5,0,3.7,0,51,
+canal-9,1,3519,100.0,0.0,6,14,40.0,173,202,Pitch pot Issue · Line gang Issue
+canal-9,2,3549,60.8,31.74,0,14,18.3,130,250,Stovepipe Issue
+canal-9,3,3452,64.9,28.43,0,14,2.5,317,35,Long sight Issue · Pitch pot II · Pitch pot III · Pitch pot L1 · Line gang II · Line gang III · Line gang L1 · Pitch pot L2
+canal-9,4,3092,69.5,24.69,0,14,1.6,0,117,
+canal-9,5,3443,64.6,28.62,0,14,4.4,157,67,Pitch pot L3 · Line gang L2
+canal-9,6,4077,100.0,0.0,6,8,10.6,103,37,Line gang L3 · Stovepipe II
+canal-9,7,4100,100.0,0.0,3,5,7.0,86,26,Stovepipe III · Stovepipe R1
+canal-9,8,5055,100.0,0.0,5,0,13.7,73,26,Stovepipe R2
+canal-10,1,3365,49.5,40.86,0,20,23.4,283,106,Long sight Issue · Line gang Issue · Cloudburst Issue
+canal-10,2,3428,100.0,0.0,6,14,12.6,0,269,
+canal-10,3,3364,100.0,0.0,1,13,4.0,326,49,Long sight Issue · Long sight II · Long sight III · Long sight L1 · Line gang II · Line gang III · Line gang L1 · Long sight L2
+canal-10,4,3092,38.9,49.49,0,13,1.6,0,131,
+canal-10,5,3305,34.0,53.42,0,13,3.7,170,68,Long sight L3 · Line gang L2
+canal-10,6,3875,66.2,27.34,0,13,6.7,118,31,Line gang L3 · Cloudburst II · Cloudburst III
+canal-10,7,3872,57.2,34.67,0,13,4.3,87,29,Cloudburst R1 · Cloudburst R2
+canal-10,8,4742,56.4,35.28,0,13,6.9,0,114,
+canal-10,9,4604,56.1,35.54,0,13,4.8,106,77,Cloudburst R3
+canal-10,10,5011,52.0,38.82,0,13,5.0,159,12,Stovepipe Issue · Stovepipe II
+canal-10,11,4655,100.0,0.0,1,12,3.9,86,42,Stovepipe III · Stovepipe L1
+canal-10,12,4622,51.9,38.91,0,12,7.2,73,32,Stovepipe L2
+canal-10,13,4157,100.0,0.0,2,10,0.9,140,24,Stovepipe L3
+canal-10,14,4038,57.3,34.57,0,10,1.2,105,9,Stand scale Issue · Stand scale II · Stand scale III
+canal-10,15,4104,57.2,34.65,0,10,1.4,61,35,Stand scale L1 · Stand scale L2
+canal-10,16,4340,100.0,0.0,1,9,1.3,73,77,Stand scale L3
+canal-10,17,4354,57.5,34.41,0,9,2.8,0,106,
+canal-10,18,4250,62.9,30.0,0,9,2.1,139,24,Blade crew Issue · Blade crew II
+canal-10,19,4120,63.7,29.36,0,9,3.2,70,13,Blade crew III · Blade crew L1
+canal-10,20,4567,63.4,29.6,0,9,1.6,0,104,
+canal-10,21,4707,69.2,24.95,0,9,1.9,115,52,Long sight Issue
+canal-10,22,5388,62.8,30.08,0,9,16.1,90,12,Cloudburst Issue
+canal-11,1,8014,100.0,0.0,6,14,132.2,168,194,Cloudburst Issue · Line gang Issue
+canal-11,2,7944,100.0,0.0,6,8,98.8,130,218,Stovepipe Issue
+canal-11,3,4812,100.0,0.0,6,2,18.9,302,12,Long sight Issue · Cloudburst II · Cloudburst III · Cloudburst L1 · Line gang II · Line gang III · Line gang L1 · Cloudburst L2
+canal-11,4,5104,100.0,0.0,2,0,27.6,0,85,
+canal-12,1,4389,68.9,25.16,0,20,49.7,283,106,Cloudburst Issue · Line gang Issue · Long sight Issue
+canal-12,2,5686,69.1,25.02,0,20,53.8,0,284,
+canal-12,3,4111,61.2,31.37,0,20,10.2,302,89,Long sight Issue · Cloudburst II · Cloudburst III · Cloudburst L1 · Line gang II · Line gang III · Line gang L1 · Cloudburst L2
+canal-12,4,3808,65.0,28.34,0,20,9.9,144,27,Cloudburst L3 · Line gang L2
+canal-12,5,3800,61.1,31.46,0,20,9.9,96,26,Line gang L3 · Long sight II
+canal-12,6,4279,63.1,29.85,0,20,12.8,65,42,Long sight III · Long sight R1
+canal-12,7,4268,57.7,34.25,0,20,9.6,68,59,Long sight R2
+canal-12,8,4981,60.7,31.84,0,20,8.3,0,144,
+canal-12,9,5031,53.3,37.83,0,20,12.2,132,69,Long sight R3
+canal-12,10,5014,56.4,35.32,0,20,1.9,130,21,Stovepipe Issue
+canal-12,11,4835,62.2,30.56,0,20,2.4,115,23,Stovepipe II · Stovepipe III · Stovepipe L1
+canal-12,12,4418,47.6,42.38,0,20,1.3,73,13,Stovepipe L2
+canal-12,13,4307,53.2,37.88,0,20,1.0,0,146,
+canal-12,14,4393,49.8,40.63,0,20,1.4,227,9,Stovepipe L3 · Stand scale Issue · Stand scale II
+canal-12,15,4321,49.8,40.63,0,20,1.9,79,17,Stand scale III · Stand scale L1 · Stand scale L2
+canal-12,16,4649,53.0,38.0,0,20,3.6,73,60,Stand scale L3
+canal-12,17,4624,53.0,38.06,0,20,5.1,0,89,
+canal-12,18,4578,53.0,38.06,0,20,2.1,116,30,Blade crew Issue
+canal-12,19,4416,49.8,40.63,0,20,1.8,54,35,Blade crew II · Blade crew III
+canal-12,20,4961,53.3,37.83,0,20,0.9,39,87,Blade crew L1
+canal-12,21,4834,53.1,37.94,0,20,1.4,90,60,Cloudburst Issue
+canal-12,22,5363,67.6,26.26,0,20,8.1,0,110,
+mill-1,1,3057,100.0,0.0,2,18,36.7,175,137,Pitch pot Issue · Night watch Issue
+mill-1,2,3145,100.0,0.0,2,16,18.7,115,109,Long sight Issue
+mill-1,3,3289,100.0,0.0,4,12,21.9,199,49,Long sight Issue · Pitch pot II · Pitch pot III · Pitch pot L1
+mill-1,4,3485,100.0,0.0,4,8,12.5,87,97,Long sight II · Long sight III · Long sight L1
+mill-1,5,4102,75.9,14.47,0,8,21.1,62,72,Pitch pot L2
+mill-1,6,3869,100.0,0.0,4,4,20.9,119,39,Pitch pot L3
+mill-1,7,4029,81.5,11.1,0,4,23.8,51,40,Long sight II · Long sight III
+mill-1,8,4803,100.0,0.0,2,2,26.8,36,83,Long sight L1
+mill-1,9,5487,81.3,11.22,0,2,27.3,68,78,Long sight L2
+mill-1,10,1538,100.0,0.0,2,0,7.8,0,87,
+mill-2,1,3057,100.0,0.0,4,16,36.6,196,114,Blade crew Issue · Night watch Issue
+mill-2,2,4449,100.0,0.0,6,10,48.8,0,163,
+mill-2,3,3297,100.0,0.0,4,6,17.5,253,43,Long sight Issue · Long sight Issue · Blade crew II
+mill-2,4,3615,100.0,0.0,2,4,16.5,121,59,Blade crew III · Blade crew L1 · Long sight II · Long sight III
+mill-2,5,3912,100.0,0.0,4,0,20.3,36,49,Long sight L1
+mill-3,1,2152,39.7,36.18,0,20,27.7,210,104,Stovepipe Issue · Night watch Issue
+mill-3,2,4403,100.0,0.0,6,14,37.9,0,205,
+mill-3,3,2764,100.0,0.0,6,8,15.5,297,45,Long sight Issue · Long sight Issue · Stovepipe II · Stovepipe III
+mill-3,4,3385,100.0,0.0,2,6,22.7,135,47,Stovepipe L1 · Long sight II · Long sight III · Long sight L1
+mill-3,5,4126,100.0,0.0,2,4,16.0,73,10,Stovepipe L2
+mill-3,6,3942,100.0,0.0,4,0,21.1,0,84,
+mill-4,1,3057,100.0,0.0,6,14,34.4,205,103,Standpipe Issue · Night watch Issue
+mill-4,2,4479,100.0,0.0,6,8,42.4,0,148,
+mill-4,3,3481,100.0,0.0,6,2,16.9,230,51,Long sight Issue · Long sight Issue
+mill-4,4,2458,100.0,0.0,2,0,7.1,61,45,Standpipe II · Standpipe III
+mill-5,1,3459,100.0,0.0,6,14,25.9,170,126,Cloudburst Issue · Night watch Issue
+mill-5,2,3965,100.0,0.0,6,8,22.4,115,105,Long sight Issue
+mill-5,3,3519,100.0,0.0,6,2,19.9,159,83,Long sight Issue · Cloudburst II · Cloudburst III
+mill-5,4,2749,100.0,0.0,2,0,7.3,119,65,Cloudburst L1 · Long sight II · Long sight III · Long sight L1
+mill-6,1,3057,100.0,0.0,2,18,30.7,255,57,Bottle rack Issue · Night watch Issue
+mill-6,2,4358,100.0,0.0,6,12,42.8,0,143,
+mill-6,3,2935,100.0,0.0,4,8,20.9,243,39,Long sight Issue · Cloudburst Issue · Bottle rack II
+mill-6,4,3687,100.0,0.0,4,4,17.9,131,49,Bottle rack III · Bottle rack L1 · Cloudburst II
+mill-6,5,4188,80.9,11.44,0,4,24.2,57,29,Cloudburst III · Cloudburst L1
+mill-6,6,3869,100.0,0.0,4,0,26.5,84,19,Bottle rack L2
+mill-7,1,2220,39.4,36.35,0,20,19.9,195,119,Long sight Issue · Night watch Issue
+mill-7,2,2865,100.0,0.0,4,16,14.4,115,101,Long sight Issue
+mill-7,3,2863,100.0,0.0,2,14,17.3,196,46,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-7,4,3348,100.0,0.0,2,12,19.1,125,64,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-7,5,3944,48.4,30.97,0,12,28.3,0,101,
+mill-7,6,3972,100.0,0.0,2,10,35.9,154,28,Long sight L3 · Long sight II
+mill-7,7,3922,100.0,0.0,2,8,32.7,65,14,Long sight III · Long sight L1
+mill-7,8,4433,80.4,11.78,0,8,41.9,55,51,Cloudburst L2
+mill-7,9,5186,39.8,36.1,0,8,49.8,106,8,Cloudburst L3
+mill-7,10,4801,100.0,0.0,2,6,30.2,0,67,
+mill-7,11,4468,100.0,0.0,4,2,23.6,68,74,Long sight L2
+mill-7,12,3954,74.9,15.04,0,2,27.8,0,111,
+mill-7,13,4958,81.8,10.91,0,2,13.7,132,43,Long sight L3
+mill-7,14,4535,100.0,0.0,2,0,12.5,0,95,
+mill-8,1,3459,100.0,0.0,6,14,25.9,170,126,Cloudburst Issue · Night watch Issue
+mill-8,2,3965,100.0,0.0,6,8,22.4,115,105,Long sight Issue
+mill-8,3,3519,100.0,0.0,6,2,18.7,206,36,Stovepipe Issue · Cloudburst II · Cloudburst III · Cloudburst L1
+mill-8,4,2749,100.0,0.0,2,0,7.3,67,69,Stovepipe II · Stovepipe III
+mill-9,1,2152,39.7,36.18,0,20,27.7,210,104,Stovepipe Issue · Night watch Issue
+mill-9,2,4403,100.0,0.0,6,14,37.9,0,205,
+mill-9,3,2764,100.0,0.0,6,8,14.7,298,44,Long sight Issue · Blade crew Issue · Stovepipe II · Stovepipe III
+mill-9,4,3385,100.0,0.0,2,6,22.7,141,40,Stovepipe L1 · Blade crew II · Blade crew III · Blade crew L1
+mill-9,5,4126,100.0,0.0,2,4,16.1,0,76,
+mill-9,6,3942,100.0,0.0,4,0,20.7,73,77,Stovepipe L2
+mill-10,1,2220,39.4,36.35,0,20,19.9,195,119,Long sight Issue · Night watch Issue
+mill-10,2,2865,100.0,0.0,4,16,14.4,115,101,Long sight Issue
+mill-10,3,2885,100.0,0.0,4,12,16.2,181,59,Stovepipe Issue · Long sight II · Long sight III
+mill-10,4,3370,100.0,0.0,2,10,18.4,151,51,Long sight L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+mill-10,5,3944,100.0,0.0,2,8,24.0,68,19,Long sight L2
+mill-10,6,3972,100.0,0.0,4,4,34.3,0,99,
+mill-10,7,3922,82.7,10.35,0,4,25.5,132,19,Long sight L3
+mill-10,8,4433,100.0,0.0,2,2,41.3,51,59,Long sight II · Long sight III
+mill-10,9,5186,39.8,36.1,0,2,49.8,109,13,Long sight L1 · Stovepipe L2
+mill-10,10,1519,100.0,0.0,2,0,11.9,0,40,
+mill-11,1,3057,100.0,0.0,2,18,36.7,175,137,Pitch pot Issue · Night watch Issue
+mill-11,2,3145,100.0,0.0,2,16,18.7,115,109,Long sight Issue
+mill-11,3,2913,100.0,0.0,2,14,16.6,174,70,Cloudburst Issue · Pitch pot II · Pitch pot III · Pitch pot L1
+mill-11,4,3485,100.0,0.0,4,10,12.2,76,129,Cloudburst II · Cloudburst III · Cloudburst L1
+mill-11,5,4102,82.7,10.35,0,10,20.9,62,104,Pitch pot L2
+mill-11,6,3869,100.0,0.0,6,4,20.3,141,48,Pitch pot L3 · Long sight II
+mill-11,7,4029,100.0,0.0,2,2,21.8,65,34,Long sight III · Long sight L1
+mill-11,8,3550,100.0,0.0,2,0,21.4,0,58,
+mill-12,1,3459,100.0,0.0,6,14,20.4,160,136,Night watch Issue · Night watch Issue
+mill-12,2,3965,100.0,0.0,6,8,18.2,115,113,Long sight Issue
+mill-12,3,3519,100.0,0.0,6,2,12.6,156,90,Long sight Issue · Night watch II · Night watch III
+mill-12,4,2458,100.0,0.0,2,0,4.3,116,35,Night watch L1 · Long sight II · Long sight III · Long sight L1
+dock-1,1,3158,63.7,22.84,0,20,46.2,338,47,Pitch pot Issue · Checkweigher Issue · Long sight Issue · Pitch pot II · Pitch pot III
+dock-1,2,3080,70.0,18.08,0,20,39.6,35,84,Pitch pot L1
+dock-1,3,3114,66.7,20.06,0,20,33.4,123,35,Mooring post Issue · Checkweigher II · Checkweigher III
+dock-1,4,3962,78.2,13.94,0,20,36.0,77,48,Checkweigher L1 · Long sight II · Long sight III
+dock-1,5,4477,66.5,20.21,0,20,44.0,36,67,Long sight L1
+dock-1,6,3982,70.7,17.7,0,20,35.1,62,69,Pitch pot L2
+dock-1,7,4965,69.8,18.17,0,20,56.6,0,117,
+dock-1,8,4830,74.3,15.99,0,20,40.9,119,82,Pitch pot L3
+dock-1,9,4569,72.0,16.87,0,20,46.3,68,91,Long sight L2
+dock-1,10,4154,75.6,14.71,0,20,31.6,132,39,Long sight L3
+dock-1,11,4580,100.0,0.0,2,18,32.9,116,83,Checkweigher L2 · Checkweigher L3
+dock-1,12,5168,68.2,19.76,0,18,55.2,0,129,
+dock-1,13,4556,71.6,18.2,0,18,13.1,159,53,Stovepipe Issue · Stovepipe II
+dock-1,14,4628,63.9,22.54,0,18,14.5,38,74,Stovepipe III
+dock-1,15,4778,70.9,17.54,0,18,17.0,121,69,Stovepipe L1 · Stovepipe L2
+dock-1,16,5134,68.1,19.2,0,18,9.1,0,133,
+dock-1,17,4617,62.6,23.92,0,18,16.4,140,66,Stovepipe L3
+dock-1,18,5479,63.2,22.28,0,18,14.3,137,30,Long sight Issue · Long sight II
+dock-1,19,5163,63.7,21.87,0,18,9.9,65,79,Long sight III · Long sight L1
+dock-1,20,5542,65.0,22.4,0,18,9.9,68,121,Long sight L2
+dock-1,21,5298,75.0,15.04,0,18,7.9,227,23,Long sight L3 · Pitch pot Issue
+dock-1,22,5801,88.0,7.22,0,18,9.0,146,22,Pitch pot II · Pitch pot III · Pitch pot L1 · Pitch pot L2
+dock-2,1,3157,64.0,21.68,0,20,46.4,345,40,Standpipe Issue · Checkweigher Issue · Long sight Issue · Standpipe II
+dock-2,2,3067,67.3,19.71,0,20,39.5,35,83,Standpipe III
+dock-2,3,3024,63.7,22.03,0,20,37.5,131,30,Standpipe L1 · Mooring post Issue
+dock-2,4,3922,73.3,17.12,0,20,41.9,84,40,Checkweigher II · Checkweigher III · Checkweigher L1 · Long sight II
+dock-2,5,4441,66.6,20.13,0,20,53.3,65,30,Long sight III · Long sight L1
+dock-2,6,3943,68.4,19.04,0,20,44.8,66,36,Standpipe L2
+dock-2,7,4910,67.1,19.8,0,20,70.1,0,84,
+dock-2,8,4775,74.1,15.62,0,20,48.1,128,45,Standpipe L3
+dock-2,9,4554,64.0,21.78,0,20,56.6,68,58,Long sight L2
+dock-2,10,4113,80.5,11.72,0,20,38.6,132,24,Long sight L3
+dock-2,11,4532,80.7,12.35,0,20,42.8,116,51,Checkweigher L2 · Checkweigher L3
+dock-2,12,5114,64.2,22.19,0,20,68.0,0,97,
+dock-2,13,4556,66.6,21.36,0,20,37.7,159,28,Stovepipe Issue · Stovepipe II
+dock-2,14,4608,63.1,22.23,0,20,15.6,38,61,Stovepipe III
+dock-2,15,4724,67.8,19.41,0,20,19.4,121,69,Stovepipe L1 · Stovepipe L2
+dock-2,16,5115,64.3,21.49,0,20,9.9,0,149,
+dock-2,17,4589,60.2,25.47,0,20,16.4,140,82,Stovepipe L3
+dock-2,18,5435,63.0,22.28,0,20,15.5,166,22,Long sight Issue · Long sight II · Long sight III
+dock-2,19,5172,65.9,20.56,0,20,12.7,104,45,Long sight L1 · Long sight L2
+dock-2,20,5507,66.2,20.37,0,20,11.6,0,158,
+dock-2,21,5273,70.4,17.82,0,20,7.9,283,23,Long sight L3 · Standpipe Issue · Standpipe II
+dock-2,22,5801,85.6,8.67,0,20,9.5,145,37,Standpipe III · Standpipe L1 · Standpipe L2
+dock-3,1,3182,66.1,21.71,0,20,42.1,333,52,Blade crew Issue · Checkweigher Issue · Long sight Issue · Blade crew II
+dock-3,2,3048,70.1,18.03,0,20,36.0,31,105,Blade crew III
+dock-3,3,3102,70.7,18.77,0,20,30.6,142,47,Blade crew L1 · Mooring post Issue · Checkweigher II
+dock-3,4,3962,100.0,0.0,5,15,33.0,97,49,Checkweigher III · Checkweigher L1 · Long sight II · Long sight III
+dock-3,5,4478,69.5,19.53,0,15,42.4,36,74,Long sight L1
+dock-3,6,3960,72.2,17.81,0,15,32.7,62,84,Blade crew L2
+dock-3,7,4965,69.8,18.17,0,15,54.2,0,132,
+dock-3,8,4821,70.3,18.72,0,15,39.0,188,33,Blade crew L3 · Long sight L2
+dock-3,9,4603,72.5,16.54,0,15,40.8,0,114,
+dock-3,10,4175,100.0,0.0,1,14,21.9,172,39,Long sight L3 · Checkweigher L2
+dock-3,11,4553,100.0,0.0,5,9,31.3,76,121,Checkweigher L3
+dock-3,12,5120,68.2,19.15,0,9,30.4,130,37,Stovepipe Issue
+dock-3,13,4609,78.3,13.9,0,9,9.2,67,60,Stovepipe II · Stovepipe III
+dock-3,14,4626,64.6,22.54,0,9,14.1,48,83,Stovepipe L1
+dock-3,15,4772,79.0,13.44,0,9,16.7,73,139,Stovepipe L2
+dock-3,16,5134,64.1,23.0,0,9,10.5,140,79,Stovepipe L3
+dock-3,17,4617,63.1,23.6,0,9,15.8,137,15,Long sight Issue · Long sight II
+dock-3,18,5488,66.4,21.51,0,9,13.3,65,56,Long sight III · Long sight L1
+dock-3,19,5190,64.5,22.42,0,9,9.9,68,115,Long sight L2
+dock-3,20,5542,65.0,22.4,0,9,11.4,132,102,Long sight L3
+dock-3,21,5298,76.3,14.28,0,9,7.7,209,47,Blade crew Issue · Blade crew II · Blade crew III · Blade crew L1
+dock-3,22,5809,100.0,0.0,2,7,8.5,182,23,Blade crew L2 · Blade crew L3
+dock-4,1,3117,62.5,22.59,0,20,40.4,324,61,Stovepipe Issue · Checkweigher Issue · Long sight Issue
+dock-4,2,3113,72.2,16.78,0,20,32.4,29,110,Stovepipe II
+dock-4,3,3098,60.3,24.46,0,20,29.8,86,108,Stovepipe III · Stovepipe L1
+dock-4,4,3901,70.1,17.99,0,20,36.1,171,43,Mooring post Issue · Checkweigher II · Checkweigher III · Checkweigher L1 · Long sight II
+dock-4,5,4386,66.6,20.11,0,20,36.6,65,45,Long sight III · Long sight L1
+dock-4,6,3960,68.3,19.11,0,20,35.0,73,44,Stovepipe L2
+dock-4,7,4910,66.1,20.45,0,20,54.3,0,92,
+dock-4,8,4782,65.4,21.43,0,20,39.8,140,47,Stovepipe L3
+dock-4,9,4544,67.3,19.7,0,20,39.3,68,72,Long sight L2
+dock-4,10,4119,62.9,22.52,0,20,28.1,132,32,Long sight L3
+dock-4,11,4535,71.2,18.42,0,20,38.5,116,53,Checkweigher L2 · Checkweigher L3
+dock-4,12,5159,72.9,17.35,0,20,52.0,0,99,
+dock-4,13,4530,65.3,22.21,0,20,32.9,130,47,Stovepipe Issue
+dock-4,14,4602,64.6,21.33,0,20,16.0,67,45,Stovepipe II · Stovepipe III
+dock-4,15,4772,67.9,19.37,0,20,19.2,121,47,Stovepipe L1 · Stovepipe L2
+dock-4,16,5092,63.5,21.97,0,20,10.3,0,115,
+dock-4,17,4633,59.0,25.67,0,20,16.3,140,36,Stovepipe L3
+dock-4,18,5451,61.1,23.95,0,20,16.4,115,21,Long sight Issue
+dock-4,19,5109,61.1,24.33,0,20,14.0,87,67,Long sight II · Long sight III · Long sight L1
+dock-4,20,5498,62.3,23.41,0,20,10.5,68,118,Long sight L2
+dock-4,21,5265,69.6,18.33,0,20,8.1,132,134,Long sight L3
+dock-4,22,5756,79.3,13.02,0,20,9.9,245,48,Stovepipe Issue · Stovepipe II · Stovepipe III · Stovepipe L1
+dock-5,1,3247,73.5,16.98,0,20,36.8,328,57,Cloudburst Issue · Checkweigher Issue · Long sight Issue · Cloudburst II · Cloudburst III
+dock-5,2,3258,100.0,0.0,1,19,22.4,32,108,Cloudburst L1
+dock-5,3,3215,100.0,0.0,5,14,18.4,149,45,Mooring post Issue · Checkweigher II · Checkweigher III · Checkweigher L1
+dock-5,4,3991,100.0,0.0,6,8,25.9,87,60,Long sight II · Long sight III · Long sight L1
+dock-5,5,4545,84.4,9.99,0,8,28.3,55,72,Cloudburst L2
+dock-5,6,4141,100.0,0.0,5,3,19.4,106,40,Cloudburst L3
+dock-5,7,4956,86.9,8.38,0,3,44.2,68,20,Long sight L2
+dock-5,8,1700,100.0,0.0,3,0,13.6,0,47,
+dock-6,1,3255,71.7,18.14,0,20,32.7,328,57,Stovepipe Issue · Checkweigher Issue · Cloudburst Issue · Stovepipe II
+dock-6,2,3375,100.0,0.0,3,17,33.0,38,90,Stovepipe III
+dock-6,3,3102,72.2,16.76,0,17,24.2,151,35,Stovepipe L1 · Mooring post Issue · Checkweigher II
+dock-6,4,3901,100.0,0.0,4,13,29.1,90,43,Checkweigher III · Checkweigher L1 · Cloudburst II · Cloudburst III
+dock-6,5,4900,100.0,0.0,4,9,32.1,32,76,Cloudburst L1
+dock-6,6,4015,74.7,15.27,0,9,27.3,73,81,Stovepipe L2
+dock-6,7,4971,100.0,0.0,1,8,37.0,0,128,
+dock-6,8,4952,71.7,17.08,0,8,30.8,140,89,Stovepipe L3
+dock-6,9,4706,100.0,0.0,4,4,26.8,55,137,Cloudburst L2
+dock-6,10,3218,100.0,0.0,4,0,17.5,222,4,Cloudburst L3 · Checkweigher L2 · Checkweigher L3
+dock-7,1,3137,65.5,20.77,0,20,45.5,344,41,Bottle rack Issue · Checkweigher Issue · Cloudburst Issue
+dock-7,2,3457,100.0,0.0,5,15,40.7,38,79,Bottle rack II
+dock-7,3,3034,100.0,0.0,1,14,28.7,112,56,Bottle rack III · Bottle rack L1
+dock-7,4,3813,100.0,0.0,3,11,30.2,123,37,Mooring post Issue · Checkweigher II · Checkweigher III
+dock-7,5,4521,100.0,0.0,2,9,40.7,70,32,Checkweigher L1 · Cloudburst II · Cloudburst III
+dock-7,6,3961,100.0,0.0,2,7,35.3,32,70,Cloudburst L1
+dock-7,7,4865,100.0,0.0,1,6,62.4,84,33,Bottle rack L2
+dock-7,8,4072,100.0,0.0,6,0,29.0,0,105,
+dock-8,1,3386,100.0,0.0,2,18,35.4,343,41,Cloudburst Issue · Checkweigher Issue · Stovepipe Issue · Cloudburst II · Cloudburst III
+dock-8,2,3457,100.0,0.0,6,12,28.6,32,77,Cloudburst L1
+dock-8,3,3309,100.0,0.0,6,6,21.3,123,52,Mooring post Issue · Checkweigher II · Checkweigher III
+dock-8,4,1969,100.0,0.0,6,0,16.5,26,46,Checkweigher L1
+dock-9,1,3211,68.2,20.38,0,20,39.4,325,60,Pitch pot Issue · Checkweigher Issue · Stovepipe Issue · Pitch pot II
+dock-9,2,3092,73.9,15.74,0,20,32.5,28,104,Pitch pot III
+dock-9,3,3138,78.6,13.66,0,20,27.0,138,44,Pitch pot L1 · Mooring post Issue · Checkweigher II
+dock-9,4,4004,100.0,0.0,2,18,29.9,75,68,Checkweigher III · Checkweigher L1 · Stovepipe II
+dock-9,5,4497,72.5,16.99,0,18,40.1,86,37,Stovepipe III · Stovepipe L1
+dock-9,6,4048,72.9,17.34,0,18,30.5,62,43,Pitch pot L2
+dock-9,7,4985,70.9,17.52,0,18,45.7,0,91,
+dock-9,8,4850,80.0,12.81,0,18,33.8,119,54,Pitch pot L3
+dock-9,9,4614,73.3,17.07,0,18,36.3,73,58,Stovepipe L2
+dock-9,10,4241,80.9,11.49,0,18,21.5,140,16,Stovepipe L3
+dock-9,11,4608,100.0,0.0,6,12,24.9,40,31,Checkweigher L2
+dock-9,12,5205,69.5,19.46,0,12,47.2,0,77,
+dock-9,13,4692,72.2,17.33,0,12,33.3,76,85,Checkweigher L3
+dock-9,14,4746,75.1,15.52,0,12,24.5,0,144,
+dock-9,15,4879,86.1,8.38,0,12,12.7,197,50,Stovepipe Issue · Stovepipe II · Stovepipe III
+dock-9,16,5183,72.8,17.4,0,12,8.4,48,66,Stovepipe L1
+dock-9,17,4692,67.4,20.89,0,12,11.8,73,63,Stovepipe L2
+dock-9,18,5534,72.9,17.35,0,12,9.6,140,14,Stovepipe L3
+dock-9,19,5182,69.8,19.32,0,12,9.4,115,14,Long sight Issue
+dock-9,20,5643,72.9,17.31,0,12,8.2,87,37,Long sight II · Long sight III · Long sight L1
+dock-9,21,5354,79.8,12.95,0,12,7.7,68,105,Long sight L2
+dock-9,22,5890,86.6,8.1,0,12,8.7,227,36,Long sight L3 · Pitch pot Issue
+dock-10,1,3121,64.5,21.38,0,20,41.2,335,50,Long sight Issue · Checkweigher Issue · Cloudburst Issue · Long sight II · Long sight III
+dock-10,2,3048,64.6,21.32,0,20,35.2,36,98,Long sight L1
+dock-10,3,3014,100.0,0.0,2,18,25.8,149,32,Mooring post Issue · Checkweigher II · Checkweigher III · Checkweigher L1
+dock-10,4,3901,100.0,0.0,1,17,22.4,76,61,Cloudburst II · Cloudburst III · Cloudburst L1
+dock-10,5,4437,76.2,15.2,0,17,32.9,68,60,Long sight L2
+dock-10,6,3865,100.0,0.0,2,15,29.9,0,130,
+dock-10,7,4870,61.6,24.56,0,15,55.0,132,46,Long sight L3
+dock-10,8,4735,100.0,0.0,4,11,30.4,55,77,Cloudburst L2
+dock-10,9,4485,78.4,13.81,0,11,35.9,106,52,Cloudburst L3
+dock-10,10,4275,100.0,0.0,6,5,13.2,116,42,Checkweigher L2 · Checkweigher L3
+dock-10,11,3301,100.0,0.0,5,0,20.0,0,178,
+dock-11,1,3121,64.5,21.38,0,20,41.2,340,45,Long sight Issue · Checkweigher Issue · Pitch pot Issue · Long sight II · Long sight III
+dock-11,2,3048,64.6,21.32,0,20,35.2,36,93,Long sight L1
+dock-11,3,3014,89.2,6.93,0,20,26.2,123,54,Mooring post Issue · Checkweigher II · Checkweigher III
+dock-11,4,3901,78.1,14.04,0,20,25.3,110,50,Checkweigher L1 · Pitch pot II · Pitch pot III · Pitch pot L1
+dock-11,5,4437,74.9,16.06,0,20,28.2,68,43,Long sight L2
+dock-11,6,3865,80.5,12.49,0,20,29.9,0,115,
+dock-11,7,4870,63.0,22.31,0,20,49.4,132,31,Long sight L3
+dock-11,8,4735,100.0,0.0,2,18,29.6,62,57,Pitch pot L2
+dock-11,9,4485,76.0,15.33,0,18,37.8,0,138,
+dock-11,10,4234,100.0,0.0,2,16,15.2,159,88,Pitch pot L3 · Checkweigher L2
+dock-11,11,4498,100.0,0.0,2,14,21.4,206,30,Checkweigher L3 · Stovepipe Issue
+dock-11,12,5043,71.5,18.21,0,14,25.2,29,47,Stovepipe II
+dock-11,13,4551,73.0,17.27,0,14,12.9,86,51,Stovepipe III · Stovepipe L1
+dock-11,14,4532,75.0,16.02,0,14,16.4,73,49,Stovepipe L2
+dock-11,15,4749,75.7,15.57,0,14,20.4,140,38,Stovepipe L3
+dock-11,16,5085,62.2,24.21,0,14,13.4,0,118,
+dock-11,17,4572,56.6,26.81,0,14,18.4,166,25,Long sight Issue · Long sight II · Long sight III
+dock-11,18,5435,63.8,23.14,0,14,15.6,104,27,Long sight L1 · Long sight L2
+dock-11,19,5125,76.1,15.29,0,14,13.3,132,28,Long sight L3
+dock-11,20,5501,74.8,16.13,0,14,12.7,0,141,
+dock-11,21,5242,71.2,18.42,0,14,8.0,270,25,Long sight Issue · Long sight II · Long sight III · Long sight L1 · Long sight L2
+dock-11,22,5789,80.0,12.81,0,14,12.0,132,52,Long sight L3
+dock-12,1,3323,81.5,11.82,0,20,47.3,329,56,Cloudburst Issue · Checkweigher Issue · Blade crew Issue · Cloudburst II · Cloudburst III
+dock-12,2,3457,100.0,0.0,6,14,39.9,32,89,Cloudburst L1
+dock-12,3,3538,100.0,0.0,6,8,35.7,123,43,Mooring post Issue · Checkweigher II · Checkweigher III
+dock-12,4,4350,100.0,0.0,6,2,40.2,26,29,Checkweigher L1
+dock-12,5,1302,100.0,0.0,2,0,17.9,23,7,Blade crew II
+thaw-1,1,2719,43.7,76.63,0,20,36.5,429,53,Pitch pot Issue · Condenser Issue · Pitch pot II · Pitch pot III · Pitch pot L1 · Pitch pot L2 · Pitch pot L3
+thaw-1,2,3296,100.0,0.0,4,16,31.9,0,115,
+thaw-1,3,4423,100.0,0.0,6,10,41.9,79,92,Gritter Issue
+thaw-1,4,3883,100.0,0.0,2,8,33.8,148,32,Long sight Issue · Condenser II · Condenser III
+thaw-1,5,4784,63.8,49.19,0,8,34.8,61,31,Condenser L1 · Condenser L2
+thaw-1,6,4298,64.7,47.94,0,8,37.1,0,119,
+thaw-1,7,4999,62.7,50.66,0,8,33.3,121,55,Condenser L3 · Long sight II · Long sight III
+thaw-1,8,4625,67.7,43.95,0,8,27.3,104,29,Long sight R1 · Long sight R2
+thaw-1,9,4885,65.5,46.85,0,8,27.0,0,127,
+thaw-1,10,5060,67.3,44.47,0,8,24.5,132,73,Long sight R3
+thaw-1,11,4984,71.9,38.16,0,8,16.3,115,56,Long sight Issue
+thaw-1,12,4906,56.2,59.55,0,8,17.0,51,69,Long sight II · Long sight III
+thaw-1,13,4391,63.1,50.16,0,8,17.6,104,22,Long sight R1 · Long sight R2
+thaw-1,14,4634,65.0,47.67,0,8,18.7,0,143,
+thaw-1,15,4785,64.3,48.61,0,8,14.2,227,19,Long sight R3 · Pitch pot Issue
+thaw-1,16,4608,65.9,46.43,0,8,13.0,84,23,Pitch pot II · Pitch pot III · Pitch pot L1
+thaw-1,17,4940,60.7,53.5,0,8,20.9,0,87,
+thaw-1,18,5442,71.6,38.6,0,8,20.5,62,121,Pitch pot L2
+thaw-1,19,5509,100.0,0.0,4,4,10.9,119,77,Pitch pot L3
+thaw-1,20,5802,92.4,10.38,0,4,11.9,130,18,Stovepipe Issue
+thaw-1,21,3730,100.0,0.0,4,0,11.1,29,36,Stovepipe II
+thaw-2,1,4107,100.0,0.0,6,14,50.4,340,129,Blade crew Issue · Condenser Issue · Blade crew II · Blade crew III · Blade crew L1 · Blade crew L2
+thaw-2,2,4643,100.0,0.0,6,8,49.6,120,36,Blade crew L3
+thaw-2,3,4589,100.0,0.0,6,2,47.5,0,63,
+thaw-2,4,2354,100.0,0.0,2,0,21.4,0,63,
+thaw-3,1,2674,35.0,88.46,0,20,43.8,365,117,Standpipe Issue · Condenser Issue · Standpipe II · Standpipe III · Standpipe L1 · Standpipe L2
+thaw-3,2,3298,100.0,0.0,3,17,40.1,0,166,
+thaw-3,3,3801,100.0,0.0,4,13,39.1,207,36,Standpipe L3 · Gritter Issue
+thaw-3,4,4464,100.0,0.0,4,9,45.5,0,122,
+thaw-3,5,4257,61.2,52.76,0,9,42.1,148,34,Long sight Issue · Condenser II · Condenser III
+thaw-3,6,3969,59.1,55.66,0,9,32.9,61,73,Condenser L1 · Condenser L2
+thaw-3,7,4744,59.6,54.9,0,9,38.0,121,21,Condenser L3 · Long sight II · Long sight III
+thaw-3,8,4549,68.2,43.23,0,9,21.5,36,57,Long sight R1
+thaw-3,9,4737,66.8,45.1,0,9,27.9,68,87,Long sight R2
+thaw-3,10,4887,69.9,40.94,0,9,19.5,0,159,
+thaw-3,11,5053,76.9,31.37,0,9,13.3,132,113,Long sight R3
+thaw-3,12,4714,59.1,55.69,0,9,16.5,166,17,Long sight Issue · Long sight II · Long sight III
+thaw-3,13,4483,72.4,37.6,0,9,14.2,36,38,Long sight R1
+thaw-3,14,4648,100.0,0.0,4,5,18.0,68,78,Long sight R2
+thaw-3,15,4737,74.5,34.65,0,5,13.2,132,49,Long sight R3
+thaw-3,16,4635,62.1,51.48,0,5,11.0,125,12,Standpipe Issue
+thaw-3,17,4806,48.6,69.91,0,5,14.9,26,50,Standpipe II
+thaw-3,18,5318,68.4,42.92,0,5,17.8,79,67,Standpipe III · Standpipe L1
+thaw-3,19,5482,95.5,6.16,0,5,12.5,66,78,Standpipe L2
+thaw-3,20,5754,76.6,31.86,0,5,15.5,128,21,Standpipe L3
+thaw-3,21,5622,100.0,0.0,2,3,12.1,0,124,
+thaw-3,22,4320,100.0,0.0,3,0,12.2,130,53,Stovepipe Issue
+thaw-4,1,2667,31.3,93.4,0,20,39.5,387,95,Stovepipe Issue · Condenser Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe L2
+thaw-4,2,2941,33.9,89.91,0,20,31.6,0,162,
+thaw-4,3,2879,32.1,92.31,0,20,34.8,140,105,Stovepipe L3
+thaw-4,4,3729,31.9,92.6,0,20,43.9,79,114,Gritter Issue
+thaw-4,5,4335,35.8,87.35,0,20,29.0,172,14,Long sight Issue · Condenser II · Condenser III · Condenser L1
+thaw-4,6,3952,37.0,85.64,0,20,36.0,37,77,Condenser L2
+thaw-4,7,4642,46.8,72.38,0,20,27.0,121,25,Condenser L3 · Long sight II · Long sight III
+thaw-4,8,4404,44.8,75.05,0,20,35.8,36,73,Long sight R1
+thaw-4,9,4581,56.1,59.64,0,20,29.3,68,103,Long sight R2
+thaw-4,10,4274,61.7,52.11,0,20,12.1,132,43,Long sight R3
+thaw-4,11,4264,61.7,52.07,0,20,10.1,0,141,
+thaw-4,12,4764,47.0,72.12,0,20,12.8,166,45,Long sight Issue · Long sight II · Long sight III
+thaw-4,13,4196,44.9,74.98,0,20,21.6,36,78,Long sight R1
+thaw-4,14,4518,47.2,71.75,0,20,15.4,68,113,Long sight R2
+thaw-4,15,4507,48.2,70.4,0,20,10.7,132,84,Long sight R3
+thaw-4,16,4553,61.0,53.0,0,20,9.5,159,25,Stovepipe Issue · Stovepipe II
+thaw-4,17,4492,44.1,75.99,0,20,11.5,38,57,Stovepipe III
+thaw-4,18,5257,45.4,74.29,0,20,17.2,121,20,Stovepipe L1 · Stovepipe L2
+thaw-4,19,4955,45.7,73.85,0,20,14.5,0,97,
+thaw-4,20,5693,44.4,75.56,0,20,12.6,140,22,Stovepipe L3
+thaw-4,21,4907,46.3,73.0,0,20,10.3,0,126,
+thaw-4,22,5178,92.4,10.34,0,20,10.1,197,22,Stovepipe Issue · Stovepipe II · Stovepipe III
+thaw-5,1,4107,100.0,0.0,6,14,51.2,396,73,Cloudburst Issue · Condenser Issue · Cloudburst II · Cloudburst III · Cloudburst L1 · Cloudburst L2 · Cloudburst L3
+thaw-5,2,4644,100.0,0.0,6,8,49.6,0,100,
+thaw-5,3,4589,100.0,0.0,6,2,45.9,79,48,Gritter Issue
+thaw-5,4,2522,100.0,0.0,2,0,20.0,0,48,
+thaw-6,1,4156,100.0,0.0,6,14,64.2,381,88,Condenser Issue · Condenser Issue · Condenser II · Condenser III · Condenser L1 · Condenser L2 · Gritter Issue · Condenser L3
+thaw-6,2,4586,100.0,0.0,6,8,65.6,0,115,
+thaw-6,3,4537,100.0,0.0,6,2,28.7,129,42,Long sight Issue · Condenser II
+thaw-6,4,2824,100.0,0.0,2,0,25.3,43,3,Condenser III · Condenser L1
+thaw-7,1,2603,30.8,94.06,0,20,39.3,339,143,Long sight Issue · Condenser Issue · Long sight II · Long sight III · Long sight L1 · Long sight L2
+thaw-7,2,2902,31.1,93.64,0,20,36.7,132,90,Long sight L3
+thaw-7,3,2950,40.3,81.25,0,20,26.0,79,94,Gritter Issue
+thaw-7,4,3744,36.6,86.25,0,20,35.3,148,40,Long sight Issue · Condenser II · Condenser III
+thaw-7,5,4212,34.1,89.63,0,20,31.6,61,51,Condenser L1 · Condenser L2
+thaw-7,6,3864,43.8,76.47,0,20,29.6,121,30,Condenser L3 · Long sight II · Long sight III
+thaw-7,7,4603,47.1,71.88,0,20,32.8,36,63,Long sight R1
+thaw-7,8,4191,58.9,55.88,0,20,22.6,68,79,Long sight R2
+thaw-7,9,4323,61.8,51.9,0,20,22.4,132,45,Long sight R3
+thaw-7,10,4418,58.5,56.48,0,20,18.3,102,27,Condenser Issue · Condenser II · Condenser III
+thaw-7,11,4759,64.2,48.75,0,20,13.3,61,52,Condenser R1 · Condenser R2
+thaw-7,12,4575,61.3,52.64,0,20,12.7,70,52,Condenser R3
+thaw-7,13,4496,68.0,43.47,0,20,14.4,0,109,
+thaw-7,14,4434,61.1,52.92,0,20,11.9,202,22,Long sight Issue · Long sight II · Long sight III · Long sight L1
+thaw-7,15,4509,65.3,47.24,0,20,8.4,68,57,Long sight L2
+thaw-7,16,4397,61.1,52.85,0,20,7.7,132,13,Long sight L3
+thaw-7,17,4590,43.5,76.83,0,20,11.9,0,83,
+thaw-7,18,5406,61.1,52.96,0,20,17.7,159,20,Stovepipe Issue · Stovepipe II
+thaw-7,19,5121,97.8,3.03,0,20,8.1,38,59,Stovepipe III
+thaw-7,20,5527,61.2,52.73,0,20,9.7,48,82,Stovepipe L1
+thaw-7,21,5452,100.0,0.0,1,19,10.3,73,112,Stovepipe L2
+thaw-7,22,5613,100.0,0.0,6,13,9.4,140,57,Stovepipe L3
+thaw-8,1,4098,100.0,0.0,6,14,52.7,403,66,Gritter Issue · Condenser Issue · Gritter II · Gritter III · Gritter L1 · Gritter L2 · Gritter Issue · Gritter L3
+thaw-8,2,4737,100.0,0.0,6,8,52.8,0,93,
+thaw-8,3,4589,100.0,0.0,6,2,47.3,0,120,
+thaw-8,4,2817,100.0,0.0,2,0,15.9,115,9,Long sight Issue
+thaw-9,1,2603,30.8,94.06,0,20,39.3,339,143,Long sight Issue · Condenser Issue · Long sight II · Long sight III · Long sight L1 · Long sight L2
+thaw-9,2,2902,31.1,93.64,0,20,36.7,132,90,Long sight L3
+thaw-9,3,2950,40.3,81.25,0,20,26.0,79,94,Gritter Issue
+thaw-9,4,3744,36.6,86.25,0,20,35.3,148,40,Long sight Issue · Condenser II · Condenser III
+thaw-9,5,4212,34.1,89.63,0,20,31.6,61,51,Condenser L1 · Condenser L2
+thaw-9,6,3864,43.8,76.47,0,20,29.6,121,30,Condenser L3 · Long sight II · Long sight III
+thaw-9,7,4603,47.1,71.88,0,20,32.8,36,63,Long sight R1
+thaw-9,8,4191,58.9,55.88,0,20,22.6,68,79,Long sight R2
+thaw-9,9,4323,61.8,51.9,0,20,22.4,132,45,Long sight R3
+thaw-9,10,4418,58.5,56.48,0,20,18.3,109,20,Cloudburst Issue · Cloudburst II
+thaw-9,11,4752,63.5,49.66,0,20,12.7,57,49,Cloudburst III · Cloudburst R1
+thaw-9,12,4606,61.1,52.96,0,20,10.3,55,64,Cloudburst R2
+thaw-9,13,4535,73.4,36.14,0,20,14.4,106,15,Cloudburst R3
+thaw-9,14,4681,67.5,44.15,0,20,13.4,115,15,Long sight Issue
+thaw-9,15,4536,68.5,42.8,0,20,8.4,87,31,Long sight II · Long sight III · Long sight L1
+thaw-9,16,4430,61.2,52.77,0,20,7.7,68,51,Long sight L2
+thaw-9,17,4624,45.6,73.95,0,20,11.9,0,121,
+thaw-9,18,5432,63.6,49.56,0,20,15.7,132,85,Long sight L3
+thaw-9,19,5126,100.0,0.0,3,17,8.1,130,30,Stovepipe Issue
+thaw-9,20,5519,62.4,51.07,0,17,9.7,67,34,Stovepipe II · Stovepipe III
+thaw-9,21,5546,96.9,4.27,0,17,10.2,121,17,Stovepipe L1 · Stovepipe L2
+thaw-9,22,5779,100.0,0.0,6,11,9.8,0,94,
+thaw-10,1,2674,35.0,88.46,0,20,43.8,365,117,Standpipe Issue · Condenser Issue · Standpipe II · Standpipe III · Standpipe L1 · Standpipe L2
+thaw-10,2,3298,100.0,0.0,3,17,40.1,0,166,
+thaw-10,3,3801,100.0,0.0,4,13,39.1,207,36,Standpipe L3 · Gritter Issue
+thaw-10,4,4464,100.0,0.0,4,9,45.5,0,122,
+thaw-10,5,4257,61.2,52.76,0,9,42.1,148,34,Long sight Issue · Condenser II · Condenser III
+thaw-10,6,3969,59.1,55.66,0,9,32.9,61,73,Condenser L1 · Condenser L2
+thaw-10,7,4744,59.6,54.9,0,9,38.0,121,21,Condenser L3 · Long sight II · Long sight III
+thaw-10,8,4549,68.2,43.23,0,9,21.5,36,57,Long sight R1
+thaw-10,9,4737,66.8,45.1,0,9,27.9,68,87,Long sight R2
+thaw-10,10,4887,69.9,40.94,0,9,19.5,0,159,
+thaw-10,11,5053,76.9,31.37,0,9,13.3,222,23,Long sight R3 · Cloudburst Issue
+thaw-10,12,4850,62.3,51.25,0,9,17.9,44,37,Cloudburst II · Cloudburst III
+thaw-10,13,4703,100.0,0.0,2,7,16.6,32,61,Cloudburst R1
+thaw-10,14,5028,100.0,0.0,6,1,19.3,55,116,Cloudburst R2
+thaw-10,15,5037,100.0,0.0,1,0,13.7,106,96,Cloudburst R3
+thaw-11,1,2673,37.5,85.04,0,20,39.6,394,88,Bottle rack Issue · Condenser Issue · Bottle rack II · Bottle rack III · Bottle rack L1
+thaw-11,2,2997,35.8,87.3,0,20,39.5,84,83,Bottle rack L2
+thaw-11,3,3922,100.0,0.0,1,19,45.7,0,165,
+thaw-11,4,3754,36.0,87.02,0,19,48.3,240,19,Bottle rack L3 · Gritter Issue
+thaw-11,5,4163,33.2,90.83,0,19,53.8,0,91,
+thaw-11,6,3861,45.1,74.73,0,19,39.7,148,43,Long sight Issue · Condenser II · Condenser III
+thaw-11,7,4523,41.1,80.16,0,19,55.7,61,51,Condenser L1 · Condenser L2
+thaw-11,8,4151,67.3,44.49,0,19,28.5,92,43,Condenser L3 · Long sight II
+thaw-11,9,4290,62.3,51.21,0,19,33.6,65,76,Long sight III · Long sight R1
+thaw-11,10,4688,70.4,40.26,0,19,16.3,68,92,Long sight R2
+thaw-11,11,4663,64.9,47.71,0,19,12.7,132,46,Long sight R3
+thaw-11,12,4538,61.3,52.66,0,19,21.2,0,116,
+thaw-11,13,4439,61.3,52.62,0,19,15.9,137,36,Long sight Issue · Long sight II
+thaw-11,14,4526,58.8,56.1,0,19,12.6,133,18,Long sight III · Long sight R1 · Long sight R2
+thaw-11,15,4583,63.5,49.59,0,19,16.0,0,121,
+thaw-11,16,4474,58.5,56.42,0,19,9.4,132,77,Long sight R3
+thaw-11,17,4611,45.7,73.91,0,19,17.1,0,147,
+thaw-11,18,5259,61.1,52.95,0,19,18.6,213,36,Bottle rack Issue · Bottle rack II
+thaw-11,19,5242,93.8,8.46,0,19,8.6,50,63,Bottle rack III
+thaw-11,20,5602,58.6,56.37,0,19,10.1,62,78,Bottle rack L1
+thaw-11,21,5345,90.9,12.31,0,19,11.8,84,98,Bottle rack L2
+thaw-11,22,5735,100.0,0.0,6,13,10.9,161,17,Bottle rack L3
+thaw-12,1,2719,43.7,76.63,0,20,36.5,429,53,Pitch pot Issue · Condenser Issue · Pitch pot II · Pitch pot III · Pitch pot L1 · Pitch pot L2 · Pitch pot L3
+thaw-12,2,3296,100.0,0.0,4,16,31.9,0,115,
+thaw-12,3,4423,100.0,0.0,6,10,41.9,79,92,Gritter Issue
+thaw-12,4,3883,100.0,0.0,2,8,33.8,148,32,Long sight Issue · Condenser II · Condenser III
+thaw-12,5,4784,63.8,49.19,0,8,34.8,61,31,Condenser L1 · Condenser L2
+thaw-12,6,4298,64.7,47.94,0,8,37.1,0,119,
+thaw-12,7,4999,62.7,50.66,0,8,33.3,121,55,Condenser L3 · Long sight II · Long sight III
+thaw-12,8,4625,67.7,43.95,0,8,27.3,104,29,Long sight R1 · Long sight R2
+thaw-12,9,4885,65.5,46.85,0,8,27.0,0,127,
+thaw-12,10,5060,67.3,44.47,0,8,24.5,132,73,Long sight R3
+thaw-12,11,5032,73.8,35.6,0,8,18.1,109,62,Cloudburst Issue · Cloudburst II
+thaw-12,12,5284,62.7,50.79,0,8,27.7,57,69,Cloudburst III · Cloudburst R1
+thaw-12,13,5143,100.0,0.0,3,5,25.3,55,69,Cloudburst R2
+thaw-12,14,3927,100.0,0.0,5,0,19.2,106,54,Cloudburst R3
+salt-g1,1,3255,56.3,50.02,0,20,28.0,130,132,Stovepipe Issue
+salt-g1,2,4054,26.3,84.38,0,20,19.8,130,147,Stovepipe Issue
+salt-g1,3,4897,60.3,45.43,0,20,15.7,259,48,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe II
+salt-g1,4,3890,100.0,0.0,2,18,20.9,86,98,Stovepipe III · Stovepipe R1
+salt-g1,5,4107,59.2,46.73,0,18,10.8,163,26,Cloudburst Issue · Stovepipe L2
+salt-g1,6,5607,63.6,41.65,0,18,10.8,0,117,
+salt-g1,7,4467,65.6,39.37,0,18,4.1,162,63,Stovepipe L3 · Long sight II
+salt-g1,8,4630,100.0,0.0,6,12,13.4,133,12,Long sight III · Long sight R1 · Long sight R2
+salt-g1,9,5338,58.7,47.25,0,12,13.2,0,110,
+salt-g1,10,4157,55.1,51.41,0,12,14.0,132,58,Long sight R3
+salt-g1,11,5470,60.5,45.22,0,12,14.8,73,36,Stovepipe R2
+salt-g1,12,5253,100.0,0.0,6,6,12.0,0,118,
+salt-g1,13,5352,61.3,44.31,0,6,15.9,184,40,Stovepipe R3 · Cloudburst II · Cloudburst III
+salt-g1,14,5335,74.1,29.64,0,6,10.7,87,50,Cloudburst R1 · Cloudburst R2
+salt-g1,15,4289,59.5,46.4,0,6,3.8,0,93,
+salt-g1,16,5345,100.0,0.0,2,4,12.2,106,81,Cloudburst R3
+salt-g1,17,4764,71.7,32.35,0,4,7.7,166,28,Long sight Issue · Long sight II · Long sight III
+salt-g1,18,5450,100.0,0.0,3,1,3.7,104,72,Long sight R1 · Long sight R2
+salt-g2,1,3199,100.0,0.0,4,16,16.0,115,143,Long sight Issue
+salt-g2,2,4031,21.3,90.03,0,16,30.1,130,158,Stovepipe Issue
+salt-g2,3,4318,66.5,38.39,0,16,10.9,281,43,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Long sight II · Long sight III
+salt-g2,4,3890,100.0,0.0,2,14,26.7,126,53,Long sight R1 · Cloudburst Issue
+salt-g2,5,3968,61.6,43.93,0,14,7.2,73,71,Stovepipe L2
+salt-g2,6,5457,100.0,0.0,1,13,8.3,140,21,Stovepipe L3
+salt-g2,7,4857,58.4,47.63,0,13,13.0,87,42,Long sight II · Long sight III · Long sight R1
+salt-g2,8,4759,100.0,0.0,6,7,15.5,68,56,Long sight R2
+salt-g2,9,5239,59.5,46.34,0,7,15.4,132,22,Long sight R3
+salt-g2,10,3271,53.4,53.38,0,7,5.1,68,34,Long sight R2
+salt-g2,11,4945,57.7,48.44,0,7,9.7,0,85,
+salt-g2,12,4923,100.0,0.0,6,1,9.9,151,16,Long sight R3 · Cloudburst II
+salt-g2,13,4726,64.5,40.6,0,1,8.7,112,10,Cloudburst III · Cloudburst R1 · Cloudburst R2
+salt-g2,14,4951,63.3,42.04,0,1,4.3,0,107,
+salt-g2,15,4305,60.1,45.7,0,1,5.4,106,44,Cloudburst R3
+salt-g2,16,5155,65.2,39.83,0,1,11.3,115,25,Long sight Issue
+salt-g2,17,4938,72.9,30.99,0,1,9.1,87,34,Long sight II · Long sight III · Long sight R1
+salt-g2,18,4948,100.0,0.0,1,0,3.7,68,60,Long sight R2
+salt-g3,1,3199,100.0,0.0,4,16,16.0,115,143,Long sight Issue
+salt-g3,2,4031,21.3,90.03,0,16,30.1,130,158,Stovepipe Issue
+salt-g3,3,4356,100.0,0.0,1,15,11.1,245,78,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Long sight L2
+salt-g3,4,3888,100.0,0.0,1,14,23.9,176,46,Long sight L3 · Cloudburst II · Cloudburst III
+salt-g3,5,3780,100.0,0.0,5,9,4.1,99,33,Cloudburst R1 · Stovepipe II · Stovepipe III
+salt-g3,6,5481,100.0,0.0,5,4,10.0,48,71,Stovepipe L1
+salt-g3,7,3674,100.0,0.0,4,0,3.9,145,14,Cloudburst Issue · Cloudburst R2
+salt-g4,1,3199,100.0,0.0,4,16,16.0,115,143,Long sight Issue
+salt-g4,2,4031,21.3,90.03,0,16,30.1,130,158,Stovepipe Issue
+salt-g4,3,4815,59.9,45.93,0,16,14.8,285,39,Stovepipe Issue · Long sight II · Long sight III · Long sight R1 · Long sight R2
+salt-g4,4,3888,100.0,0.0,2,14,25.0,132,49,Long sight R3
+salt-g4,5,4013,60.6,45.09,0,14,6.5,115,25,Stovepipe II · Stovepipe III · Stovepipe R1
+salt-g4,6,5436,74.7,28.95,0,14,7.5,67,49,Stovepipe II · Stovepipe III
+salt-g4,7,4948,68.2,36.42,0,14,10.9,48,92,Stovepipe L1
+salt-g4,8,4779,100.0,0.0,6,8,13.8,163,11,Cloudburst Issue · Stovepipe R2
+salt-g4,9,5289,72.5,31.43,0,8,9.3,0,109,
+salt-g4,10,3543,58.7,47.22,0,8,8.9,140,49,Stovepipe R3
+salt-g4,11,5474,100.0,0.0,1,7,8.9,73,26,Stovepipe L2
+salt-g4,12,4946,100.0,0.0,6,1,7.3,0,107,
+salt-g4,13,4317,100.0,0.0,1,0,7.0,159,41,Stovepipe L3 · Cloudburst II
+salt-g5,1,3255,56.3,50.02,0,20,28.0,130,132,Stovepipe Issue
+salt-g5,2,4054,26.3,84.38,0,20,19.8,130,147,Stovepipe Issue
+salt-g5,3,4908,55.7,50.68,0,20,17.6,230,77,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1
+salt-g5,4,3883,100.0,0.0,2,18,20.0,73,140,Stovepipe L2
+salt-g5,5,4105,57.0,49.2,0,18,6.4,191,40,Stovepipe L3 · Long sight II · Long sight III
+salt-g5,6,5540,59.1,46.82,0,18,11.4,103,28,Long sight R1 · Stovepipe II · Stovepipe III
+salt-g5,7,5004,57.5,48.61,0,18,8.5,48,88,Stovepipe L1
+salt-g5,8,4783,100.0,0.0,6,12,17.8,158,12,Cloudburst Issue · Long sight R2
+salt-g5,9,5478,59.5,46.34,0,12,13.7,0,110,
+salt-g5,10,3414,58.3,47.73,0,12,3.1,132,58,Long sight R3
+salt-g5,11,5264,57.7,48.44,0,12,11.0,73,36,Stovepipe L2
+salt-g5,12,5549,100.0,0.0,6,6,13.3,0,118,
+salt-g5,13,5374,66.4,38.44,0,6,13.9,184,40,Stovepipe L3 · Cloudburst II · Cloudburst III
+salt-g5,14,5260,65.0,40.03,0,6,10.5,87,50,Cloudburst R1 · Cloudburst R2
+salt-g5,15,4358,62.2,43.31,0,6,3.7,0,93,
+salt-g5,16,5393,100.0,0.0,2,4,12.3,106,81,Cloudburst R3
+salt-g5,17,4601,63.6,41.64,0,4,3.6,166,28,Long sight Issue · Long sight II · Long sight III
+salt-g5,18,5290,100.0,0.0,3,1,3.7,104,72,Long sight R1 · Long sight R2
+salt-g6,1,3255,56.3,50.02,0,20,28.0,130,132,Stovepipe Issue
+salt-g6,2,4054,26.3,84.38,0,20,19.8,130,147,Stovepipe Issue
+salt-g6,3,4908,59.1,46.79,0,20,17.6,205,102,Cloudburst Issue · Stovepipe II · Stovepipe III · Stovepipe L1
+salt-g6,4,3883,100.0,0.0,1,19,19.0,73,167,Stovepipe L2
+salt-g6,5,4105,59.2,46.64,0,19,7.5,245,13,Stovepipe L3 · Cloudburst II · Cloudburst III · Cloudburst R1 · Stovepipe II
+salt-g6,6,5459,100.0,0.0,4,15,7.7,86,14,Stovepipe III · Stovepipe L1
+salt-g6,7,4952,100.0,0.0,4,11,10.1,90,28,Cloudburst Issue
+salt-g6,8,4835,100.0,0.0,6,5,14.2,55,54,Cloudburst R2
+salt-g6,9,4803,100.0,0.0,5,0,5.8,106,33,Cloudburst R3
+salt-g7,1,2674,59.1,46.82,0,20,19.3,130,132,Stovepipe Issue
+salt-g7,2,4054,26.3,84.38,0,20,19.8,130,147,Stovepipe Issue
+salt-g7,3,4950,62.3,43.15,0,20,15.8,230,77,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1
+salt-g7,4,4185,100.0,0.0,2,18,33.2,73,140,Stovepipe L2
+salt-g7,5,3825,62.0,43.49,0,18,5.4,191,40,Stovepipe L3 · Long sight II · Long sight III
+salt-g7,6,5476,61.9,43.64,0,18,10.3,103,28,Long sight R1 · Stovepipe II · Stovepipe III
+salt-g7,7,4592,58.2,47.79,0,18,9.7,48,88,Stovepipe L1
+salt-g7,8,4780,100.0,0.0,6,12,17.0,158,12,Cloudburst Issue · Long sight R2
+salt-g7,9,5367,59.5,46.34,0,12,15.8,0,110,
+salt-g7,10,4157,53.5,53.24,0,12,15.9,132,58,Long sight R3
+salt-g7,11,5471,58.5,47.5,0,12,14.4,73,36,Stovepipe L2
+salt-g7,12,5297,100.0,0.0,6,6,10.9,0,118,
+salt-g7,13,5363,67.2,37.5,0,6,16.2,184,40,Stovepipe L3 · Cloudburst II · Cloudburst III
+salt-g7,14,5260,65.0,40.03,0,6,10.5,87,50,Cloudburst R1 · Cloudburst R2
+salt-g7,15,4358,62.2,43.31,0,6,3.7,0,93,
+salt-g7,16,5393,100.0,0.0,2,4,12.3,106,81,Cloudburst R3
+salt-g7,17,4601,63.6,41.64,0,4,3.6,166,28,Long sight Issue · Long sight II · Long sight III
+salt-g7,18,5290,100.0,0.0,3,1,3.7,104,72,Long sight R1 · Long sight R2
+salt-g8,1,3177,100.0,0.0,4,16,16.1,115,143,Long sight Issue
+salt-g8,2,4245,52.9,53.92,0,16,19.5,130,140,Stovepipe Issue
+salt-g8,3,4294,100.0,0.0,3,13,5.7,245,46,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Long sight L2
+salt-g8,4,3799,100.0,0.0,1,12,20.7,151,39,Long sight L3 · Cloudburst II
+salt-g8,5,4134,100.0,0.0,6,6,7.7,86,33,Cloudburst III · Cloudburst R1 · Stovepipe II
+salt-g8,6,3179,100.0,0.0,6,0,4.4,38,52,Stovepipe III
+salt-g9,1,2674,59.1,46.82,0,20,19.3,130,132,Stovepipe Issue
+salt-g9,2,4031,21.3,90.03,0,20,30.1,115,162,Long sight Issue
+salt-g9,3,4292,59.4,46.48,0,20,14.9,188,140,Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe L2
+salt-g9,4,3811,100.0,0.0,2,18,35.5,227,49,Stovepipe L3 · Long sight II · Long sight III · Long sight R1
+salt-g9,5,3776,26.0,84.71,0,18,9.3,90,50,Cloudburst Issue
+salt-g9,6,5031,52.9,53.94,0,18,14.8,68,73,Long sight R2
+salt-g9,7,4575,51.2,55.82,0,18,13.6,151,30,Long sight R3 · Cloudburst II
+salt-g9,8,4948,100.0,0.0,3,15,21.2,57,60,Cloudburst III · Cloudburst L1
+salt-g9,9,4802,58.2,47.84,0,15,10.7,55,103,Cloudburst L2
+salt-g9,10,3309,25.7,85.02,0,15,6.0,106,77,Cloudburst L3
+salt-g9,11,4810,100.0,0.0,3,12,12.6,115,11,Long sight Issue
+salt-g9,12,4784,75.5,28.04,0,12,9.7,87,16,Long sight II · Long sight III · Long sight R1
+salt-g9,13,4705,77.9,25.28,0,12,8.4,68,54,Long sight R2
+salt-g9,14,4839,74.4,29.24,0,12,3.7,132,19,Long sight R3
+salt-g9,15,4199,48.3,59.12,0,12,5.0,0,62,
+salt-g9,16,5020,60.6,45.1,0,12,10.0,124,34,Tow hook Issue · Tow hook II
+salt-g9,17,4761,100.0,0.0,1,11,5.4,126,20,Tow hook III · Tow hook L1 · Tow hook L2
+salt-g9,18,5748,100.0,0.0,1,10,6.2,106,72,Tow hook L3
+salt-g10,1,2674,59.1,46.82,0,20,19.3,130,132,Stovepipe Issue
+salt-g10,2,4031,21.3,90.03,0,20,30.1,115,162,Long sight Issue
+salt-g10,3,4803,100.0,0.0,1,19,25.1,188,145,Stovepipe II · Stovepipe III · Stovepipe R1 · Stovepipe R2
+salt-g10,4,3801,100.0,0.0,2,17,38.1,227,54,Stovepipe R3 · Long sight II · Long sight III · Long sight R1
+salt-g10,5,3729,100.0,0.0,1,16,9.1,90,54,Cloudburst Issue
+salt-g10,6,5457,100.0,0.0,3,13,11.9,68,74,Long sight R2
+salt-g10,7,4979,100.0,0.0,6,7,17.4,151,26,Long sight R3 · Cloudburst II
+salt-g10,8,4904,100.0,0.0,3,4,18.9,57,56,Cloudburst III · Cloudburst L1
+salt-g10,9,4374,100.0,0.0,4,0,5.3,55,75,Cloudburst L2
+salt-g11,1,3177,100.0,0.0,4,16,16.1,115,143,Long sight Issue
+salt-g11,2,3999,22.9,88.19,0,16,21.5,137,133,Long sight Issue · Long sight II
+salt-g11,3,4264,60.8,44.91,0,16,9.2,133,172,Long sight III · Long sight L1 · Long sight L2
+salt-g11,4,3791,100.0,0.0,2,14,33.7,219,89,Long sight L3 · Long sight II · Long sight III · Long sight R1
+salt-g11,5,3675,100.0,0.0,4,10,3.3,158,18,Cloudburst Issue · Long sight R2
+salt-g11,6,5518,100.0,0.0,1,9,9.4,0,108,
+salt-g11,7,4803,100.0,0.0,3,6,12.5,176,37,Long sight R3 · Cloudburst II · Cloudburst III
+salt-g11,8,4430,100.0,0.0,1,5,8.8,87,39,Cloudburst L1 · Cloudburst L2
+salt-g11,9,2539,100.0,0.0,5,0,5.2,0,55,
+salt-g12,1,3199,100.0,0.0,4,16,16.0,115,143,Long sight Issue
+salt-g12,2,4031,21.3,90.03,0,16,30.1,130,158,Stovepipe Issue
+salt-g12,3,4313,59.9,45.93,0,16,11.2,270,54,Long sight Issue · Long sight II · Long sight III · Long sight L1 · Long sight L2
+salt-g12,4,3888,100.0,0.0,2,14,23.7,154,42,Long sight L3 · Long sight II
+salt-g12,5,3965,68.0,36.67,0,14,7.2,94,39,Long sight III · Long sight R1 · Stovepipe II
+salt-g12,6,5452,67.7,36.98,0,14,8.7,86,44,Stovepipe III · Stovepipe L1
+salt-g12,7,4948,61.6,43.96,0,14,10.3,90,62,Cloudburst Issue
+salt-g12,8,4779,100.0,0.0,6,8,14.4,68,76,Long sight R2
+salt-g12,9,5360,71.8,32.33,0,8,9.0,132,42,Long sight R3
+salt-g12,10,3543,56.7,49.54,0,8,8.3,73,49,Stovepipe L2
+salt-g12,11,5497,59.2,46.73,0,8,11.0,0,100,
+salt-g12,12,4923,100.0,0.0,6,2,10.0,159,23,Stovepipe L3 · Cloudburst II
+salt-g12,13,4726,64.5,40.6,0,2,9.1,112,17,Cloudburst III · Cloudburst R1 · Cloudburst R2
+salt-g12,14,4855,60.1,45.69,0,2,3.7,0,114,
+salt-g12,15,4346,60.1,45.7,0,2,5.0,106,51,Cloudburst R3
+salt-g12,16,5107,65.2,39.83,0,2,10.6,137,10,Long sight Issue · Long sight II
+salt-g12,17,4800,60.1,45.63,0,2,5.7,65,58,Long sight III · Long sight R1
+salt-g12,18,4985,100.0,0.0,2,0,3.7,68,131,Long sight R2
+mill-g1,1,2154,32.5,40.47,0,20,25.8,195,119,Long sight Issue · Night watch Issue
+mill-g1,2,2626,100.0,0.0,2,18,24.5,115,103,Long sight Issue
+mill-g1,3,2745,47.8,31.31,0,18,21.7,196,50,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-g1,4,3238,30.3,41.78,0,18,23.0,125,76,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-g1,5,3874,31.5,41.1,0,18,31.1,0,113,
+mill-g1,6,3501,50.1,29.93,0,18,24.8,183,12,Long sight L3 · Long sight II · Long sight III
+mill-g1,7,3840,31.4,41.17,0,18,37.1,36,28,Long sight L1
+mill-g1,8,4256,49.7,30.18,0,18,33.9,55,65,Cloudburst L2
+mill-g1,9,5111,31.0,41.41,0,18,42.8,106,22,Cloudburst L3
+mill-g1,10,4701,48.5,30.87,0,18,33.4,68,14,Long sight L2
+mill-g1,11,4360,48.6,30.82,0,18,28.6,0,91,
+mill-g1,12,3861,29.1,42.54,0,18,35.7,0,128,
+mill-g1,13,4752,48.7,30.77,0,18,32.7,132,60,Long sight L3
+mill-g1,14,4620,33.9,39.66,0,18,31.2,0,122,
+mill-g1,15,3979,48.7,30.77,0,18,25.9,166,44,Long sight Issue · Long sight II · Long sight III
+mill-g1,16,4744,37.1,37.72,0,18,31.9,36,71,Long sight R1
+mill-g1,17,4680,38.8,36.7,0,18,29.4,68,137,Long sight R2
+mill-g1,18,4018,48.4,30.97,0,18,19.2,214,24,Long sight R3 · Rag picker Issue
+mill-g1,19,4424,34.1,39.54,0,18,32.6,58,9,Rag picker II · Rag picker III · Rag picker L1
+mill-g1,20,4641,44.4,33.37,0,18,17.8,38,67,Rag picker L2
+mill-g1,21,4061,51.1,29.34,0,18,13.1,192,35,Rag picker L3 · Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-g1,22,4048,73.0,16.17,0,18,16.0,0,117,
+mill-g2,1,2154,32.5,40.47,0,20,25.8,195,119,Long sight Issue · Night watch Issue
+mill-g2,2,2626,100.0,0.0,2,18,24.5,115,103,Long sight Issue
+mill-g2,3,2757,100.0,0.0,4,14,21.9,146,96,Pitch pot Issue · Long sight II · Long sight III
+mill-g2,4,3238,100.0,0.0,2,12,22.9,188,57,Long sight L1 · Pitch pot II · Pitch pot III · Pitch pot L1 · Long sight L2
+mill-g2,5,3874,31.5,41.1,0,12,31.1,0,94,
+mill-g2,6,3984,100.0,0.0,4,8,31.5,154,20,Long sight L3 · Long sight II
+mill-g2,7,3840,32.6,40.45,0,8,34.6,29,43,Long sight III
+mill-g2,8,4256,100.0,0.0,2,6,33.9,98,36,Long sight L1 · Pitch pot L2
+mill-g2,9,5111,31.0,41.41,0,6,42.8,0,99,
+mill-g2,10,4701,100.0,0.0,2,4,33.4,119,39,Pitch pot L3
+mill-g2,11,3919,100.0,0.0,4,0,22.4,68,37,Long sight L2
+mill-g3,1,2154,32.5,40.47,0,20,25.8,195,119,Long sight Issue · Night watch Issue
+mill-g3,2,2626,100.0,0.0,2,18,24.5,115,103,Long sight Issue
+mill-g3,3,2757,100.0,0.0,4,14,21.3,181,61,Stovepipe Issue · Long sight II · Long sight III
+mill-g3,4,3241,100.0,0.0,2,12,22.1,151,59,Long sight L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+mill-g3,5,3874,31.7,40.99,0,12,27.8,68,28,Long sight L2
+mill-g3,6,3984,100.0,0.0,4,8,30.8,0,108,
+mill-g3,7,3840,39.4,36.32,0,8,29.6,132,28,Long sight L3
+mill-g3,8,4304,100.0,0.0,2,6,30.4,51,74,Long sight II · Long sight III
+mill-g3,9,5111,31.0,41.41,0,6,42.8,109,28,Long sight L1 · Stovepipe L2
+mill-g3,10,4701,100.0,0.0,2,4,33.4,0,87,
+mill-g3,11,3919,100.0,0.0,4,0,20.0,140,12,Stovepipe L3
+mill-g4,1,2154,32.5,40.47,0,20,25.8,195,119,Long sight Issue · Night watch Issue
+mill-g4,2,2626,100.0,0.0,2,18,24.5,115,103,Long sight Issue
+mill-g4,3,2742,47.8,31.31,0,18,21.8,196,50,Cloudburst Issue · Long sight II · Long sight III · Long sight R1 · Cloudburst II
+mill-g4,4,3235,31.0,41.41,0,18,23.4,125,76,Cloudburst III · Cloudburst L1 · Long sight R2
+mill-g4,5,3871,31.5,41.1,0,18,31.4,0,113,
+mill-g4,6,3501,50.1,29.93,0,18,24.7,183,12,Long sight R3 · Long sight II · Long sight III
+mill-g4,7,3840,31.4,41.17,0,18,37.1,36,28,Long sight L1
+mill-g4,8,4256,49.7,30.18,0,18,33.9,55,65,Cloudburst L2
+mill-g4,9,5111,31.0,41.41,0,18,42.8,106,22,Cloudburst L3
+mill-g4,10,4701,48.5,30.87,0,18,33.4,68,14,Long sight L2
+mill-g4,11,4360,48.6,30.82,0,18,28.6,0,91,
+mill-g4,12,3861,29.1,42.54,0,18,35.7,0,128,
+mill-g4,13,4752,48.7,30.77,0,18,32.7,132,60,Long sight L3
+mill-g4,14,4620,33.9,39.66,0,18,31.2,0,122,
+mill-g4,15,3979,48.7,30.77,0,18,25.9,166,44,Long sight Issue · Long sight II · Long sight III
+mill-g4,16,4744,37.1,37.72,0,18,31.9,36,71,Long sight R1
+mill-g4,17,4680,38.8,36.7,0,18,29.4,68,137,Long sight R2
+mill-g4,18,4018,48.4,30.97,0,18,20.2,214,24,Long sight R3 · Rag picker Issue
+mill-g4,19,4424,34.1,39.54,0,18,32.6,58,9,Rag picker II · Rag picker III · Rag picker L1
+mill-g4,20,4641,44.4,33.37,0,18,17.8,38,67,Rag picker L2
+mill-g4,21,4061,51.1,29.34,0,18,13.1,192,35,Rag picker L3 · Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-g4,22,4048,73.0,16.17,0,18,16.0,0,117,
+mill-g5,1,2154,32.5,40.47,0,20,25.8,195,119,Long sight Issue · Night watch Issue
+mill-g5,2,2773,100.0,0.0,2,18,18.2,115,103,Long sight Issue
+mill-g5,3,2808,40.5,35.66,0,18,26.4,196,50,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-g5,4,3348,41.6,35.0,0,18,28.9,125,70,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-g5,5,3944,40.9,35.47,0,18,34.3,0,107,
+mill-g5,6,3628,41.8,34.9,0,18,34.2,154,35,Long sight L3 · Long sight II
+mill-g5,7,3921,46.6,32.02,0,18,38.9,65,22,Long sight III · Long sight L1
+mill-g5,8,4385,40.9,35.46,0,18,43.7,55,59,Cloudburst L2
+mill-g5,9,5186,39.8,36.1,0,18,53.4,106,16,Cloudburst L3
+mill-g5,10,4800,51.3,29.22,0,18,37.9,0,76,
+mill-g5,11,4467,44.7,33.16,0,18,35.1,68,85,Long sight L2
+mill-g5,12,3954,45.5,32.67,0,18,30.4,0,122,
+mill-g5,13,4862,46.6,32.02,0,18,28.3,132,54,Long sight L3
+mill-g5,14,4740,44.3,33.43,0,18,25.1,0,116,
+mill-g5,15,4103,49.7,30.16,0,18,26.5,166,38,Long sight Issue · Long sight II · Long sight III
+mill-g5,16,4883,46.8,31.88,0,18,28.1,36,65,Long sight R1
+mill-g5,17,4809,49.8,30.09,0,18,20.7,68,131,Long sight R2
+mill-g5,18,4158,48.8,30.69,0,18,16.6,214,18,Long sight R3 · Rag picker Issue
+mill-g5,19,4570,44.7,33.17,0,18,24.4,34,27,Rag picker II · Rag picker III
+mill-g5,20,4759,100.0,0.0,2,16,15.2,62,60,Rag picker L1 · Rag picker L2
+mill-g5,21,4164,48.7,30.79,0,16,10.6,144,76,Rag picker L3 · Night watch II · Night watch III · Night watch R1
+mill-g5,22,4115,69.0,18.6,0,16,16.3,48,110,Night watch R2
+mill-g6,1,2154,32.5,40.47,0,20,25.8,195,119,Long sight Issue · Night watch Issue
+mill-g6,2,2773,100.0,0.0,2,18,18.2,115,103,Long sight Issue
+mill-g6,3,2808,100.0,0.0,4,14,21.0,203,39,Pitch pot Issue · Long sight II · Long sight III · Long sight L1 · Pitch pot II
+mill-g6,4,3348,100.0,0.0,2,12,27.2,131,51,Pitch pot III · Pitch pot L1 · Long sight L2
+mill-g6,5,3926,40.9,35.47,0,12,36.5,0,88,
+mill-g6,6,3972,100.0,0.0,4,8,38.2,154,14,Long sight L3 · Long sight II
+mill-g6,7,3921,47.3,31.59,0,8,39.4,29,37,Long sight III
+mill-g6,8,4385,100.0,0.0,2,6,41.5,36,92,Long sight L1
+mill-g6,9,5186,39.8,36.1,0,6,54.0,62,93,Pitch pot L2
+mill-g6,10,4752,100.0,0.0,2,4,38.9,119,33,Pitch pot L3
+mill-g6,11,3900,100.0,0.0,4,0,25.8,68,30,Long sight L2
+mill-g7,1,2154,32.5,40.47,0,20,25.8,195,119,Long sight Issue · Night watch Issue
+mill-g7,2,2773,100.0,0.0,2,18,18.2,115,103,Long sight Issue
+mill-g7,3,2826,100.0,0.0,4,14,22.0,181,61,Stovepipe Issue · Long sight II · Long sight III
+mill-g7,4,3370,100.0,0.0,2,12,26.4,151,53,Long sight L1 · Stovepipe II · Stovepipe III · Stovepipe L1
+mill-g7,5,3926,40.9,35.46,0,12,34.8,68,22,Long sight L2
+mill-g7,6,3972,100.0,0.0,4,8,38.7,0,102,
+mill-g7,7,3921,48.0,31.16,0,8,37.4,132,22,Long sight L3
+mill-g7,8,4385,100.0,0.0,2,6,43.5,51,62,Long sight II · Long sight III
+mill-g7,9,5186,39.8,36.1,0,6,56.9,109,16,Long sight L1 · Stovepipe L2
+mill-g7,10,4725,100.0,0.0,2,4,40.1,0,75,
+mill-g7,11,3900,100.0,0.0,4,0,27.0,0,140,
+mill-g8,1,2154,32.5,40.47,0,20,25.8,195,119,Long sight Issue · Night watch Issue
+mill-g8,2,2773,100.0,0.0,2,18,18.2,115,103,Long sight Issue
+mill-g8,3,2808,40.9,35.46,0,18,26.0,196,50,Cloudburst Issue · Long sight II · Long sight III · Long sight R1 · Cloudburst II
+mill-g8,4,3350,42.8,34.31,0,18,27.0,125,70,Cloudburst III · Cloudburst L1 · Long sight R2
+mill-g8,5,3945,40.9,35.42,0,18,33.9,0,107,
+mill-g8,6,3628,41.5,35.07,0,18,34.3,154,35,Long sight R3 · Long sight II
+mill-g8,7,3921,46.6,32.02,0,18,38.9,65,22,Long sight III · Long sight L1
+mill-g8,8,4385,40.9,35.46,0,18,43.7,55,59,Cloudburst L2
+mill-g8,9,5186,39.8,36.1,0,18,53.4,106,16,Cloudburst L3
+mill-g8,10,4800,51.3,29.22,0,18,37.9,0,76,
+mill-g8,11,4467,44.7,33.16,0,18,35.1,68,85,Long sight L2
+mill-g8,12,3954,45.5,32.67,0,18,30.4,0,122,
+mill-g8,13,4862,46.6,32.02,0,18,28.1,132,54,Long sight L3
+mill-g8,14,4740,44.3,33.43,0,18,25.1,0,116,
+mill-g8,15,4103,49.7,30.16,0,18,26.2,166,38,Long sight Issue · Long sight II · Long sight III
+mill-g8,16,4883,46.8,31.88,0,18,28.1,36,65,Long sight R1
+mill-g8,17,4809,46.0,32.38,0,18,22.1,68,131,Long sight R2
+mill-g8,18,4158,49.2,30.44,0,18,17.3,214,18,Long sight R3 · Rag picker Issue
+mill-g8,19,4570,44.7,33.17,0,18,24.4,34,27,Rag picker II · Rag picker III
+mill-g8,20,4759,100.0,0.0,2,16,16.2,62,60,Rag picker L1 · Rag picker L2
+mill-g8,21,4212,48.7,30.79,0,16,10.1,144,76,Rag picker L3 · Night watch II · Night watch III · Night watch R1
+mill-g8,22,4098,69.0,18.6,0,16,16.0,48,110,Night watch R2
+mill-g9,1,3057,100.0,0.0,2,18,35.9,205,107,Cloudburst Issue · Long sight Issue
+mill-g9,2,4358,100.0,0.0,6,12,43.3,0,203,
+mill-g9,3,2878,39.7,36.14,0,12,25.3,312,34,Long sight Issue · Night watch Issue · Cloudburst II · Cloudburst III · Cloudburst L1 · Night watch II · Night watch III
+mill-g9,4,3514,100.0,0.0,2,10,22.9,84,88,Night watch L1 · Cloudburst L2
+mill-g9,5,4259,100.0,0.0,2,8,27.4,106,18,Cloudburst L3
+mill-g9,6,3857,100.0,0.0,5,3,25.2,87,9,Long sight II · Long sight III · Long sight L1
+mill-g9,7,3944,100.0,0.0,1,2,28.8,48,12,Night watch L2
+mill-g9,8,4477,40.8,35.53,0,2,30.5,0,104,
+mill-g9,9,3810,100.0,0.0,2,0,22.8,94,54,Night watch L3
+mill-g10,1,2220,39.4,36.35,0,20,24.2,210,104,Long sight Issue · Pitch pot Issue
+mill-g10,2,2774,100.0,0.0,4,16,22.6,0,201,
+mill-g10,3,2833,100.0,0.0,4,12,24.5,300,40,Long sight Issue · Night watch Issue · Long sight II · Long sight III · Long sight L1 · Night watch II
+mill-g10,4,3348,100.0,0.0,2,10,28.2,120,63,Night watch III · Night watch L1 · Long sight L2
+mill-g10,5,3944,40.9,35.47,0,10,35.9,0,100,
+mill-g10,6,3972,100.0,0.0,4,6,36.3,154,26,Long sight L3 · Long sight II
+mill-g10,7,3922,41.6,35.03,0,6,40.2,65,13,Long sight III · Long sight L1
+mill-g10,8,4337,100.0,0.0,2,4,43.1,48,56,Night watch L2
+mill-g10,9,5186,39.8,36.1,0,4,54.9,94,25,Night watch L3
+mill-g10,10,4728,100.0,0.0,2,2,39.4,68,16,Long sight L2
+mill-g10,11,3750,100.0,0.0,2,0,28.1,0,78,
+mill-g11,1,2155,36.3,38.22,0,20,25.8,245,69,Long sight Issue · Stovepipe Issue
+mill-g11,2,2710,100.0,0.0,2,18,26.7,0,174,
+mill-g11,3,2849,100.0,0.0,4,14,26.7,282,31,Long sight Issue · Night watch Issue · Long sight II · Long sight III · Long sight L1
+mill-g11,4,3349,100.0,0.0,2,12,28.2,138,36,Night watch II · Night watch III · Night watch L1 · Long sight L2
+mill-g11,5,3926,40.9,35.47,0,12,37.3,0,73,
+mill-g11,6,3972,100.0,0.0,4,8,38.2,132,21,Long sight L3
+mill-g11,7,3914,40.9,35.47,0,8,41.5,51,22,Long sight II · Long sight III
+mill-g11,8,4337,100.0,0.0,2,6,45.8,36,77,Long sight L1
+mill-g11,9,5159,37.8,37.29,0,6,58.5,48,92,Night watch L2
+mill-g11,10,4768,100.0,0.0,2,4,40.0,94,57,Night watch L3
+mill-g11,11,3900,100.0,0.0,4,0,28.0,68,54,Long sight L2
+mill-g12,1,2220,39.4,36.35,0,20,19.5,205,109,Long sight Issue · Cloudburst Issue
+mill-g12,2,3968,100.0,0.0,6,14,39.1,0,203,
+mill-g12,3,2833,40.1,35.95,0,14,26.2,300,46,Long sight Issue · Night watch Issue · Long sight II · Long sight III · Long sight L1 · Night watch II
+mill-g12,4,3348,41.6,35.0,0,14,29.0,120,71,Night watch III · Night watch L1 · Long sight L2
+mill-g12,5,3944,48.4,30.97,0,14,35.3,0,108,
+mill-g12,6,3608,43.8,33.73,0,14,33.6,183,7,Long sight L3 · Long sight II · Long sight III
+mill-g12,7,3922,40.9,35.46,0,14,39.8,36,23,Long sight L1
+mill-g12,8,4343,45.2,32.85,0,14,43.6,48,67,Night watch L2
+mill-g12,9,5186,39.8,36.1,0,14,54.9,94,36,Night watch L3
+mill-g12,10,4746,46.6,32.0,0,14,39.8,68,28,Long sight L2
+mill-g12,11,4468,46.7,31.95,0,14,34.3,0,105,
+mill-g12,12,3949,39.8,36.11,0,14,32.5,132,10,Long sight L3
+mill-g12,13,4862,50.2,29.88,0,14,30.9,0,74,
+mill-g12,14,4740,43.2,34.04,0,14,30.2,115,21,Long sight Issue
+mill-g12,15,4064,50.2,29.88,0,14,27.9,87,22,Long sight II · Long sight III · Long sight R1
+mill-g12,16,4853,49.5,30.28,0,14,34.5,68,17,Long sight R2
+mill-g12,17,4791,47.3,31.6,0,14,27.4,132,19,Long sight R3
+mill-g12,18,4129,100.0,0.0,2,12,18.6,97,22,Rag picker Issue · Rag picker II
+mill-g12,19,4523,39.0,36.61,0,12,31.1,43,22,Rag picker III · Rag picker L1
+mill-g12,20,4711,43.6,33.85,0,12,21.4,38,80,Rag picker L2
+mill-g12,21,4116,100.0,0.0,2,10,12.9,150,83,Rag picker L3 · Cloudburst II · Cloudburst III · Cloudburst R1
+mill-g12,22,4131,72.9,16.26,0,10,18.3,55,110,Cloudburst R2
+mill-g13,1,2152,39.7,36.18,0,20,27.7,245,69,Stovepipe Issue · Long sight Issue
+mill-g13,2,2807,100.0,0.0,2,18,18.6,0,180,
+mill-g13,3,2764,100.0,0.0,4,14,28.0,262,57,Long sight Issue · Night watch Issue · Stovepipe II · Stovepipe III
+mill-g13,4,3385,100.0,0.0,2,12,33.2,118,70,Stovepipe L1 · Night watch II · Night watch III · Night watch L1
+mill-g13,5,3946,41.6,35.03,0,12,44.0,73,34,Stovepipe L2
+mill-g13,6,3942,100.0,0.0,4,8,39.8,0,114,
+mill-g13,7,3940,43.7,33.77,0,8,41.3,140,26,Stovepipe L3
+mill-g13,8,4346,100.0,0.0,2,6,47.4,51,60,Long sight II · Long sight III
+mill-g13,9,5184,40.4,35.72,0,6,65.3,84,51,Long sight L1 · Night watch L2
+mill-g13,10,4798,100.0,0.0,2,4,41.9,94,28,Night watch L3
+mill-g13,11,3901,100.0,0.0,4,0,32.1,68,37,Long sight L2
+mill-g14,1,2220,39.4,36.35,0,20,22.2,210,104,Long sight Issue · Pitch pot Issue
+mill-g14,2,2824,100.0,0.0,4,16,21.2,0,201,
+mill-g14,3,2823,100.0,0.0,4,12,25.2,246,94,Long sight Issue · Night watch Issue · Long sight II · Long sight III
+mill-g14,4,3348,100.0,0.0,2,10,29.4,174,69,Long sight L1 · Night watch II · Night watch III · Night watch L1 · Long sight L2
+mill-g14,5,3944,40.9,35.47,0,10,38.0,0,106,
+mill-g14,6,3972,100.0,0.0,4,6,40.3,154,32,Long sight L3 · Long sight II
+mill-g14,7,3922,40.9,35.47,0,6,41.9,65,19,Long sight III · Long sight L1
+mill-g14,8,4328,100.0,0.0,2,4,46.9,48,62,Night watch L2
+mill-g14,9,5159,37.9,37.22,0,4,56.1,94,31,Night watch L3
+mill-g14,10,4705,100.0,0.0,2,2,42.3,68,22,Long sight L2
+mill-g14,11,3750,100.0,0.0,2,0,29.9,0,84,
+mill-g15,1,2220,39.4,36.35,0,20,22.2,245,69,Long sight Issue · Stovepipe Issue
+mill-g15,2,2774,100.0,0.0,4,16,20.5,0,166,
+mill-g15,3,2823,100.0,0.0,4,12,24.4,246,59,Long sight Issue · Night watch Issue · Long sight II · Long sight III
+mill-g15,4,3348,100.0,0.0,2,10,29.3,174,34,Long sight L1 · Night watch II · Night watch III · Night watch L1 · Long sight L2
+mill-g15,5,3944,40.9,35.47,0,10,38.0,0,71,
+mill-g15,6,3972,100.0,0.0,4,6,39.5,132,19,Long sight L3
+mill-g15,7,3922,40.9,35.47,0,6,41.0,51,20,Long sight II · Long sight III
+mill-g15,8,4328,100.0,0.0,2,4,43.5,36,75,Long sight L1
+mill-g15,9,5159,37.9,37.22,0,4,56.1,48,90,Night watch L2
+mill-g15,10,4740,100.0,0.0,2,2,42.0,94,55,Night watch L3
+mill-g15,11,3750,100.0,0.0,2,0,29.7,68,49,Long sight L2
+mill-g16,1,2311,100.0,0.0,4,16,23.8,205,105,Long sight Issue · Cloudburst Issue
+mill-g16,2,3968,100.0,0.0,6,10,41.3,0,198,
+mill-g16,3,2823,47.8,31.31,0,10,28.0,246,95,Long sight Issue · Night watch Issue · Long sight II · Long sight III
+mill-g16,4,3348,36.4,38.12,0,10,30.6,174,72,Long sight L1 · Night watch II · Night watch III · Night watch L1 · Long sight L2
+mill-g16,5,3944,40.9,35.47,0,10,38.0,0,109,
+mill-g16,6,3580,51.2,29.29,0,10,35.8,154,37,Long sight L3 · Long sight II
+mill-g16,7,3922,40.9,35.47,0,10,41.9,65,24,Long sight III · Long sight L1
+mill-g16,8,4328,54.2,27.46,0,10,47.7,48,68,Night watch L2
+mill-g16,9,5159,37.9,37.22,0,10,56.1,94,37,Night watch L3
+mill-g16,10,4705,54.5,27.27,0,10,42.6,68,29,Long sight L2
+mill-g16,11,4468,54.1,27.51,0,10,36.8,0,106,
+mill-g16,12,3943,37.6,37.41,0,10,39.6,132,11,Long sight L3
+mill-g16,13,4828,57.6,25.44,0,10,41.5,0,75,
+mill-g16,14,4702,40.1,35.94,0,10,37.8,115,22,Long sight Issue
+mill-g16,15,4046,57.6,25.44,0,10,30.3,87,23,Long sight II · Long sight III · Long sight R1
+mill-g16,16,4847,42.9,34.22,0,10,40.5,68,18,Long sight R2
+mill-g16,17,4746,49.6,30.25,0,10,35.5,132,20,Long sight R3
+mill-g16,18,4073,60.7,23.57,0,10,25.6,97,24,Rag picker Issue · Rag picker II
+mill-g16,19,4482,37.3,37.6,0,10,40.5,43,24,Rag picker III · Rag picker L1
+mill-g16,20,4697,74.2,15.47,0,10,25.8,38,82,Rag picker L2
+mill-g16,21,4122,100.0,0.0,2,8,20.0,150,85,Rag picker L3 · Cloudburst II · Cloudburst III · Cloudburst R1
+mill-g16,22,4131,73.2,16.07,0,8,23.1,55,112,Cloudburst R2
+mill-g17,1,2083,32.5,40.47,0,20,32.8,246,68,Long sight Issue · Night watch Issue · Long sight II · Long sight III
+mill-g17,2,2624,100.0,0.0,2,18,32.7,36,131,Long sight L1
+mill-g17,3,2799,100.0,0.0,4,14,26.4,183,87,Long sight Issue · Long sight L2
+mill-g17,4,3277,100.0,0.0,2,12,38.4,132,98,Long sight L3
+mill-g17,5,3917,38.6,36.85,0,12,41.2,115,20,Long sight Issue
+mill-g17,6,3917,100.0,0.0,4,8,41.4,87,13,Long sight II · Long sight III · Long sight L1
+mill-g17,7,3921,46.6,32.02,0,8,39.0,51,14,Long sight II · Long sight III
+mill-g17,8,4385,100.0,0.0,2,6,41.5,36,69,Long sight L1
+mill-g17,9,5159,39.7,36.16,0,6,54.5,68,64,Long sight L2
+mill-g17,10,4752,100.0,0.0,2,4,36.6,0,123,
+mill-g17,11,3900,100.0,0.0,4,0,25.3,132,56,Long sight L3
+mill-g18,1,2083,32.5,40.47,0,20,32.8,246,68,Long sight Issue · Night watch Issue · Long sight II · Long sight III
+mill-g18,2,2624,100.0,0.0,2,18,32.7,36,131,Long sight L1
+mill-g18,3,2799,100.0,0.0,4,14,26.4,183,87,Long sight Issue · Long sight L2
+mill-g18,4,3277,100.0,0.0,2,12,38.4,132,98,Long sight L3
+mill-g18,5,3917,38.6,36.85,0,12,41.2,112,23,Cloudburst Issue · Long sight II
+mill-g18,6,3917,100.0,0.0,2,10,40.7,84,20,Long sight III · Long sight L1 · Cloudburst II
+mill-g18,7,3921,46.6,32.02,0,10,39.0,57,15,Cloudburst III · Cloudburst L1
+mill-g18,8,4385,80.4,11.78,0,10,40.3,68,39,Long sight L2
+mill-g18,9,5159,39.7,36.16,0,10,54.5,0,102,
+mill-g18,10,4752,80.2,11.87,0,10,36.0,132,30,Long sight L3
+mill-g18,11,4467,100.0,0.0,2,8,31.1,55,51,Cloudburst L2
+mill-g18,12,3954,44.8,33.1,0,8,31.7,0,88,
+mill-g18,13,4862,79.3,12.42,0,8,27.5,106,46,Cloudburst L3
+mill-g18,14,4740,100.0,0.0,2,6,24.6,0,107,
+mill-g18,15,4103,76.3,14.19,0,6,24.5,166,29,Long sight Issue · Long sight II · Long sight III
+mill-g18,16,4883,46.8,31.88,0,6,28.1,36,56,Long sight R1
+mill-g18,17,4809,49.8,30.09,0,6,20.7,68,122,Long sight R2
+mill-g18,18,4193,78.5,12.91,0,6,15.0,132,91,Long sight R3
+mill-g18,19,4570,44.7,33.17,0,6,24.4,116,18,Rag picker Issue · Rag picker II · Rag picker III
+mill-g18,20,4759,75.4,14.72,0,6,15.2,62,52,Rag picker L1 · Rag picker L2
+mill-g18,21,4164,78.7,12.76,0,6,10.0,144,68,Rag picker L3 · Night watch II · Night watch III · Night watch R1
+mill-g18,22,4194,100.0,0.0,2,4,14.0,48,101,Night watch R2
+mill-g19,1,2150,39.0,36.61,0,20,27.9,239,75,Stovepipe Issue · Night watch Issue · Stovepipe II
+mill-g19,2,2718,100.0,0.0,2,18,28.6,38,124,Stovepipe III
+mill-g19,3,2762,100.0,0.0,4,14,29.5,163,94,Stovepipe L1 · Long sight Issue
+mill-g19,4,3373,100.0,0.0,2,12,29.1,73,152,Stovepipe L2
+mill-g19,5,3942,41.3,35.23,0,12,44.4,140,49,Stovepipe L3
+mill-g19,6,3940,100.0,0.0,4,8,41.1,115,14,Long sight Issue
+mill-g19,7,3899,100.0,0.0,2,6,39.9,51,14,Long sight II · Long sight III
+mill-g19,8,4377,100.0,0.0,2,4,39.2,58,53,Long sight L1 · Long sight II
+mill-g19,9,5255,42.2,34.66,0,4,40.2,65,63,Long sight III · Long sight L1
+mill-g19,10,4797,100.0,0.0,2,2,33.1,68,66,Long sight L2
+mill-g19,11,3725,100.0,0.0,2,0,26.5,132,7,Long sight L3
+mill-g20,1,2204,36.3,38.22,0,20,28.6,259,55,Pitch pot Issue · Night watch Issue · Pitch pot II · Pitch pot III · Pitch pot L1
+mill-g20,2,2747,100.0,0.0,2,18,26.1,0,151,
+mill-g20,3,2873,100.0,0.0,4,14,23.8,177,101,Long sight Issue · Pitch pot L2
+mill-g20,4,3401,100.0,0.0,2,12,30.3,119,103,Pitch pot L3
+mill-g20,5,4024,45.2,32.85,0,12,36.5,115,25,Long sight Issue
+mill-g20,6,3984,100.0,0.0,4,8,36.8,51,49,Long sight II · Long sight III
+mill-g20,7,3946,44.6,33.22,0,8,39.0,87,14,Long sight L1 · Long sight II · Long sight III
+mill-g20,8,4460,100.0,0.0,2,6,36.0,36,47,Long sight L1
+mill-g20,9,5291,49.2,30.47,0,6,45.3,68,38,Long sight L2
+mill-g20,10,4835,100.0,0.0,2,4,36.3,0,97,
+mill-g20,11,3804,100.0,0.0,4,0,28.9,132,26,Long sight L3
+dock-g1,1,2644,35.6,41.2,0,20,22.8,333,52,Blade crew Issue · Checkweigher Issue · Long sight Issue · Blade crew II
+dock-g1,2,2844,64.2,22.92,0,20,17.0,31,105,Blade crew III
+dock-g1,3,2680,64.4,22.54,0,20,10.1,162,33,Blade crew L1 · Mooring post Issue · Checkweigher II · Checkweigher III
+dock-g1,4,3423,64.5,21.71,0,20,12.0,113,20,Checkweigher L1 · Long sight II · Long sight III · Long sight L1
+dock-g1,5,3884,64.6,22.68,0,20,18.0,0,81,
+dock-g1,6,3962,100.0,0.0,2,18,17.8,62,90,Blade crew L2
+dock-g1,7,4174,64.6,22.68,0,18,26.3,120,18,Blade crew L3
+dock-g1,8,4202,100.0,0.0,4,14,12.9,68,37,Long sight L2
+dock-g1,9,4172,100.0,0.0,2,12,12.0,0,129,
+dock-g1,10,3676,100.0,0.0,4,8,4.1,172,65,Long sight L3 · Checkweigher L2
+dock-g1,11,4603,100.0,0.0,6,2,18.8,76,133,Checkweigher L3
+dock-g1,12,4595,38.3,39.45,0,2,23.4,159,20,Stovepipe Issue · Stovepipe II
+dock-g1,13,4149,61.4,24.69,0,2,10.6,86,24,Stovepipe III · Stovepipe L1
+dock-g1,14,4396,64.2,22.89,0,2,8.6,73,22,Stovepipe L2
+dock-g1,15,4505,66.1,21.71,0,2,7.8,0,145,
+dock-g1,16,4704,64.4,22.75,0,2,10.2,140,85,Stovepipe L3
+dock-g1,17,4239,48.1,33.21,0,2,13.9,137,21,Long sight Issue · Long sight II
+dock-g1,18,5174,63.8,23.14,0,2,2.9,65,62,Long sight III · Long sight L1
+dock-g1,19,5087,75.7,15.54,0,2,3.9,68,91,Long sight L2
+dock-g1,20,5087,74.3,16.46,0,2,3.3,132,72,Long sight L3
+dock-g1,21,5105,77.9,14.12,0,2,3.3,209,23,Blade crew Issue · Blade crew II · Blade crew III · Blade crew L1
+dock-g1,22,4772,100.0,0.0,2,0,3.2,62,74,Blade crew L2
+dock-g2,1,2644,35.6,41.2,0,20,22.8,338,47,Pitch pot Issue · Checkweigher Issue · Long sight Issue · Pitch pot II · Pitch pot III
+dock-g2,2,2836,63.5,23.35,0,20,16.6,35,96,Pitch pot L1
+dock-g2,3,2680,67.9,20.57,0,20,8.3,149,37,Mooring post Issue · Checkweigher II · Checkweigher III · Checkweigher L1
+dock-g2,4,3423,72.6,17.53,0,20,11.7,87,50,Long sight II · Long sight III · Long sight L1
+dock-g2,5,3884,65.9,21.82,0,20,18.0,62,49,Pitch pot L2
+dock-g2,6,3585,68.9,19.87,0,20,10.0,0,121,
+dock-g2,7,4174,57.8,26.98,0,20,26.3,119,50,Pitch pot L3
+dock-g2,8,4202,68.4,20.19,0,20,15.3,68,71,Long sight L2
+dock-g2,9,3946,69.1,19.8,0,20,12.0,132,32,Long sight L3
+dock-g2,10,3703,73.2,17.18,0,20,3.4,116,26,Checkweigher L2 · Checkweigher L3
+dock-g2,11,4285,100.0,0.0,2,18,10.6,130,32,Stovepipe Issue
+dock-g2,12,4595,38.3,39.45,0,18,23.4,29,49,Stovepipe II
+dock-g2,13,4149,59.8,25.72,0,18,11.0,86,53,Stovepipe III · Stovepipe L1
+dock-g2,14,4257,59.6,25.87,0,18,9.6,73,51,Stovepipe L2
+dock-g2,15,4420,64.0,23.01,0,18,7.7,140,34,Stovepipe L3
+dock-g2,16,4704,55.2,28.69,0,18,11.2,0,114,
+dock-g2,17,4239,48.1,33.21,0,18,13.9,166,21,Long sight Issue · Long sight II · Long sight III
+dock-g2,18,5174,60.6,25.2,0,18,2.9,104,23,Long sight L1 · Long sight L2
+dock-g2,19,5038,70.3,18.98,0,18,3.5,0,120,
+dock-g2,20,5087,70.1,19.12,0,18,3.3,132,101,Long sight L3
+dock-g2,21,5113,74.4,16.36,0,18,3.2,241,20,Pitch pot Issue · Pitch pot II · Pitch pot III · Pitch pot L1 · Pitch pot L2
+dock-g2,22,5570,100.0,0.0,6,12,3.2,119,67,Pitch pot L3
+dock-g3,1,2644,35.6,41.2,0,20,22.8,345,40,Standpipe Issue · Checkweigher Issue · Long sight Issue · Standpipe II
+dock-g3,2,2782,57.5,27.22,0,20,17.5,35,89,Standpipe III
+dock-g3,3,2680,57.6,25.57,0,20,11.4,147,32,Standpipe L1 · Mooring post Issue · Checkweigher II
+dock-g3,4,3587,61.1,24.89,0,20,12.4,97,41,Checkweigher III · Checkweigher L1 · Long sight II · Long sight III
+dock-g3,5,3884,57.2,27.41,0,20,18.0,36,66,Long sight L1
+dock-g3,6,3489,58.4,26.61,0,20,12.5,66,72,Standpipe L2
+dock-g3,7,4174,56.5,27.84,0,20,26.3,0,120,
+dock-g3,8,4202,58.8,26.15,0,20,13.3,196,13,Standpipe L3 · Long sight L2
+dock-g3,9,4172,57.3,27.3,0,20,12.6,0,106,
+dock-g3,10,3632,57.4,27.28,0,20,3.9,172,44,Long sight L3 · Checkweigher L2
+dock-g3,11,4255,100.0,0.0,2,18,14.5,76,116,Checkweigher L3
+dock-g3,12,4595,38.3,39.45,0,18,23.4,130,32,Stovepipe Issue
+dock-g3,13,4149,55.8,28.3,0,18,11.7,67,55,Stovepipe II · Stovepipe III
+dock-g3,14,4341,58.2,26.76,0,18,9.8,48,78,Stovepipe L1
+dock-g3,15,4422,56.0,28.17,0,18,8.4,73,128,Stovepipe L2
+dock-g3,16,4704,58.7,26.42,0,18,9.6,140,68,Stovepipe L3
+dock-g3,17,4239,48.1,33.21,0,18,13.9,115,26,Long sight Issue
+dock-g3,18,5174,55.8,28.28,0,18,2.9,87,45,Long sight II · Long sight III · Long sight L1
+dock-g3,19,4927,57.2,27.41,0,18,3.5,68,74,Long sight L2
+dock-g3,20,5087,60.0,25.59,0,18,3.3,132,55,Long sight L3
+dock-g3,21,5050,77.6,14.33,0,18,3.2,186,29,Standpipe Issue · Standpipe II · Standpipe III
+dock-g3,22,5570,76.0,15.37,0,18,3.2,110,90,Standpipe L1 · Standpipe L2
+dock-g4,1,3020,56.1,26.48,0,20,37.8,340,45,Long sight Issue · Checkweigher Issue · Pitch pot Issue · Long sight II · Long sight III
+dock-g4,2,2939,60.3,23.93,0,20,31.8,36,93,Long sight L1
+dock-g4,3,2935,62.6,22.52,0,20,24.8,123,48,Mooring post Issue · Checkweigher II · Checkweigher III
+dock-g4,4,3846,67.1,21.05,0,20,32.3,75,67,Checkweigher L1 · Pitch pot II · Pitch pot III
+dock-g4,5,4290,60.6,23.71,0,20,38.1,35,87,Pitch pot L1
+dock-g4,6,3865,62.5,22.84,0,20,32.2,68,91,Long sight L2
+dock-g4,7,4878,59.6,24.36,0,20,45.5,0,139,
+dock-g4,8,4735,58.7,24.91,0,20,34.0,132,90,Long sight L3
+dock-g4,9,4324,61.8,22.99,0,20,35.0,62,109,Pitch pot L2
+dock-g4,10,4024,61.7,23.06,0,20,22.2,159,48,Pitch pot L3 · Checkweigher L2
+dock-g4,11,4450,81.7,11.72,0,20,23.5,76,127,Checkweigher L3
+dock-g4,12,4947,59.7,24.3,0,20,26.8,130,43,Stovepipe Issue
+dock-g4,13,4359,55.5,26.81,0,20,12.3,67,54,Stovepipe II · Stovepipe III
+dock-g4,14,4498,57.6,25.57,0,20,14.2,48,65,Stovepipe L1
+dock-g4,15,4643,63.9,21.78,0,20,15.7,73,109,Stovepipe L2
+dock-g4,16,5003,57.8,25.4,0,20,12.5,140,37,Stovepipe L3
+dock-g4,17,4541,52.4,28.67,0,20,17.5,0,110,
+dock-g4,18,5359,57.1,25.87,0,20,8.4,166,38,Long sight Issue · Long sight II · Long sight III
+dock-g4,19,5094,56.5,27.34,0,20,10.0,104,49,Long sight L1 · Long sight L2
+dock-g4,20,5431,60.1,25.5,0,20,5.7,132,30,Long sight L3
+dock-g4,21,5170,67.8,19.41,0,20,5.1,115,45,Long sight Issue
+dock-g4,22,5680,93.5,4.17,0,20,7.1,155,49,Long sight II · Long sight III · Long sight L1 · Long sight L2
+dock-g5,1,2737,45.5,34.89,0,20,24.6,333,52,Blade crew Issue · Checkweigher Issue · Long sight Issue · Blade crew II
+dock-g5,2,2844,64.2,22.92,0,20,16.1,31,105,Blade crew III
+dock-g5,3,2765,64.4,22.75,0,20,13.4,162,33,Blade crew L1 · Mooring post Issue · Checkweigher II · Checkweigher III
+dock-g5,4,3591,65.7,21.98,0,20,13.4,113,20,Checkweigher L1 · Long sight II · Long sight III · Long sight L1
+dock-g5,5,3981,64.3,22.85,0,20,20.0,0,81,
+dock-g5,6,3962,100.0,0.0,2,18,17.1,62,90,Blade crew L2
+dock-g5,7,4252,64.1,23.0,0,18,28.8,120,18,Blade crew L3
+dock-g5,8,4304,100.0,0.0,4,14,16.0,68,37,Long sight L2
+dock-g5,9,4274,100.0,0.0,2,12,15.0,0,129,
+dock-g5,10,3730,100.0,0.0,4,8,5.9,172,65,Long sight L3 · Checkweigher L2
+dock-g5,11,4289,100.0,0.0,2,6,14.1,76,137,Checkweigher L3
+dock-g5,12,4626,48.2,33.12,0,6,27.6,159,24,Stovepipe Issue · Stovepipe II
+dock-g5,13,4291,64.6,22.68,0,6,15.0,86,28,Stovepipe III · Stovepipe L1
+dock-g5,14,4330,66.0,21.76,0,6,11.0,73,26,Stovepipe L2
+dock-g5,15,4544,65.5,22.08,0,6,13.3,0,149,
+dock-g5,16,4898,64.0,23.07,0,6,10.7,140,89,Stovepipe L3
+dock-g5,17,4468,63.7,23.23,0,6,14.0,137,25,Long sight Issue · Long sight II
+dock-g5,18,5223,64.5,22.74,0,6,6.8,65,66,Long sight III · Long sight L1
+dock-g5,19,4958,65.0,22.42,0,6,5.3,68,101,Long sight L2
+dock-g5,20,5188,64.4,22.8,0,6,5.4,132,76,Long sight L3
+dock-g5,21,5018,77.6,14.3,0,6,4.5,170,66,Blade crew Issue · Blade crew II · Blade crew III
+dock-g5,22,5718,89.6,6.28,0,6,4.8,101,136,Blade crew L1 · Blade crew L2
+dock-g6,1,2737,45.5,34.89,0,20,24.6,338,47,Pitch pot Issue · Checkweigher Issue · Long sight Issue · Pitch pot II · Pitch pot III
+dock-g6,2,2836,63.5,23.35,0,20,15.9,35,96,Pitch pot L1
+dock-g6,3,2765,67.5,20.78,0,20,10.9,149,37,Mooring post Issue · Checkweigher II · Checkweigher III · Checkweigher L1
+dock-g6,4,3609,69.9,19.27,0,20,16.9,87,50,Long sight II · Long sight III · Long sight L1
+dock-g6,5,3981,65.9,21.82,0,20,20.0,62,49,Pitch pot L2
+dock-g6,6,3585,69.2,19.71,0,20,9.0,0,121,
+dock-g6,7,4252,64.1,23.0,0,20,28.8,119,50,Pitch pot L3
+dock-g6,8,4304,68.1,20.41,0,20,19.9,68,71,Long sight L2
+dock-g6,9,4274,68.7,20.01,0,20,14.5,0,164,
+dock-g6,10,3743,73.2,17.18,0,20,6.5,248,26,Long sight L3 · Checkweigher L2 · Checkweigher L3
+dock-g6,11,4180,100.0,0.0,2,18,13.1,159,15,Stovepipe Issue · Stovepipe II
+dock-g6,12,4626,48.2,33.12,0,18,27.6,38,23,Stovepipe III
+dock-g6,13,4249,60.3,25.43,0,18,16.6,48,65,Stovepipe L1
+dock-g6,14,4307,64.0,23.03,0,18,12.8,73,63,Stovepipe L2
+dock-g6,15,4465,66.0,21.78,0,18,13.7,140,46,Stovepipe L3
+dock-g6,16,4898,64.0,23.07,0,18,11.4,0,126,
+dock-g6,17,4420,61.2,24.86,0,18,14.4,166,33,Long sight Issue · Long sight II · Long sight III
+dock-g6,18,5223,60.8,25.09,0,18,6.8,104,35,Long sight L1 · Long sight L2
+dock-g6,19,4958,65.7,21.98,0,18,6.1,0,138,
+dock-g6,20,5188,62.3,24.14,0,18,5.4,132,113,Long sight L3
+dock-g6,21,5030,73.6,16.85,0,18,4.5,179,94,Pitch pot Issue · Pitch pot II · Pitch pot III · Pitch pot L1
+dock-g6,22,5718,86.6,8.05,0,18,4.8,181,84,Pitch pot L2 · Pitch pot L3
+dock-g7,1,2737,45.5,34.89,0,20,24.6,345,40,Standpipe Issue · Checkweigher Issue · Long sight Issue · Standpipe II
+dock-g7,2,2782,57.5,27.22,0,20,15.6,35,89,Standpipe III
+dock-g7,3,2765,57.1,27.46,0,20,13.4,147,32,Standpipe L1 · Mooring post Issue · Checkweigher II
+dock-g7,4,3525,65.1,21.57,0,20,12.0,97,41,Checkweigher III · Checkweigher L1 · Long sight II · Long sight III
+dock-g7,5,3981,56.9,27.58,0,20,21.0,36,66,Long sight L1
+dock-g7,6,3489,60.1,25.5,0,20,11.6,66,72,Standpipe L2
+dock-g7,7,4252,56.0,28.16,0,20,29.8,0,120,
+dock-g7,8,4439,61.8,24.44,0,20,15.6,196,13,Standpipe L3 · Long sight L2
+dock-g7,9,4274,57.6,27.13,0,20,15.8,0,106,
+dock-g7,10,3730,63.0,23.68,0,20,5.9,172,44,Long sight L3 · Checkweigher L2
+dock-g7,11,4174,59.0,26.22,0,20,13.8,76,117,Checkweigher L3
+dock-g7,12,4626,56.0,28.18,0,20,26.4,130,33,Stovepipe Issue
+dock-g7,13,4214,55.8,28.27,0,20,16.0,67,56,Stovepipe II · Stovepipe III
+dock-g7,14,4268,58.4,26.62,0,20,12.0,48,79,Stovepipe L1
+dock-g7,15,4461,56.0,28.16,0,20,14.5,73,129,Stovepipe L2
+dock-g7,16,4898,55.9,28.21,0,20,11.8,140,69,Stovepipe L3
+dock-g7,17,4377,55.8,28.26,0,20,15.5,115,27,Long sight Issue
+dock-g7,18,5223,56.0,28.15,0,20,7.3,87,46,Long sight II · Long sight III · Long sight L1
+dock-g7,19,4958,59.9,25.67,0,20,6.9,68,81,Long sight L2
+dock-g7,20,5188,59.0,26.26,0,20,5.4,132,56,Long sight L3
+dock-g7,21,4970,80.8,11.6,0,20,4.5,151,65,Standpipe Issue · Standpipe II
+dock-g7,22,5718,76.1,15.3,0,20,4.8,145,91,Standpipe III · Standpipe L1 · Standpipe L2
+dock-g8,1,3020,56.1,26.48,0,20,37.2,340,45,Long sight Issue · Checkweigher Issue · Pitch pot Issue · Long sight II · Long sight III
+dock-g8,2,2939,60.3,23.93,0,20,29.0,36,81,Long sight L1
+dock-g8,3,2822,59.7,24.76,0,20,18.6,123,36,Mooring post Issue · Checkweigher II · Checkweigher III
+dock-g8,4,3835,77.7,13.45,0,20,21.9,110,20,Checkweigher L1 · Pitch pot II · Pitch pot III · Pitch pot L1
+dock-g8,5,4227,64.1,21.64,0,20,30.8,0,75,
+dock-g8,6,3865,63.8,21.82,0,20,27.4,68,85,Long sight L2
+dock-g8,7,4819,63.8,21.82,0,20,36.6,0,133,
+dock-g8,8,4735,63.1,22.41,0,20,32.0,194,28,Long sight L3 · Pitch pot L2
+dock-g8,9,4402,64.4,21.43,0,20,26.6,0,109,
+dock-g8,10,3807,69.0,19.82,0,20,10.0,159,48,Pitch pot L3 · Checkweigher L2
+dock-g8,11,4402,71.7,18.09,0,20,14.5,76,115,Checkweigher L3
+dock-g8,12,4887,57.7,25.52,0,20,27.2,130,31,Stovepipe Issue
+dock-g8,13,4299,64.4,21.45,0,20,8.2,67,42,Stovepipe II · Stovepipe III
+dock-g8,14,4423,53.5,27.99,0,20,14.8,48,53,Stovepipe L1
+dock-g8,15,4643,59.8,24.2,0,20,12.8,73,97,Stovepipe L2
+dock-g8,16,4972,62.7,22.46,0,20,9.1,140,25,Stovepipe L3
+dock-g8,17,4466,52.9,28.37,0,20,14.5,0,86,
+dock-g8,18,5347,63.8,23.15,0,20,8.4,137,37,Long sight Issue · Long sight II
+dock-g8,19,5110,63.9,21.74,0,20,8.0,133,19,Long sight III · Long sight L1 · Long sight L2
+dock-g8,20,5384,61.6,23.14,0,20,9.9,0,132,
+dock-g8,21,5127,69.9,18.15,0,20,5.5,247,27,Long sight L3 · Long sight Issue
+dock-g8,22,5680,76.3,15.15,0,20,7.0,155,31,Long sight II · Long sight III · Long sight L1 · Long sight L2
+dock-g9,1,3401,100.0,0.0,1,19,33.5,333,51,Blade crew Issue · Checkweigher Issue · Long sight Issue · Blade crew II
+dock-g9,2,3193,100.0,0.0,2,17,20.2,31,102,Blade crew III
+dock-g9,3,3121,100.0,0.0,4,13,25.4,142,47,Blade crew L1 · Mooring post Issue · Checkweigher II
+dock-g9,4,3891,100.0,0.0,6,7,24.2,97,47,Checkweigher III · Checkweigher L1 · Long sight II · Long sight III
+dock-g9,5,4404,69.9,18.55,0,7,32.8,36,66,Long sight L1
+dock-g9,6,4082,100.0,0.0,5,2,24.2,62,69,Blade crew L2
+dock-g9,7,4656,67.4,19.64,0,2,45.3,0,117,
+dock-g9,8,1568,100.0,0.0,2,0,14.4,120,18,Blade crew L3
+dock-g10,1,3125,67.0,21.13,0,20,38.0,338,47,Pitch pot Issue · Checkweigher Issue · Long sight Issue · Pitch pot II · Pitch pot III
+dock-g10,2,2961,69.8,19.34,0,20,32.9,35,96,Pitch pot L1
+dock-g10,3,3168,71.7,18.11,0,20,32.9,149,31,Mooring post Issue · Checkweigher II · Checkweigher III · Checkweigher L1
+dock-g10,4,3818,75.9,15.4,0,20,27.7,87,38,Long sight II · Long sight III · Long sight L1
+dock-g10,5,4309,68.6,20.06,0,20,30.0,62,37,Pitch pot L2
+dock-g10,6,3918,77.7,14.27,0,20,24.8,0,109,
+dock-g10,7,4491,63.0,23.68,0,20,37.5,119,38,Pitch pot L3
+dock-g10,8,4582,82.8,10.37,0,20,24.9,68,59,Long sight L2
+dock-g10,9,4332,77.9,13.3,0,20,29.3,0,140,
+dock-g10,10,4244,83.1,10.8,0,20,16.4,172,60,Long sight L3 · Checkweigher L2
+dock-g10,11,4622,100.0,0.0,4,16,23.1,76,126,Checkweigher L3
+dock-g10,12,4916,73.4,16.02,0,16,26.3,130,42,Stovepipe Issue
+dock-g10,13,4447,60.8,23.65,0,16,15.7,115,23,Stovepipe II · Stovepipe III · Stovepipe L1
+dock-g10,14,4546,70.9,17.51,0,16,20.2,0,82,
+dock-g10,15,4598,67.4,19.66,0,16,19.8,73,132,Stovepipe L2
+dock-g10,16,5018,64.7,21.24,0,16,19.7,140,72,Stovepipe L3
+dock-g10,17,4428,68.5,18.97,0,16,29.5,115,27,Long sight Issue
+dock-g10,18,5402,68.8,18.82,0,16,12.4,87,40,Long sight II · Long sight III · Long sight L1
+dock-g10,19,5038,68.9,18.75,0,16,17.1,68,99,Long sight L2
+dock-g10,20,5423,69.2,18.56,0,16,15.4,132,92,Long sight L3
+dock-g10,21,5157,74.4,16.41,0,16,7.6,179,54,Pitch pot Issue · Pitch pot II · Pitch pot III · Pitch pot L1
+dock-g10,22,5731,87.7,7.43,0,16,11.9,181,44,Pitch pot L2 · Pitch pot L3
+dock-g11,1,2849,67.0,21.13,0,20,37.4,345,40,Standpipe Issue · Checkweigher Issue · Long sight Issue · Standpipe II
+dock-g11,2,2983,69.8,19.34,0,20,32.3,35,83,Standpipe III
+dock-g11,3,2783,67.9,20.51,0,20,35.8,44,117,Standpipe L1
+dock-g11,4,3870,78.6,13.71,0,20,28.7,171,40,Mooring post Issue · Checkweigher II · Checkweigher III · Checkweigher L1 · Long sight II
+dock-g11,5,4404,82.8,10.37,0,20,32.2,65,30,Long sight III · Long sight L1
+dock-g11,6,3845,80.3,11.88,0,20,18.3,66,36,Standpipe L2
+dock-g11,7,4430,63.2,23.57,0,20,37.3,0,84,
+dock-g11,8,4495,100.0,0.0,6,14,20.7,128,43,Standpipe L3
+dock-g11,9,4373,82.6,10.47,0,14,30.5,68,56,Long sight L2
+dock-g11,10,3966,100.0,0.0,2,12,13.3,132,15,Long sight L3
+dock-g11,11,4718,100.0,0.0,6,6,17.1,116,46,Checkweigher L2 · Checkweigher L3
+dock-g11,12,4826,100.0,0.0,1,5,30.1,0,91,
+dock-g11,13,4420,80.9,11.53,0,5,18.0,130,39,Stovepipe Issue
+dock-g11,14,4577,77.2,13.75,0,5,13.4,67,31,Stovepipe II · Stovepipe III
+dock-g11,15,4719,83.3,10.08,0,5,18.4,121,33,Stovepipe L1 · Stovepipe L2
+dock-g11,16,5001,72.7,16.43,0,5,18.0,0,107,
+dock-g11,17,4594,68.5,18.97,0,5,25.6,0,180,
+dock-g11,18,5512,83.2,10.13,0,5,11.1,140,122,Stovepipe L3
+dock-g11,19,5004,77.9,14.12,0,5,15.7,202,29,Long sight Issue · Long sight II · Long sight III · Long sight L1
+dock-g11,20,5276,75.9,14.52,0,5,17.1,68,74,Long sight L2
+dock-g11,21,5134,79.7,13.01,0,5,7.5,132,84,Long sight L3
+dock-g11,22,5761,92.0,4.81,0,5,11.7,186,57,Standpipe Issue · Standpipe II · Standpipe III
+dock-g12,1,2770,43.7,36.01,0,20,33.0,340,45,Long sight Issue · Checkweigher Issue · Pitch pot Issue · Long sight II · Long sight III
+dock-g12,2,2673,45.4,34.96,0,20,29.5,36,93,Long sight L1
+dock-g12,3,2700,76.2,15.25,0,20,25.4,123,54,Mooring post Issue · Checkweigher II · Checkweigher III
+dock-g12,4,3576,82.8,10.97,0,20,18.1,110,44,Checkweigher L1 · Pitch pot II · Pitch pot III · Pitch pot L1
+dock-g12,5,4011,78.0,14.08,0,20,20.8,68,37,Long sight L2
+dock-g12,6,3350,71.2,18.4,0,20,21.2,0,109,
+dock-g12,7,4189,47.8,33.43,0,20,34.9,132,25,Long sight L3
+dock-g12,8,4288,81.5,11.86,0,20,23.2,62,52,Pitch pot L2
+dock-g12,9,4100,69.9,19.24,0,20,28.7,0,145,
+dock-g12,10,3795,100.0,0.0,2,18,6.0,235,19,Pitch pot L3 · Checkweigher L2 · Checkweigher L3
+dock-g12,11,4230,100.0,0.0,4,14,15.5,130,37,Stovepipe Issue
+dock-g12,12,4665,43.6,34.75,0,14,37.4,29,54,Stovepipe II
+dock-g12,13,4267,55.0,28.78,0,14,24.6,86,58,Stovepipe III · Stovepipe L1
+dock-g12,14,4282,75.6,15.58,0,14,23.2,73,50,Stovepipe L2
+dock-g12,15,4463,100.0,0.0,4,10,20.3,140,32,Stovepipe L3
+dock-g12,16,4906,75.5,15.67,0,10,19.9,0,112,
+dock-g12,17,4358,51.5,31.04,0,10,27.5,166,19,Long sight Issue · Long sight II · Long sight III
+dock-g12,18,5279,72.1,17.87,0,10,16.5,104,15,Long sight L1 · Long sight L2
+dock-g12,19,4953,75.8,15.52,0,10,14.5,0,112,
+dock-g12,20,5201,76.1,15.29,0,10,15.8,132,93,Long sight L3
+dock-g12,21,5055,75.8,14.61,0,10,5.8,202,63,Long sight Issue · Long sight II · Long sight III · Long sight L1
+dock-g12,22,5441,73.9,15.73,0,10,11.3,200,40,Long sight L2 · Long sight L3
+salt-s1,1,2674,59.1,46.82,0,20,19.3,130,132,Stovepipe Issue
+salt-s1,2,4031,21.3,90.03,0,20,30.1,115,162,Long sight Issue
+salt-s1,3,4292,59.4,46.48,0,20,14.9,188,140,Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe L2
+salt-s1,4,3811,100.0,0.0,2,18,35.5,227,49,Stovepipe L3 · Long sight II · Long sight III · Long sight R1
+salt-s1,5,3776,26.0,84.71,0,18,9.3,90,50,Cloudburst Issue
+salt-s1,6,5031,52.9,53.94,0,18,14.8,68,73,Long sight R2
+salt-s1,7,4790,51.3,55.75,0,18,16.6,151,30,Long sight R3 · Cloudburst II
+salt-s1,8,4757,100.0,0.0,2,16,12.8,57,61,Cloudburst III · Cloudburst L1
+salt-s1,9,4802,58.2,47.84,0,16,10.7,55,104,Cloudburst L2
+salt-s1,10,3309,25.7,85.02,0,16,6.0,106,78,Cloudburst L3
+salt-s1,11,4810,100.0,0.0,3,13,12.6,115,12,Long sight Issue
+salt-s1,12,4784,75.5,28.04,0,13,9.7,87,17,Long sight II · Long sight III · Long sight R1
+salt-s1,13,4705,77.9,25.28,0,13,8.4,68,55,Long sight R2
+salt-s1,14,4839,74.4,29.24,0,13,3.7,132,20,Long sight R3
+salt-s1,15,4199,48.3,59.12,0,13,5.0,0,63,
+salt-s1,16,5020,60.6,45.1,0,13,10.0,124,35,Tow hook Issue · Tow hook II
+salt-s1,17,4761,100.0,0.0,1,12,5.4,126,21,Tow hook III · Tow hook L1 · Tow hook L2
+salt-s1,18,5748,100.0,0.0,1,11,6.2,106,73,Tow hook L3
+salt-s2,1,3255,56.3,50.02,0,20,28.0,130,132,Stovepipe Issue
+salt-s2,2,4054,26.3,84.38,0,20,19.8,130,147,Stovepipe Issue
+salt-s2,3,4897,60.3,45.43,0,20,15.7,259,48,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1 · Stovepipe II
+salt-s2,4,3890,100.0,0.0,2,18,20.9,86,98,Stovepipe III · Stovepipe R1
+salt-s2,5,4107,59.2,46.73,0,18,10.8,163,26,Cloudburst Issue · Stovepipe L2
+salt-s2,6,5607,63.6,41.65,0,18,10.8,0,117,
+salt-s2,7,4803,59.0,46.96,0,18,10.9,191,34,Stovepipe L3 · Long sight II · Long sight III
+salt-s2,8,4967,100.0,0.0,6,12,12.7,104,12,Long sight R1 · Long sight R2
+salt-s2,9,5338,58.7,47.25,0,12,13.2,0,110,
+salt-s2,10,4157,55.1,51.41,0,12,14.0,132,58,Long sight R3
+salt-s2,11,5470,60.5,45.22,0,12,14.8,73,36,Stovepipe R2
+salt-s2,12,5253,100.0,0.0,6,6,12.0,0,118,
+salt-s2,13,5352,61.3,44.31,0,6,15.9,184,40,Stovepipe R3 · Cloudburst II · Cloudburst III
+salt-s2,14,5335,74.1,29.64,0,6,10.7,87,50,Cloudburst R1 · Cloudburst R2
+salt-s2,15,4289,59.5,46.4,0,6,3.8,0,93,
+salt-s2,16,5345,100.0,0.0,2,4,12.2,106,81,Cloudburst R3
+salt-s2,17,4764,71.7,32.35,0,4,7.7,166,28,Long sight Issue · Long sight II · Long sight III
+salt-s2,18,5450,100.0,0.0,3,1,3.7,104,72,Long sight R1 · Long sight R2
+salt-s3,1,3255,56.3,50.02,0,20,28.0,130,132,Stovepipe Issue
+salt-s3,2,4054,26.3,84.38,0,20,19.8,130,147,Stovepipe Issue
+salt-s3,3,4908,55.7,50.68,0,20,17.6,230,77,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1
+salt-s3,4,3883,100.0,0.0,2,18,20.0,73,140,Stovepipe L2
+salt-s3,5,4105,57.0,49.2,0,18,6.4,191,40,Stovepipe L3 · Long sight II · Long sight III
+salt-s3,6,5540,59.1,46.82,0,18,11.4,103,28,Long sight R1 · Stovepipe II · Stovepipe III
+salt-s3,7,5323,57.7,48.46,0,18,15.7,48,94,Stovepipe L1
+salt-s3,8,5245,100.0,0.0,6,12,17.9,158,18,Cloudburst Issue · Long sight R2
+salt-s3,9,5478,59.5,46.34,0,12,13.7,0,116,
+salt-s3,10,3414,58.3,47.73,0,12,3.1,132,64,Long sight R3
+salt-s3,11,5323,57.7,48.41,0,12,9.9,73,42,Stovepipe L2
+salt-s3,12,5549,100.0,0.0,6,6,13.3,0,124,
+salt-s3,13,5374,66.4,38.44,0,6,13.9,216,14,Stovepipe L3 · Cloudburst II · Cloudburst III · Cloudburst R1
+salt-s3,14,5260,65.0,40.03,0,6,10.5,55,56,Cloudburst R2
+salt-s3,15,4358,62.2,43.31,0,6,3.7,0,99,
+salt-s3,16,5393,100.0,0.0,1,5,12.3,106,88,Cloudburst R3
+salt-s3,17,4601,63.6,41.64,0,5,3.6,166,35,Long sight Issue · Long sight II · Long sight III
+salt-s3,18,5290,100.0,0.0,3,2,3.7,104,79,Long sight R1 · Long sight R2
+salt-s4,1,2674,59.1,46.82,0,20,19.3,130,132,Stovepipe Issue
+salt-s4,2,4054,26.3,84.38,0,20,19.8,130,147,Stovepipe Issue
+salt-s4,3,4950,62.3,43.15,0,20,15.8,230,77,Long sight Issue · Stovepipe II · Stovepipe III · Stovepipe L1
+salt-s4,4,4185,100.0,0.0,2,18,33.2,73,140,Stovepipe L2
+salt-s4,5,3825,62.0,43.49,0,18,5.4,191,40,Stovepipe L3 · Long sight II · Long sight III
+salt-s4,6,5476,61.9,43.64,0,18,10.3,103,28,Long sight R1 · Stovepipe II · Stovepipe III
+salt-s4,7,4862,57.8,48.28,0,18,13.3,48,88,Stovepipe L1
+salt-s4,8,5268,100.0,0.0,6,12,21.0,158,12,Cloudburst Issue · Long sight R2
+salt-s4,9,5367,59.5,46.34,0,12,15.8,0,110,
+salt-s4,10,4157,53.5,53.24,0,12,15.9,132,58,Long sight R3
+salt-s4,11,5471,58.5,47.5,0,12,14.4,73,36,Stovepipe L2
+salt-s4,12,5297,100.0,0.0,6,6,10.9,0,118,
+salt-s4,13,5363,67.2,37.5,0,6,16.2,184,40,Stovepipe L3 · Cloudburst II · Cloudburst III
+salt-s4,14,5260,65.0,40.03,0,6,10.5,87,50,Cloudburst R1 · Cloudburst R2
+salt-s4,15,4358,62.2,43.31,0,6,3.7,0,93,
+salt-s4,16,5393,100.0,0.0,2,4,12.3,106,81,Cloudburst R3
+salt-s4,17,4601,63.6,41.64,0,4,3.6,166,28,Long sight Issue · Long sight II · Long sight III
+salt-s4,18,5290,100.0,0.0,3,1,3.7,104,72,Long sight R1 · Long sight R2
+mill-s1,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s1,2,2585,100.0,0.0,2,14,19.3,115,99,Long sight Issue
+mill-s1,3,2685,47.8,31.31,0,14,21.5,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s1,4,3203,25.1,44.9,0,14,22.0,125,84,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s1,5,3857,39.0,36.6,0,14,30.0,0,121,
+mill-s1,6,3520,49.7,30.18,0,14,28.2,183,20,Long sight L3 · Long sight II · Long sight III
+mill-s1,7,3794,37.7,37.35,0,14,36.4,36,36,Long sight L1
+mill-s1,8,4266,49.8,30.13,0,14,40.7,55,79,Cloudburst L2
+mill-s1,9,5061,26.7,43.97,0,14,50.1,106,36,Cloudburst L3
+mill-s1,10,4670,48.6,30.82,0,14,34.9,68,28,Long sight L2
+mill-s1,11,4299,48.7,30.77,0,14,26.1,0,111,
+mill-s1,12,3815,32.2,40.66,0,14,31.9,132,16,Long sight L3
+mill-s1,13,4737,48.7,30.77,0,14,28.0,0,80,
+mill-s1,14,4652,37.0,37.79,0,14,27.5,115,27,Long sight Issue
+mill-s1,15,3974,48.7,30.77,0,14,23.4,87,28,Long sight II · Long sight III · Long sight R1
+mill-s1,16,4763,37.3,37.6,0,14,28.3,68,23,Long sight R2
+mill-s1,17,4696,44.5,33.26,0,14,22.4,132,25,Long sight R3
+mill-s1,18,4006,48.4,30.97,0,14,15.5,116,10,Rag picker Issue · Rag picker II · Rag picker III
+mill-s1,19,4427,32.2,40.66,0,14,25.9,24,29,Rag picker L1
+mill-s1,20,4619,68.7,18.77,0,14,12.2,112,13,Rag picker L2 · Rag picker L3
+mill-s1,21,4030,51.1,29.34,0,14,8.4,118,55,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s1,22,3994,68.9,18.64,0,14,13.1,94,43,Night watch R3
+mill-s2,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s2,2,2667,100.0,0.0,2,14,14.3,115,99,Long sight Issue
+mill-s2,3,2706,47.8,31.31,0,14,18.0,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s2,4,3203,35.1,38.91,0,14,19.6,125,84,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s2,5,3857,34.6,39.22,0,14,29.0,0,121,
+mill-s2,6,3529,49.7,30.18,0,14,27.0,183,20,Long sight L3 · Long sight II · Long sight III
+mill-s2,7,3794,39.6,36.22,0,14,35.9,36,36,Long sight L1
+mill-s2,8,4291,49.8,30.13,0,14,38.1,55,79,Cloudburst L2
+mill-s2,9,5061,26.7,43.97,0,14,47.6,106,36,Cloudburst L3
+mill-s2,10,4670,48.6,30.82,0,14,31.7,68,28,Long sight L2
+mill-s2,11,4299,48.7,30.77,0,14,23.8,0,111,
+mill-s2,12,3815,39.8,36.11,0,14,28.4,132,16,Long sight L3
+mill-s2,13,4818,48.7,30.77,0,14,22.5,0,80,
+mill-s2,14,4696,40.6,35.61,0,14,19.1,115,27,Long sight Issue
+mill-s2,15,4021,48.7,30.77,0,14,17.9,87,28,Long sight II · Long sight III · Long sight R1
+mill-s2,16,4773,39.4,36.32,0,14,20.5,68,23,Long sight R2
+mill-s2,17,4752,38.8,36.7,0,14,16.7,132,25,Long sight R3
+mill-s2,18,4006,48.5,30.91,0,14,9.1,97,29,Rag picker Issue · Rag picker II
+mill-s2,19,4476,39.0,36.61,0,14,16.8,43,29,Rag picker III · Rag picker L1
+mill-s2,20,4653,100.0,0.0,2,12,6.8,112,12,Rag picker L2 · Rag picker L3
+mill-s2,21,4090,56.2,26.24,0,12,5.7,118,54,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s2,22,4082,73.0,16.22,0,12,7.8,94,42,Night watch R3
+mill-s3,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s3,2,2715,100.0,0.0,2,14,11.3,115,99,Long sight Issue
+mill-s3,3,2706,40.7,35.54,0,14,18.1,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s3,4,3203,40.7,35.54,0,14,18.0,125,84,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s3,5,3857,40.9,35.47,0,14,27.1,0,121,
+mill-s3,6,3529,40.8,35.51,0,14,26.6,183,20,Long sight L3 · Long sight II · Long sight III
+mill-s3,7,3794,45.9,32.47,0,14,34.9,36,36,Long sight L1
+mill-s3,8,4291,40.9,35.46,0,14,36.9,55,79,Cloudburst L2
+mill-s3,9,5061,26.7,43.97,0,14,45.2,106,36,Cloudburst L3
+mill-s3,10,4670,45.0,32.97,0,14,27.5,68,28,Long sight L2
+mill-s3,11,4299,49.2,30.47,0,14,22.6,0,111,
+mill-s3,12,3815,45.5,32.67,0,14,26.8,132,16,Long sight L3
+mill-s3,13,4818,47.8,31.31,0,14,20.1,0,80,
+mill-s3,14,4760,44.2,33.45,0,14,14.5,115,27,Long sight Issue
+mill-s3,15,4063,52.5,28.47,0,14,15.3,87,28,Long sight II · Long sight III · Long sight R1
+mill-s3,16,4828,44.2,33.47,0,14,14.9,68,23,Long sight R2
+mill-s3,17,4809,44.5,33.26,0,14,13.2,132,25,Long sight R3
+mill-s3,18,4024,49.1,30.54,0,14,6.2,97,29,Rag picker Issue · Rag picker II
+mill-s3,19,4473,44.7,33.17,0,14,12.8,43,29,Rag picker III · Rag picker L1
+mill-s3,20,4689,48.9,30.66,0,14,3.3,112,13,Rag picker L2 · Rag picker L3
+mill-s3,21,4126,100.0,0.0,2,12,5.1,118,54,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s3,22,4061,72.8,16.3,0,12,7.9,94,42,Night watch R3
+mill-s4,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s4,2,2715,100.0,0.0,2,14,11.3,115,99,Long sight Issue
+mill-s4,3,2706,100.0,0.0,2,12,16.4,196,50,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s4,4,3203,100.0,0.0,2,10,16.7,125,80,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s4,5,3857,40.9,35.47,0,10,27.1,0,117,
+mill-s4,6,3972,100.0,0.0,2,8,33.1,183,15,Long sight L3 · Long sight II · Long sight III
+mill-s4,7,3794,45.9,32.47,0,8,34.9,36,31,Long sight L1
+mill-s4,8,4291,80.4,11.78,0,8,34.5,55,74,Cloudburst L2
+mill-s4,9,5061,26.7,43.97,0,8,45.2,106,31,Cloudburst L3
+mill-s4,10,4670,76.3,14.24,0,8,25.9,68,23,Long sight L2
+mill-s4,11,4299,100.0,0.0,2,6,20.6,0,105,
+mill-s4,12,3815,45.5,32.67,0,6,26.8,132,10,Long sight L3
+mill-s4,13,4818,76.3,14.19,0,6,19.2,0,74,
+mill-s4,14,4760,100.0,0.0,2,4,14.0,115,20,Long sight Issue
+mill-s4,15,4063,76.3,14.19,0,4,13.9,87,21,Long sight II · Long sight III · Long sight R1
+mill-s4,16,4828,44.2,33.47,0,4,14.9,68,16,Long sight R2
+mill-s4,17,4809,44.5,33.26,0,4,13.2,132,18,Long sight R3
+mill-s4,18,4024,78.5,12.91,0,4,6.2,97,22,Rag picker Issue · Rag picker II
+mill-s4,19,4473,44.7,33.17,0,4,12.8,43,22,Rag picker III · Rag picker L1
+mill-s4,20,4689,48.9,30.66,0,4,3.3,38,80,Rag picker L2
+mill-s4,21,4126,80.6,11.62,0,4,4.8,192,48,Rag picker L3 · Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s4,22,4194,100.0,0.0,2,2,7.1,94,35,Night watch R3
+mill-s5,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s5,2,2715,100.0,0.0,2,14,11.3,115,99,Long sight Issue
+mill-s5,3,2706,71.0,17.4,0,14,16.3,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s5,4,3203,40.7,35.54,0,14,16.7,125,84,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s5,5,3857,40.9,35.47,0,14,27.1,0,121,
+mill-s5,6,3529,69.4,18.34,0,14,25.3,183,20,Long sight L3 · Long sight II · Long sight III
+mill-s5,7,3794,45.9,32.47,0,14,34.9,36,36,Long sight L1
+mill-s5,8,4291,72.5,16.51,0,14,35.7,55,79,Cloudburst L2
+mill-s5,9,5061,26.7,43.97,0,14,45.2,106,36,Cloudburst L3
+mill-s5,10,4670,67.9,19.27,0,14,27.2,68,28,Long sight L2
+mill-s5,11,4299,67.9,19.23,0,14,20.2,0,111,
+mill-s5,12,3815,45.5,32.67,0,14,26.8,132,16,Long sight L3
+mill-s5,13,4818,67.9,19.23,0,14,19.7,0,80,
+mill-s5,14,4684,45.5,32.69,0,14,15.4,115,27,Long sight Issue
+mill-s5,15,3978,67.9,19.23,0,14,16.8,87,28,Long sight II · Long sight III · Long sight R1
+mill-s5,16,4683,44.2,33.47,0,14,20.9,68,23,Long sight R2
+mill-s5,17,4761,44.5,33.26,0,14,19.8,132,25,Long sight R3
+mill-s5,18,3997,70.1,17.94,0,14,16.2,116,10,Rag picker Issue · Rag picker II · Rag picker III
+mill-s5,19,4383,44.7,33.17,0,14,25.0,24,29,Rag picker L1
+mill-s5,20,4689,48.9,30.66,0,14,15.4,112,13,Rag picker L2 · Rag picker L3
+mill-s5,21,4019,70.3,17.79,0,14,8.4,118,55,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s5,22,4065,100.0,0.0,2,12,12.0,94,42,Night watch R3
+mill-s6,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s6,2,2865,100.0,0.0,4,12,8.3,115,97,Long sight Issue
+mill-s6,3,2795,100.0,0.0,2,10,13.0,196,48,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s6,4,3347,100.0,0.0,2,8,13.7,125,78,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s6,5,3857,100.0,0.0,2,6,24.1,0,114,
+mill-s6,6,3591,100.0,0.0,2,4,25.5,183,12,Long sight L3 · Long sight II · Long sight III
+mill-s6,7,3794,100.0,0.0,2,2,32.4,36,27,Long sight L1
+mill-s6,8,4291,49.8,30.13,0,2,32.6,55,70,Cloudburst L2
+mill-s6,9,5061,33.7,43.97,0,2,41.2,106,27,Cloudburst L3
+mill-s6,10,2916,100.0,0.0,2,0,11.4,0,66,
+mill-s7,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s7,2,2865,100.0,0.0,4,12,8.3,115,97,Long sight Issue
+mill-s7,3,2706,100.0,0.0,2,10,11.4,196,48,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s7,4,3203,100.0,0.0,2,8,11.3,125,78,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s7,5,3857,82.7,10.35,0,8,23.0,0,115,
+mill-s7,6,3972,100.0,0.0,4,4,31.6,183,12,Long sight L3 · Long sight II · Long sight III
+mill-s7,7,3794,100.0,0.0,2,2,32.3,36,27,Long sight L1
+mill-s7,8,4291,80.4,11.78,0,2,31.8,55,70,Cloudburst L2
+mill-s7,9,5061,33.7,43.97,0,2,41.2,106,27,Cloudburst L3
+mill-s7,10,2916,100.0,0.0,2,0,11.4,0,66,
+mill-s8,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s8,2,2643,100.0,0.0,4,12,13.6,115,97,Long sight Issue
+mill-s8,3,2795,100.0,0.0,2,10,18.6,196,48,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s8,4,3347,100.0,0.0,2,8,21.2,125,78,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s8,5,3857,100.0,0.0,2,6,27.2,0,114,
+mill-s8,6,3529,49.7,30.18,0,6,27.5,183,13,Long sight L3 · Long sight II · Long sight III
+mill-s8,7,3794,100.0,0.0,2,4,34.9,36,28,Long sight L1
+mill-s8,8,4291,49.8,30.13,0,4,40.1,55,71,Cloudburst L2
+mill-s8,9,5061,26.7,43.97,0,4,49.5,106,28,Cloudburst L3
+mill-s8,10,4670,100.0,0.0,2,2,32.3,68,19,Long sight L2
+mill-s8,11,1977,100.0,0.0,2,0,10.3,0,56,
+mill-s9,1,3057,100.0,0.0,2,18,33.2,195,117,Long sight Issue · Night watch Issue
+mill-s9,2,2625,100.0,0.0,2,16,17.2,115,101,Long sight Issue
+mill-s9,3,2707,47.8,31.31,0,16,19.8,196,54,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s9,4,3246,100.0,0.0,2,14,21.2,125,72,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s9,5,3854,45.2,32.85,0,14,31.0,0,109,
+mill-s9,6,3525,50.1,29.93,0,14,30.8,154,37,Long sight L3 · Long sight II
+mill-s9,7,3802,30.9,41.46,0,14,35.5,65,24,Long sight III · Long sight L1
+mill-s9,8,4266,49.8,30.13,0,14,40.7,55,55,Cloudburst L2
+mill-s9,9,5089,25.6,44.6,0,14,49.4,106,12,Cloudburst L3
+mill-s9,10,4652,48.6,30.82,0,14,38.5,0,72,
+mill-s9,11,4386,48.7,30.77,0,14,29.7,68,81,Long sight L2
+mill-s9,12,3893,32.2,40.66,0,14,36.0,0,118,
+mill-s9,13,4737,48.7,30.77,0,14,30.3,132,50,Long sight L3
+mill-s9,14,4652,33.1,40.1,0,14,29.5,0,112,
+mill-s9,15,3974,48.7,30.77,0,14,23.4,166,34,Long sight Issue · Long sight II · Long sight III
+mill-s9,16,4770,34.9,39.04,0,14,30.9,36,61,Long sight R1
+mill-s9,17,4696,38.2,37.04,0,14,26.5,68,127,Long sight R2
+mill-s9,18,4018,48.4,30.97,0,14,17.7,214,14,Long sight R3 · Rag picker Issue
+mill-s9,19,4426,28.4,42.96,0,14,30.3,34,23,Rag picker II · Rag picker III
+mill-s9,20,4635,68.5,18.91,0,14,12.9,62,57,Rag picker L1 · Rag picker L2
+mill-s9,21,4056,51.1,29.34,0,14,9.9,144,67,Rag picker L3 · Night watch II · Night watch III · Night watch R1
+mill-s9,22,3994,75.9,14.44,0,14,12.6,48,101,Night watch R2
+mill-s10,1,3057,100.0,0.0,2,18,33.2,195,117,Long sight Issue · Night watch Issue
+mill-s10,2,2667,100.0,0.0,2,16,14.9,115,101,Long sight Issue
+mill-s10,3,2777,47.8,31.31,0,16,16.9,196,54,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s10,4,3246,32.3,40.59,0,16,21.2,125,80,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s10,5,3854,41.5,35.1,0,16,29.0,0,117,
+mill-s10,6,3603,50.1,29.93,0,16,26.8,183,16,Long sight L3 · Long sight II · Long sight III
+mill-s10,7,3802,30.9,41.46,0,16,33.9,36,32,Long sight L1
+mill-s10,8,4278,49.8,30.13,0,16,39.5,55,69,Cloudburst L2
+mill-s10,9,5089,25.6,44.6,0,16,48.4,106,26,Cloudburst L3
+mill-s10,10,4652,48.6,30.82,0,16,30.8,68,18,Long sight L2
+mill-s10,11,4387,48.7,30.77,0,16,26.3,0,95,
+mill-s10,12,3894,32.0,40.79,0,16,27.9,0,132,
+mill-s10,13,4847,48.7,30.77,0,16,22.2,132,64,Long sight L3
+mill-s10,14,4696,40.9,35.45,0,16,20.6,115,11,Long sight Issue
+mill-s10,15,4021,48.7,30.77,0,16,18.1,87,12,Long sight II · Long sight III · Long sight R1
+mill-s10,16,4793,38.1,37.11,0,16,23.2,0,75,
+mill-s10,17,4743,53.8,27.68,0,16,16.6,68,141,Long sight R2
+mill-s10,18,4043,50.3,29.8,0,16,11.6,229,13,Long sight R3 · Rag picker Issue · Rag picker II
+mill-s10,19,4471,37.9,37.22,0,16,20.1,43,13,Rag picker III · Rag picker L1
+mill-s10,20,4653,56.1,26.35,0,16,6.0,38,71,Rag picker L2
+mill-s10,21,4090,58.0,25.16,0,16,4.6,144,87,Rag picker L3 · Night watch II · Night watch III · Night watch R1
+mill-s10,22,4088,73.6,15.83,0,16,10.8,48,121,Night watch R2
+mill-s11,1,3057,100.0,0.0,2,18,33.2,195,117,Long sight Issue · Night watch Issue
+mill-s11,2,2715,100.0,0.0,2,16,12.3,115,101,Long sight Issue
+mill-s11,3,2777,41.2,35.29,0,16,17.0,196,54,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s11,4,3246,42.9,34.22,0,16,20.1,125,80,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s11,5,3854,47.7,31.35,0,16,26.3,0,117,
+mill-s11,6,3651,40.7,35.55,0,16,25.9,183,16,Long sight L3 · Long sight II · Long sight III
+mill-s11,7,3802,30.9,41.46,0,16,33.9,36,32,Long sight L1
+mill-s11,8,4278,40.9,35.46,0,16,38.7,55,69,Cloudburst L2
+mill-s11,9,5089,25.6,44.6,0,16,48.4,106,26,Cloudburst L3
+mill-s11,10,4652,39.2,36.44,0,16,26.6,68,18,Long sight L2
+mill-s11,11,4387,49.8,30.1,0,16,24.2,0,95,
+mill-s11,12,3894,32.0,40.79,0,16,25.2,0,132,
+mill-s11,13,4914,46.4,32.16,0,16,17.2,132,64,Long sight L3
+mill-s11,14,4765,44.2,33.47,0,16,15.9,115,11,Long sight Issue
+mill-s11,15,4063,47.5,31.47,0,16,12.0,87,12,Long sight II · Long sight III · Long sight R1
+mill-s11,16,4849,44.0,33.57,0,16,15.1,0,75,
+mill-s11,17,4807,100.0,0.0,2,14,11.3,68,140,Long sight R2
+mill-s11,18,4043,54.6,27.24,0,14,7.5,229,12,Long sight R3 · Rag picker Issue · Rag picker II
+mill-s11,19,4519,44.2,33.47,0,14,15.5,43,12,Rag picker III · Rag picker L1
+mill-s11,20,4737,100.0,0.0,4,10,3.3,38,68,Rag picker L2
+mill-s11,21,4154,100.0,0.0,2,8,4.2,144,83,Rag picker L3 · Night watch II · Night watch III · Night watch R1
+mill-s11,22,4146,100.0,0.0,2,6,10.2,48,116,Night watch R2
+mill-s12,1,3057,100.0,0.0,2,18,33.2,195,117,Long sight Issue · Night watch Issue
+mill-s12,2,2715,100.0,0.0,2,16,12.3,115,101,Long sight Issue
+mill-s12,3,2777,100.0,0.0,2,14,14.7,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s12,4,3246,100.0,0.0,2,12,17.9,125,76,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s12,5,3854,47.7,31.35,0,12,26.3,0,113,
+mill-s12,6,3972,100.0,0.0,2,10,28.7,183,11,Long sight L3 · Long sight II · Long sight III
+mill-s12,7,3802,30.9,41.46,0,10,33.9,36,27,Long sight L1
+mill-s12,8,4278,80.4,11.78,0,10,37.0,55,64,Cloudburst L2
+mill-s12,9,5089,25.6,44.6,0,10,48.4,106,21,Cloudburst L3
+mill-s12,10,4652,76.3,14.24,0,10,26.2,68,13,Long sight L2
+mill-s12,11,4387,100.0,0.0,2,8,21.2,0,89,
+mill-s12,12,3894,32.0,40.79,0,8,25.2,0,126,
+mill-s12,13,4914,76.3,14.19,0,8,16.2,132,58,Long sight L3
+mill-s12,14,4765,100.0,0.0,2,6,15.4,0,119,
+mill-s12,15,4063,76.3,14.19,0,6,11.3,166,41,Long sight Issue · Long sight II · Long sight III
+mill-s12,16,4849,44.0,33.57,0,6,15.1,36,68,Long sight R1
+mill-s12,17,4807,81.4,11.18,0,6,11.3,68,134,Long sight R2
+mill-s12,18,4043,78.5,12.91,0,6,7.3,214,21,Long sight R3 · Rag picker Issue
+mill-s12,19,4519,44.2,33.47,0,6,15.5,34,30,Rag picker II · Rag picker III
+mill-s12,20,4737,80.9,11.48,0,6,3.3,62,64,Rag picker L1 · Rag picker L2
+mill-s12,21,4154,80.6,11.62,0,6,4.2,144,80,Rag picker L3 · Night watch II · Night watch III · Night watch R1
+mill-s12,22,4194,100.0,0.0,2,4,9.0,48,113,Night watch R2
+mill-s13,1,3057,100.0,0.0,2,18,33.2,195,117,Long sight Issue · Night watch Issue
+mill-s13,2,2715,100.0,0.0,2,16,12.3,115,101,Long sight Issue
+mill-s13,3,2777,71.0,17.4,0,16,14.0,196,54,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s13,4,3246,42.9,34.22,0,16,17.9,125,80,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s13,5,3854,47.7,31.35,0,16,26.3,0,117,
+mill-s13,6,3651,69.3,18.39,0,16,23.4,183,16,Long sight L3 · Long sight II · Long sight III
+mill-s13,7,3802,30.9,41.46,0,16,33.9,36,32,Long sight L1
+mill-s13,8,4278,72.5,16.51,0,16,37.5,55,69,Cloudburst L2
+mill-s13,9,5089,25.6,44.6,0,16,48.4,106,26,Cloudburst L3
+mill-s13,10,4652,67.9,19.27,0,16,26.3,68,18,Long sight L2
+mill-s13,11,4387,67.9,19.23,0,16,21.0,0,95,
+mill-s13,12,3894,32.0,40.79,0,16,25.2,0,132,
+mill-s13,13,4914,67.9,19.23,0,16,17.2,132,64,Long sight L3
+mill-s13,14,4765,44.2,33.47,0,16,15.4,115,11,Long sight Issue
+mill-s13,15,3978,67.9,19.23,0,16,16.8,87,12,Long sight II · Long sight III · Long sight R1
+mill-s13,16,4745,44.2,33.47,0,16,19.1,0,75,
+mill-s13,17,4761,44.5,33.26,0,16,24.6,68,141,Long sight R2
+mill-s13,18,3997,70.1,17.94,0,16,19.0,229,13,Long sight R3 · Rag picker Issue · Rag picker II
+mill-s13,19,4406,39.2,36.47,0,16,30.7,43,13,Rag picker III · Rag picker L1
+mill-s13,20,4690,49.0,30.6,0,16,17.5,38,71,Rag picker L2
+mill-s13,21,4053,70.3,17.79,0,16,10.9,144,75,Rag picker L3 · Night watch II · Night watch III · Night watch R1
+mill-s13,22,4093,100.0,0.0,4,12,15.5,48,107,Night watch R2
+mill-s14,1,3057,100.0,0.0,2,18,33.2,195,117,Long sight Issue · Night watch Issue
+mill-s14,2,2865,100.0,0.0,2,16,8.4,115,101,Long sight Issue
+mill-s14,3,2777,100.0,0.0,2,14,12.8,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s14,4,3246,100.0,0.0,4,10,14.4,125,74,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s14,5,4014,100.0,0.0,4,6,25.3,0,109,
+mill-s14,6,3801,50.1,29.93,0,6,20.6,183,8,Long sight L3 · Long sight II · Long sight III
+mill-s14,7,3802,30.9,41.46,0,6,33.9,36,24,Long sight L1
+mill-s14,8,4278,49.8,30.13,0,6,35.2,55,61,Cloudburst L2
+mill-s14,9,5089,25.6,44.6,0,6,48.4,106,18,Cloudburst L3
+mill-s14,10,4652,48.6,30.82,0,6,21.7,68,10,Long sight L2
+mill-s14,11,3999,100.0,0.0,6,0,14.9,0,73,
+mill-s15,1,3057,100.0,0.0,2,18,33.2,195,117,Long sight Issue · Night watch Issue
+mill-s15,2,2865,100.0,0.0,2,16,8.4,115,101,Long sight Issue
+mill-s15,3,2777,100.0,0.0,2,14,11.6,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s15,4,3246,100.0,0.0,4,10,14.4,125,74,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s15,5,3854,100.0,0.0,2,8,21.3,0,110,
+mill-s15,6,3972,100.0,0.0,2,6,22.7,183,8,Long sight L3 · Long sight II · Long sight III
+mill-s15,7,3802,30.9,41.46,0,6,33.9,36,24,Long sight L1
+mill-s15,8,4278,80.4,11.78,0,6,34.7,55,61,Cloudburst L2
+mill-s15,9,5089,25.6,44.6,0,6,48.4,106,18,Cloudburst L3
+mill-s15,10,4652,76.3,14.24,0,6,21.7,68,10,Long sight L2
+mill-s15,11,3900,100.0,0.0,6,0,14.2,0,72,
+mill-s16,1,3057,100.0,0.0,2,18,33.2,195,117,Long sight Issue · Night watch Issue
+mill-s16,2,2625,100.0,0.0,3,15,13.4,115,100,Long sight Issue
+mill-s16,3,2819,100.0,0.0,3,12,13.6,196,50,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s16,4,3246,32.3,40.59,0,12,22.2,125,76,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s16,5,4014,100.0,0.0,4,8,28.4,0,111,
+mill-s16,6,3563,50.1,29.93,0,8,29.1,154,39,Long sight L3 · Long sight II
+mill-s16,7,3802,30.9,41.46,0,8,34.7,65,26,Long sight III · Long sight L1
+mill-s16,8,4278,49.8,30.13,0,8,39.9,55,63,Cloudburst L2
+mill-s16,9,5089,25.6,44.6,0,8,48.5,106,20,Cloudburst L3
+mill-s16,10,4652,48.6,30.82,0,8,33.7,68,12,Long sight L2
+mill-s16,11,4387,100.0,0.0,6,2,24.5,0,86,
+mill-s16,12,3894,32.0,40.79,0,2,29.7,0,123,
+mill-s16,13,1155,100.0,0.0,2,0,3.6,0,130,
+mill-s17,1,2092,100.0,0.0,2,18,18.2,195,117,Long sight Issue · Night watch Issue
+mill-s17,2,2715,100.0,0.0,2,16,10.5,115,101,Long sight Issue
+mill-s17,3,2706,71.0,17.4,0,16,15.1,196,54,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s17,4,3203,40.7,35.59,0,16,13.8,125,86,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s17,5,3857,31.5,41.1,0,16,27.0,0,123,
+mill-s17,6,3529,69.4,18.34,0,16,25.8,183,22,Long sight L3 · Long sight II · Long sight III
+mill-s17,7,3794,33.3,39.97,0,16,33.7,36,38,Long sight L1
+mill-s17,8,4291,72.5,16.51,0,16,34.8,55,81,Cloudburst L2
+mill-s17,9,5061,26.7,43.97,0,16,45.2,106,38,Cloudburst L3
+mill-s17,10,4670,67.9,19.27,0,16,26.2,68,30,Long sight L2
+mill-s17,11,4299,67.9,19.23,0,16,20.5,0,113,
+mill-s17,12,3815,45.5,32.67,0,16,28.3,132,18,Long sight L3
+mill-s17,13,4770,67.9,19.23,0,16,20.1,0,82,
+mill-s17,14,4636,48.2,31.04,0,16,20.3,115,29,Long sight Issue
+mill-s17,15,3931,100.0,0.0,2,14,20.1,87,29,Long sight II · Long sight III · Long sight R1
+mill-s17,16,4731,48.5,30.91,0,14,21.8,68,24,Long sight R2
+mill-s17,17,4671,44.5,33.26,0,14,21.3,132,26,Long sight R3
+mill-s17,18,3997,70.1,17.94,0,14,14.5,116,11,Rag picker Issue · Rag picker II · Rag picker III
+mill-s17,19,4383,44.7,33.17,0,14,25.6,24,30,Rag picker L1
+mill-s17,20,4619,44.8,33.1,0,14,16.3,112,14,Rag picker L2 · Rag picker L3
+mill-s17,21,4031,70.3,17.79,0,14,11.2,118,56,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s17,22,4093,100.0,0.0,2,12,13.9,94,43,Night watch R3
+mill-s18,1,2092,100.0,0.0,2,18,18.2,195,117,Long sight Issue · Night watch Issue
+mill-s18,2,2757,100.0,0.0,2,16,11.0,115,101,Long sight Issue
+mill-s18,3,2706,71.0,17.4,0,16,15.1,196,54,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s18,4,3203,46.0,32.39,0,16,13.6,125,86,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s18,5,3857,31.5,41.1,0,16,26.9,0,123,
+mill-s18,6,3529,69.4,18.34,0,16,25.7,183,22,Long sight L3 · Long sight II · Long sight III
+mill-s18,7,3794,33.3,39.97,0,16,33.7,36,38,Long sight L1
+mill-s18,8,4291,72.5,16.51,0,16,33.9,55,81,Cloudburst L2
+mill-s18,9,5061,27.0,43.97,0,16,44.5,106,38,Cloudburst L3
+mill-s18,10,4670,100.0,0.0,2,14,26.4,68,29,Long sight L2
+mill-s18,11,4299,67.9,19.23,0,14,20.0,0,112,
+mill-s18,12,3815,50.5,29.66,0,14,28.1,132,17,Long sight L3
+mill-s18,13,4770,67.9,19.23,0,14,18.8,0,81,
+mill-s18,14,4636,53.3,28.04,0,14,19.9,115,28,Long sight Issue
+mill-s18,15,3931,100.0,0.0,2,12,19.8,87,28,Long sight II · Long sight III · Long sight R1
+mill-s18,16,4731,58.5,24.91,0,12,20.1,68,23,Long sight R2
+mill-s18,17,4671,53.3,28.04,0,12,21.2,132,25,Long sight R3
+mill-s18,18,3997,100.0,0.0,2,10,13.3,97,28,Rag picker Issue · Rag picker II
+mill-s18,19,4383,49.7,30.16,0,10,25.3,43,28,Rag picker III · Rag picker L1
+mill-s18,20,4635,49.8,30.09,0,10,15.6,112,12,Rag picker L2 · Rag picker L3
+mill-s18,21,4031,70.3,17.79,0,10,11.0,118,54,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s18,22,4093,70.5,17.7,0,10,12.6,94,42,Night watch R3
+mill-s19,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s19,2,2757,100.0,0.0,2,14,8.9,115,99,Long sight Issue
+mill-s19,3,2706,71.0,17.4,0,14,13.7,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s19,4,3203,45.7,32.54,0,14,13.6,125,84,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s19,5,3857,45.9,32.47,0,14,25.7,0,121,
+mill-s19,6,3529,69.4,18.34,0,14,24.6,183,20,Long sight L3 · Long sight II · Long sight III
+mill-s19,7,3794,50.9,29.47,0,14,33.4,36,36,Long sight L1
+mill-s19,8,4291,72.5,16.51,0,14,33.6,55,79,Cloudburst L2
+mill-s19,9,5061,27.0,43.97,0,14,43.1,106,36,Cloudburst L3
+mill-s19,10,4670,67.9,19.27,0,14,24.2,68,28,Long sight L2
+mill-s19,11,4299,67.9,19.23,0,14,18.2,0,111,
+mill-s19,12,3815,50.5,29.66,0,14,25.4,132,16,Long sight L3
+mill-s19,13,4818,67.9,19.23,0,14,14.1,0,80,
+mill-s19,14,4684,49.2,30.48,0,14,11.5,115,27,Long sight Issue
+mill-s19,15,3978,67.9,19.23,0,14,13.2,87,28,Long sight II · Long sight III · Long sight R1
+mill-s19,16,4709,53.9,27.64,0,14,17.9,68,23,Long sight R2
+mill-s19,17,4809,49.6,30.25,0,14,18.3,132,25,Long sight R3
+mill-s19,18,3997,70.1,17.94,0,14,14.5,116,10,Rag picker Issue · Rag picker II · Rag picker III
+mill-s19,19,4383,49.7,30.16,0,14,23.2,24,29,Rag picker L1
+mill-s19,20,4733,53.7,27.79,0,14,12.9,112,13,Rag picker L2 · Rag picker L3
+mill-s19,21,4019,70.3,17.79,0,14,7.0,118,55,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s19,22,4065,100.0,0.0,2,12,10.7,94,42,Night watch R3
+mill-s20,1,3057,100.0,0.0,4,16,30.2,195,115,Long sight Issue · Night watch Issue
+mill-s20,2,2786,100.0,0.0,2,14,7.8,115,99,Long sight Issue
+mill-s20,3,2706,71.0,17.4,0,14,12.1,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s20,4,3203,49.5,30.29,0,14,11.9,125,84,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s20,5,3857,49.6,30.22,0,14,24.6,0,121,
+mill-s20,6,3529,69.4,18.34,0,14,24.1,183,20,Long sight L3 · Long sight II · Long sight III
+mill-s20,7,3794,57.7,25.35,0,14,32.7,36,36,Long sight L1
+mill-s20,8,4291,72.5,16.51,0,14,32.1,55,79,Cloudburst L2
+mill-s20,9,5061,28.7,43.97,0,14,41.7,106,36,Cloudburst L3
+mill-s20,10,4670,67.9,19.27,0,14,22.8,68,28,Long sight L2
+mill-s20,11,4299,67.9,19.23,0,14,17.5,0,111,
+mill-s20,12,3815,54.1,27.51,0,14,24.4,132,16,Long sight L3
+mill-s20,13,4818,67.9,19.23,0,14,10.8,0,80,
+mill-s20,14,4684,57.6,25.41,0,14,8.9,115,27,Long sight Issue
+mill-s20,15,3978,67.9,19.23,0,14,10.9,87,28,Long sight II · Long sight III · Long sight R1
+mill-s20,16,4791,57.5,25.47,0,14,18.3,68,23,Long sight R2
+mill-s20,17,4846,62.6,22.41,0,14,15.5,132,25,Long sight R3
+mill-s20,18,3997,70.1,17.94,0,14,12.6,116,10,Rag picker Issue · Rag picker II · Rag picker III
+mill-s20,19,4383,53.3,28.01,0,14,20.9,24,29,Rag picker L1
+mill-s20,20,4772,100.0,0.0,2,12,11.1,112,12,Rag picker L2 · Rag picker L3
+mill-s20,21,4019,70.3,17.79,0,12,7.0,118,54,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s20,22,4065,100.0,0.0,6,6,10.8,94,35,Night watch R3
+mill-s21,1,2106,100.0,0.0,2,18,17.4,195,117,Long sight Issue · Night watch Issue
+mill-s21,2,2703,100.0,0.0,2,16,10.0,115,101,Long sight Issue
+mill-s21,3,2719,71.0,17.4,0,16,11.4,196,54,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s21,4,3211,34.0,41.41,0,16,13.8,125,80,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s21,5,3849,36.3,38.22,0,16,27.4,0,117,
+mill-s21,6,3501,69.4,18.34,0,16,23.4,183,16,Long sight L3 · Long sight II · Long sight III
+mill-s21,7,3808,34.0,39.6,0,16,32.4,36,32,Long sight L1
+mill-s21,8,4305,72.5,16.51,0,16,34.9,55,75,Cloudburst L2
+mill-s21,9,5063,27.8,43.29,0,16,44.9,106,32,Cloudburst L3
+mill-s21,10,4687,67.9,19.27,0,16,28.6,68,24,Long sight L2
+mill-s21,11,4300,67.9,19.23,0,16,18.7,0,107,
+mill-s21,12,3829,48.4,30.95,0,16,26.5,132,12,Long sight L3
+mill-s21,13,4820,67.9,19.23,0,16,17.5,0,76,
+mill-s21,14,4616,50.8,29.54,0,16,15.9,115,23,Long sight Issue
+mill-s21,15,3988,67.9,19.23,0,16,17.6,87,24,Long sight II · Long sight III · Long sight R1
+mill-s21,16,4733,51.4,29.12,0,16,21.7,68,19,Long sight R2
+mill-s21,17,4721,47.4,31.54,0,16,20.0,132,21,Long sight R3
+mill-s21,18,3997,70.1,17.94,0,16,14.2,97,25,Rag picker Issue · Rag picker II
+mill-s21,19,4386,46.8,31.88,0,16,24.0,43,25,Rag picker III · Rag picker L1
+mill-s21,20,4622,47.2,31.67,0,16,14.6,38,83,Rag picker L2
+mill-s21,21,4037,70.3,17.79,0,16,7.6,192,51,Rag picker L3 · Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s21,22,4093,100.0,0.0,2,14,12.8,94,38,Night watch R3
+mill-s22,1,2106,100.0,0.0,2,18,18.1,195,117,Long sight Issue · Night watch Issue
+mill-s22,2,2740,100.0,0.0,2,16,12.1,115,101,Long sight Issue
+mill-s22,3,2665,71.0,17.4,0,16,15.0,196,54,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s22,4,3211,34.0,41.41,0,16,16.6,125,80,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s22,5,3849,36.3,38.22,0,16,27.6,0,117,
+mill-s22,6,3501,69.4,18.34,0,16,25.0,183,16,Long sight L3 · Long sight II · Long sight III
+mill-s22,7,3808,34.0,39.6,0,16,32.6,36,32,Long sight L1
+mill-s22,8,4305,72.5,16.51,0,16,34.2,55,75,Cloudburst L2
+mill-s22,9,5063,27.8,43.29,0,16,45.4,106,32,Cloudburst L3
+mill-s22,10,4687,100.0,0.0,2,14,28.1,68,23,Long sight L2
+mill-s22,11,4300,67.9,19.23,0,14,19.2,0,106,
+mill-s22,12,3829,51.3,29.23,0,14,27.6,132,11,Long sight L3
+mill-s22,13,4820,67.9,19.23,0,14,17.4,0,75,
+mill-s22,14,4616,59.5,24.29,0,14,18.0,115,22,Long sight Issue
+mill-s22,15,3988,100.0,0.0,2,12,19.0,87,22,Long sight II · Long sight III · Long sight R1
+mill-s22,16,4731,54.5,27.27,0,12,22.1,68,17,Long sight R2
+mill-s22,17,4673,59.3,24.41,0,12,21.1,132,19,Long sight R3
+mill-s22,18,3997,70.1,17.94,0,12,12.7,97,23,Rag picker Issue · Rag picker II
+mill-s22,19,4386,50.4,29.73,0,12,24.6,43,23,Rag picker III · Rag picker L1
+mill-s22,20,4642,50.8,29.52,0,12,14.9,38,81,Rag picker L2
+mill-s22,21,4033,70.3,17.79,0,12,11.2,192,49,Rag picker L3 · Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s22,22,4093,100.0,0.0,2,10,13.7,94,36,Night watch R3
+mill-s23,1,3057,100.0,0.0,4,16,28.8,195,115,Long sight Issue · Night watch Issue
+mill-s23,2,2736,100.0,0.0,2,14,11.9,115,99,Long sight Issue
+mill-s23,3,2706,71.0,17.4,0,14,16.1,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s23,4,3203,45.9,32.47,0,14,15.8,125,84,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s23,5,3857,43.4,33.97,0,14,26.0,0,121,
+mill-s23,6,3529,69.4,18.34,0,14,22.1,183,20,Long sight L3 · Long sight II · Long sight III
+mill-s23,7,3794,48.4,30.97,0,14,35.0,36,36,Long sight L1
+mill-s23,8,4291,72.5,16.51,0,14,34.9,55,79,Cloudburst L2
+mill-s23,9,5061,26.7,43.97,0,14,44.2,106,36,Cloudburst L3
+mill-s23,10,4670,67.9,19.27,0,14,25.6,68,28,Long sight L2
+mill-s23,11,4299,67.9,19.23,0,14,20.4,0,111,
+mill-s23,12,3815,48.4,30.95,0,14,24.5,132,16,Long sight L3
+mill-s23,13,4818,67.9,19.23,0,14,16.6,0,80,
+mill-s23,14,4741,46.7,31.96,0,14,14.9,115,27,Long sight Issue
+mill-s23,15,3978,67.9,19.23,0,14,14.9,87,28,Long sight II · Long sight III · Long sight R1
+mill-s23,16,4685,46.7,31.97,0,14,18.6,68,23,Long sight R2
+mill-s23,17,4833,47.4,31.54,0,14,19.4,132,25,Long sight R3
+mill-s23,18,3997,70.1,17.94,0,14,14.3,116,10,Rag picker Issue · Rag picker II · Rag picker III
+mill-s23,19,4383,46.8,31.88,0,14,24.3,24,29,Rag picker L1
+mill-s23,20,4710,51.2,29.29,0,14,13.0,112,13,Rag picker L2 · Rag picker L3
+mill-s23,21,4019,70.3,17.79,0,14,7.1,118,55,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s23,22,4108,100.0,0.0,2,12,12.9,94,42,Night watch R3
+mill-s24,1,3057,100.0,0.0,4,16,27.3,195,115,Long sight Issue · Night watch Issue
+mill-s24,2,2666,100.0,0.0,2,14,16.9,115,99,Long sight Issue
+mill-s24,3,2706,67.5,19.47,0,14,18.8,196,52,Cloudburst Issue · Long sight II · Long sight III · Long sight L1 · Cloudburst II
+mill-s24,4,3203,42.7,34.35,0,14,21.1,125,84,Cloudburst III · Cloudburst L1 · Long sight L2
+mill-s24,5,3857,49.6,30.22,0,14,27.1,0,121,
+mill-s24,6,3529,69.4,18.34,0,14,24.9,183,20,Long sight L3 · Long sight II · Long sight III
+mill-s24,7,3794,48.4,30.97,0,14,35.6,36,36,Long sight L1
+mill-s24,8,4291,69.5,18.29,0,14,39.6,55,79,Cloudburst L2
+mill-s24,9,5061,26.7,43.97,0,14,47.7,106,36,Cloudburst L3
+mill-s24,10,4670,67.9,19.27,0,14,30.4,68,28,Long sight L2
+mill-s24,11,4299,67.9,19.23,0,14,23.2,0,111,
+mill-s24,12,3815,47.8,31.29,0,14,27.9,132,16,Long sight L3
+mill-s24,13,4818,67.9,19.23,0,14,21.8,0,80,
+mill-s24,14,4751,52.6,28.41,0,14,22.5,115,27,Long sight Issue
+mill-s24,15,3978,67.9,19.23,0,14,19.4,87,28,Long sight II · Long sight III · Long sight R1
+mill-s24,16,4695,52.2,28.66,0,14,24.1,68,23,Long sight R2
+mill-s24,17,4843,52.6,28.41,0,14,23.6,132,25,Long sight R3
+mill-s24,18,3997,68.1,19.13,0,14,13.4,116,10,Rag picker Issue · Rag picker II · Rag picker III
+mill-s24,19,4383,47.2,31.66,0,14,26.2,24,29,Rag picker L1
+mill-s24,20,4676,52.4,28.54,0,14,16.4,112,13,Rag picker L2 · Rag picker L3
+mill-s24,21,3987,70.3,17.79,0,14,10.5,118,55,Night watch II · Night watch III · Night watch R1 · Night watch R2
+mill-s24,22,4179,100.0,0.0,2,12,18.7,94,42,Night watch R3

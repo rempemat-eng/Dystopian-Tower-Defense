@@ -87,7 +87,7 @@ func _page(page:String):
 	desk.hide()
 	add_child(panel)
 	panel.closed.connect(_dismiss)
-	if page=="roster":panel.open(records,desk.stop,desk.ultra)
+	if page=="roster":panel.open(records,desk.stop,desk.ultra,desk.contract()==0)
 	else:
 		if host:panel.manual_bindings=host.prefs.get("bindings",{})
 		panel.open(records)
