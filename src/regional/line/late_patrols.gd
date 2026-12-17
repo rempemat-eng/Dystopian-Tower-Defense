@@ -15,9 +15,9 @@ const RETURN:={
 		[17,.45,"RrB/bR rbR/Bb rRr/Bb BbR/rr rbB/rR",19,"The heavy loads have passed. Refit on the long bend."],
 		[21,.41,"Brb/rR /bRrBr rR/bBr b/RbBr Bbr/rR",13,"The wind drops. Check your guns on the quarry road."]],
 	"taps":[
-		[16,.44,"bRrBbR RrbBrB rBbRB BrbRBr bRbRrB",14,"The train has passed. Refit on the road to the baths."],
-		[18,.40,"RbrbRB bRrBrb RbRbr brBrBR RBbrRb",21,"The pumps are quiet. Refit the market guns before the next flight."],
-		[23,.44,"rbRBrB RbBrRb bRbrB BRbrRb brBrBR",22,"A short patrol after the Gliders. Check both corners before the next tanker."]]}
+		[16,.58,"bRrBbR RrbBrB rBbRB BrbRBr bRbRrB",8,"The train has passed. Refit on the road to the baths."],
+		[18,.59,"RbrbRB bRrBrb RbRbr brBrBR RBbrRb",8,"The pumps are quiet. Refit the market guns before the next flight."],
+		[23,.59,"rbRBrB RbBrRb bRbrB BRbrRb brBrBR",8,"A short patrol after the Gliders. Check both corners before the next tanker."]]}
 
 static func apply(g):
 	for row in RETURN.get(g.map.id,[]):
@@ -35,7 +35,7 @@ static func apply(g):
 		w.formation=stock
 		if w.has("grades"):w.grades=lanes
 		w.scale*=row[1]
-		w.gap=3.9
-		w.spacing=1.05
+		w.gap=2.5 if g.map.id=="taps" else 3.9
+		w.spacing=.91 if g.map.id=="taps" else 1.05
 		w.clear_bonus+=row[3]
 		w.brief=row[4]
