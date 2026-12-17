@@ -18,7 +18,7 @@ const LOCK:=[
 	["Above the ropes",4.76,1.08,5.8,"kkrp kkr hnk oz nksnk kpk rkkn pps",
 		"Watch where the new flight path turns above the east bank."],
 	["Pinch point",4.28,1.09,5.68,"ptp krr ppr rpz pnn zhr prr pks bpk",
-		"Stop block can brake a Pinch cab as it sprints out of the queue."],
+		"Road comb Q1 stops a Pinch cab sprinting out of a queue."],
 	["The head rigger",5.61,.91,5.2,"rpk nnkt zrpk tpk krk tkkp znpr rks prk",
 		"Cut the foreman’s carts before the tractor reaches the table."],
 	["Towpath patrol",3.8,1.17,6.23,"brb nrs hk ppb zr rrs bro kk",
@@ -39,9 +39,9 @@ const LOCK:=[
 		"Gliders pass over the tractor as it crosses the lock."],
 	["Brake shoes",8.36,.82,4.93,"ptpk hks ppnn ozr knkr ppr pkkr nrkk kzpr",
 		"A Picker can get to the Bowser wreck while the wing draws fire."],
-	["Slack tide",9.1,.84,4.97,"tnnp rkpk pnrkk nkr pkkp nzk zpnk kkoz npk",
+	["Slack tide",9.1,.84,4.97,"tnnp rkpz pnrbk nkr pkkp nzk zpnk kkoz npk",
 		"Save fire for the Road boss behind the last pair of Gliders."],
-	["Dredge the cut",10.23,.95,6.02,"nrz pr kk ktk pn rX sk krp pkk bnk",
+	["Dredge the cut",8.34,.95,6.36,"nrz pr kk ktk pn X rsk krp pkk bnk",
 		"Collect the loose cart to deny the Lock dredger a tow."]]
 
 const MILL:=[

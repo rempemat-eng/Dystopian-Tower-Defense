@@ -14,7 +14,7 @@ const ROLES:={
 	"sight":"Keep one heavy in view.",
 	"rack":"Strip plates in bursts.",
 	"watch":"Mark targets for other crews.",
-	"standpipe":"Push riders into traffic.",
+	"standpipe":"Push one cab and slow two.",
 	"gang":"Snag loads or cut carts loose.",
 	"block":"Brake cabs. Stop Pinch sprints.",
 	"decant":"Cut loads. Drain Skin carts.",

@@ -163,10 +163,11 @@ func _index():
 		var stock:=registry.tower_stats(key,1)
 		var title:String=spec.name
 		var tip:String=TOWER_TIPS[key]
+		if key=="comb" and on_line:tip="A strip resets after three vehicles. Q1 refills in any gap and stops Pinch cabs sprinting."
 		if key=="winch" and on_line:tip="Cover the same bend with a Ratchet. Slowing the Bowser gives the gun more time."
 		var rows:=[["BUILD","%d scrap"%spec.cost],["RANGE","%s m"%stock.range],
 			["BASE HIT",str(stock.base_damage)],["CYCLE","%s / s"%stock.rate]]
-		if key=="watch":rows[2]=["SIGHTING","+30%"]
+		if key=="watch":rows[2]=["SIGHTING","+30% / +40%" if on_line else "+30%"]
 		if key=="comb":
 			rows[2]=["CROSSINGS","3"]
 			rows[3]=["RESET","1 s gap"]

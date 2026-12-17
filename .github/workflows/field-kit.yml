@@ -55,17 +55,21 @@ jobs:
         ledger, = Path('.').glob('prices-*.csv')
         with ledger.open(encoding='utf-8') as f:
             rows = list(csv.DictReader(f))
-        sheets = {p.stem for p in Path('.').glob('*.png')}
-        assert len(rows) == 63 and len(sheets) == 7
+        files = list(Path('.').rglob('*.png'))
+        sheets = {p.stem for p in files}
+        assert len(rows) == 63 and len(files) == len(sheets) == 7
         assert sheets == {row['crew'] for row in rows}
-        for crew in sheets:
-            assert len({r['stage'] for r in rows if r['crew'] == crew}) == 9
-            with open(crew + '.png', 'rb') as f:
+        for p in files:
+            crew = p.stem
+            expected = Path('archive' if crew in ('block', 'bell') else '.')
+            assert p.parent == expected, p
+            assert [r['stage'] for r in rows if r['crew'] == crew] == ['Issue','II','III','Q1','Q2','Q3','E1','E2','E3']
+            with p.open('rb') as f:
                 header = f.read(24)
             assert header[:8] == b'\x89PNG\r\n\x1a\n'
             assert struct.unpack('>II', header[16:24]) == (2288, 1840), crew
         PY
-        zip -q "field-kit-$BATCH.zip" *.png prices-*.csv
+        zip -qr "field-kit-$BATCH.zip" . -i '*.png' 'prices-*.csv'
     - name: Attach only to the unpublished 1.7.1 draft
       env:
         GH_TOKEN: ${{ github.token }}

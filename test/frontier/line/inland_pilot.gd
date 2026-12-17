@@ -18,7 +18,7 @@ func buy(g,good:bool):
 	if good and g.line_contract>=0 and "bell" not in g.tower_types() and g.map.id=="mill":
 		plan=plan.duplicate(true)
 		for step in plan:
-			if step[1]=="bell":step[1]="nest"
+			if step[1] is String and step[1]=="bell":step[1]="nest"
 		if not g.challenge:
 			# Cover both returns before finishing a single gallery.
 			plan.insert(19,[8,"repeater"])

@@ -2,6 +2,7 @@ extends SceneTree
 ## Run all 14 dispatch books. Identity follows the simulation, including
 ## back-shift remaps of the same formation letter and the local machine.
 const Cards=preload("res://src/regional/line/field_cards.gd")
+const Book=preload("res://src/regional/line/book.gd")
 const Game=preload("res://src/game.gd")
 const Back=preload("res://src/regional/return/duty.gd")
 const Second=preload("res://src/regional/relief/duty.gd")
@@ -49,7 +50,8 @@ func _initialize():
 			var alternate=Districts[id].make()
 			Back.commission(alternate)
 			roster(alternate)
-	check(seen.size()==51 and seen.size()==Cards.CARDS.size(),"Every card can be earned in normal play")
+	check(seen.size()==51 and seen.size()==Cards.CARDS.size(),"All 51 entries remain available to archived dispatches")
+	check(seen.keys().filter(func(key):return Book._known_card(key)).size()==49,"Nineteen posts and thirty vehicles in the campaign")
 	for id in Cards.CARDS:check(id in seen,"No leftover card "+id)
 	print("Field copy     ",checks," checks, ",failed," failures")
 	quit(1 if failed else 0)

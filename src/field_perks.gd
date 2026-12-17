@@ -6,7 +6,7 @@ const COPY:={
 		["Fires bursts of 14 shots.","Aims at aircraft 3 times faster."],
 		["Switches targets in a jam without losing speed.","Hits a second target, favouring aircraft."]],
 	"comb":[
-		["Refills the strip in every gap.","Flags the next cab in line."],
+		["Stops Pinch cabs sprinting.","Flags the next cab in line."],
 		["Catches shoulder riders and keeps them in lane.","Catches 1 heavy to stop its next shove."]],
 	"mortar":[
 		["Widens blasts by about 13%.","Bypasses the drill shield."],

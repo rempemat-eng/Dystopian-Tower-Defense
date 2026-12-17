@@ -6,6 +6,7 @@ const Plate=preload("res://src/regional/line/training_plate.gd")
 const Plan=preload("res://src/map.gd")
 const Union=preload("res://src/union_mark.gd")
 const Game=preload("res://src/game.gd")
+const Book=preload("res://src/regional/line/book.gd")
 const Portable=preload("res://src/regional/line/portable.gd")
 const Names=preload("res://src/regional/line/field_cards.gd").CARDS
 const Kit=preload("res://src/field_kit.gd")
@@ -37,13 +38,17 @@ class Ledger extends Node2D:
 		draw_rect(Rect2(Vector2.ZERO,PAGE),INK)
 		var colour:=Union.tint(job)
 		var office:int=Union.DEPTS[job]
-		var number:=Union.DEPTS.keys().find(job)+1
+		var retired:=Book.ARCHIVE_ISSUE.has(job)
+		var entries:Array=Book.ARCHIVE_ISSUE.keys() if retired else Union.DEPTS.keys().filter(func(key):return key in Book.ISSUE)
+		var number:=entries.find(job)+1
 		draw_rect(Rect2(28,27,87,87),colour)
 		Union.draw(self,job,Vector2(72,71),83.)
 		words(137,54,1000,"WATERWORKS UNION     /     "+Union.TITLES[office].to_upper(),25,GOLD,true)
 		words(135,117,1020,Names["t:"+job][0].to_upper(),67,LIGHT,true)
-		words(1260,59,998,"FIELD REFITS     /     %02d   OF   %02d"%[number,Union.DEPTS.size()],31,LIGHT,true,true)
-		words(1080,106,1178,"Untrained crew     ·     Prices in scrap     ·     Choose Q or E after III",27,TIN,false,true)
+		var title:="ARCHIVED POST" if retired else "FIELD REFITS"
+		words(1260,59,998,"%s     /     %02d   OF   %02d"%[title,number,entries.size()],31,LIGHT,true,true)
+		var note:="Historical equipment     ·     Unavailable on the Regional Line" if retired else "Untrained crew     ·     Prices in scrap     ·     Choose Q or E after III"
+		words(1080,106,1178,note,27,TIN,false,true)
 		for i in cards.size():
 			var c:Dictionary=cards[i]
 			var x:=28+(i%3)*748
@@ -191,7 +196,8 @@ func _sheet(job:String)->bool:
 	paper.add_child(page)
 	await RenderingServer.frame_post_draw
 	var result:=paper.get_texture().get_image()
-	var ok:=page.valid and failures==before and result.get_size()==PAGE and result.save_png(output.path_join(job+".png"))==OK
+	var folder:=output.path_join("archive") if job in Book.ARCHIVE_ISSUE else output
+	var ok:=page.valid and failures==before and result.get_size()==PAGE and DirAccess.make_dir_recursive_absolute(folder)==OK and result.save_png(folder.path_join(job+".png"))==OK
 	paper.free()
 	csv.flush()
 	return ok

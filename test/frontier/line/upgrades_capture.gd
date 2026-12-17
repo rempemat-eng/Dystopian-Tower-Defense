@@ -73,7 +73,7 @@ class DockDesk extends Node:
 		for i in 3:await line.process_frame
 		var r=station.records
 		for i in 6:r.results[r.IDS[i]]={r.CAMPAIGN:Vector2i(3,18)}
-		r.learn(Station.Book.Fields.CARDS.keys())
+		r.learn(Station.Book.Fields.CARDS.keys().filter(Station.Book._known_card))
 		for rank in 3:
 			if not r.buy("scale",rank):
 				push_error("Missing training rank")

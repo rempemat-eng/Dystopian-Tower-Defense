@@ -1736,11 +1736,12 @@ func workshop(t:Dictionary):
 	_post_image(t,x,656,27 if staged else 32,t.branch,t.level)
 	var heading:String=spec.name.to_upper()+"   /   L%d"%t.level
 	if staged:
-		heading=spec.name.to_upper()+"  /  "+game.stage_label(t.stage,t.branch).to_upper()
+		heading=spec.name.to_upper()+(" / " if wide else "  /  ")+game.stage_label(t.stage,t.branch).to_upper()
 		label(x+span-29,669,"%d/5"%(t.stage-1),15,AQUA,29,heavy)
 		for j in 5:box(x+j*6,683,5,3,AQUA if j<t.stage-1 else EDGE)
-	var head_room:=span-40-(32 if staged else 0)
-	label(x+36,669,heading,fit_size(heading,heavy,17,head_room),CHALK,-1,heavy)
+	var inset:=32 if staged and wide else 36
+	var head_room:=span-inset-4-(29 if staged else 0)
+	label(x+inset,669,heading,fit_size(heading,heavy,17,head_room),CHALK,-1,heavy)
 	var stats:=performance(t)
 	label(x+36,684,stats,fit_size(stats,book,16,span-40),IVORY,-1,book)
 	var tow:bool=_contract()<0 and t.type=="winch" and game.restriction!="manual"

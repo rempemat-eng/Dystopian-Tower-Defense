@@ -48,6 +48,11 @@ const TYPES := {
 		"description":"Pushes riders back. Plates resist the push. Surge costs one water."
 	}
 }
+# The campaign carried two jobs over to existing crews. Old saves and
+# the stand-alone training yards retain their original tool cards.
+const LINE_HELP := {
+	"watch":"Reveals drays. Marks add 30% damage, or 40% against drays and felt.",
+	"standpipe":"Pushes one cab and slows up to 2 light followers. Plates resist water."}
 const PRICES := {
 	"repeater":[65,105], "comb":[64,96], "mortar":[115,165], "winch":[95,125],
 	"sight":[87,155], "pitch":[84,140], "flak":[76,125], "rack":[150,190],

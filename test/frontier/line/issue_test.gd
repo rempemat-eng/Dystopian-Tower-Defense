@@ -72,6 +72,7 @@ func _initialize():
 			check(arrivals.size()==JOBS[i].size() and arrivals.all(func(key):return JOBS[i].has(key)),"Issue order "+id+" "+str(arrivals))
 			records.results[id]={"Standard":Vector2i(2,12)}
 			if i==0:check(records.buy("repeater",0),"Fit on next departure")
-		check(records.met.size()==Book.Fields.CARDS.size()+Book.Fields.SPELLS.size(),"All cards")
+		check(not records.met.has("t:bell") and not records.met.has("t:block"),"No old call-up slips")
+		check(records.met.size()==Book.Fields.CARDS.size()-Book.ARCHIVE_ISSUE.size()+Book.Fields.SPELLS.size(),"All active cards")
 	print("Regional issue: %d checks, %d failed"%[checks,failed])
 	quit(1 if failed else 0)

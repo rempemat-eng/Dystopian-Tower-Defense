@@ -42,7 +42,9 @@ func _test():
 	check(not desk.visible and not desk.refunding,"Dormant until opened")
 	desk.open(record)
 	for i in 2:await process_frame
-	check(desk.controls.size()>=27 and desk.index.size()==21,"Full register")
+	check(desk.controls.size()>=25 and desk.index.size()==19,"Full register")
+	for id in Book.ARCHIVE_ISSUE:
+		check(id not in desk.index and ("crew/"+id) not in desk.controls,"No selection of archived "+id)
 	click("spells")
 	for i in 2:await process_frame
 	check(desk.spell_tab and not desk.overflow and "sign" not in desk.controls,"Spell order needs stamps")
@@ -81,7 +83,7 @@ func _test():
 	for job in desk.index:
 		desk._select(job)
 		for j in 2:await process_frame
-		check(not desk.overflow and desk.controls.size()>=27,"Three ranks and both perks fit on "+job)
+		check(not desk.overflow and desk.controls.size()>=25,"Three ranks and both perks fit on "+job)
 		click("node/1")
 		key(KEY_ENTER)
 		check(not record.ranks.has(job),"No skipped prerequisite")

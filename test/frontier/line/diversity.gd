@@ -92,7 +92,7 @@ static func east_plan(index:int,variant:String)->Array:
 			var plan:Array=(COURTS if a else MILL_RETURN).duplicate(true)
 			if "bell" not in Book.ISSUE:
 				for step in plan:
-					if step[1]=="bell":step[1]="nest"
+					if step[1] is String and step[1]=="bell":step[1]="nest"
 			return plan
 		6:return East.Dock.PLANS[2]+[[8,"sight"],[8,0],[8,0],[4,"repeater"],[4,1],[4,1]] if a else BRAKE
 		_:return East.Thaw.PLANS[1] if a else East.Thaw.PLANS[3]+[[2,"grit"],[2,1],[2,1],[5,"sight"],[5,0],[5,0]]

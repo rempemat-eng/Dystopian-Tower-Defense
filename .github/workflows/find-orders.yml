@@ -1,0 +1,59 @@
+name: Search legal campaigns
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  play:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[find-orders]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [deadwater, limekiln, salt, coast, canal, mill, dock, thaw]
+    env:
+      STOP: ${{ matrix.site }}
+    steps:
+    - name: Import the exact game and font set
+      run: |
+        set -euo pipefail
+        git init -q
+        git sparse-checkout init --cone
+        git sparse-checkout set src art test tools
+        git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+        git fetch --filter=blob:none --quiet --no-tags --depth 1 origin "$GITHUB_SHA"
+        git checkout --quiet --detach FETCH_HEAD
+        zip=Godot_v4.7.2-stable_linux.x86_64.zip
+        curl -fsSL --retry 3 -o "$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
+        echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $zip" | sha256sum -c
+        unzip -q "$zip"
+        mv "${zip%.zip}" godot
+        ./godot --headless --import > import.log 2>&1
+    - name: Play each candidate through defeat or the final boss
+      run: |
+        set -euo pipefail
+        ./godot --headless -s test/frontier/line/search.gd -- plans plans.jsonl
+        python3 tools/field_search.py plans.jsonl "$STOP" --rounds 2 > all.jsonl
+        split --numeric-suffixes --number=r/4 all.jsonl hand
+        ls hand?? | xargs -P4 -n1 bash -c '
+          timeout 1040 ./godot --headless -s test/frontier/line/search.gd -- "$1" "$1.ledger" > "$1.log" 2>&1 || exit 1
+          if grep -E "ERROR|SCRIPT ERROR" "$1.log"; then head -c 450 "$1.log"; exit 1; fi
+        ' _
+        cat hand??.ledger > played
+        test "$(wc -l < played)" = "$(wc -l < all.jsonl)"
+        python3 - <<'PY'
+        import base64,gzip,json
+        plans={r["id"]:r for r in map(json.loads,open("all.jsonl"))}
+        rows=[]
+        for line in open("played"):
+            r=json.loads(line)
+            r['candidate']=plans.pop(r['id'])
+            rows.append("RUN "+json.dumps(r,separators=(',',':'))+"\n")
+        assert not plans
+        receipt=base64.b64encode(gzip.compress("".join(rows).encode(),mtime=0)).decode()
+        for i in range(0,len(receipt),3400):
+            print(f'::notice::DATA {i:05d} {receipt[i:i+3400]}')
+        PY

@@ -34,3 +34,18 @@ Times use the combat clock at 60 frames per second, including entry and cleanup,
 | The thaw line | 5 | 22 | 27:53 | 13:57 | 33:38 | 14 · 2★ | 0 · 0★ (W16) | 9:32 / 4:46 |
 
 All 48 clocks use the revised GOOD and WEAK orders or the local Challenge. The two speeds produce identical reserves, salvage, wave-end receipts and pressure samples. GOOD reinvests and collects, WEAK limits the build to four posts with few refits. Challenges use GOOD only. [Shifts.json](Shifts.json) stores frame counts, combat seconds and the complete purchase and approach logs. Infinite still awards its first three stamps at 5, 10 and 15 extra waves. Previous records stay earned.
+
+## Hear the shifts
+
+Native 1920×1080 at Play zoom, with the game mixer. Each film runs at 1×. The capture samples 12 frames a second to keep the download manageable. These are deterministic game recordings, so use them for timing and game sound. The benchmark measures live performance separately.
+
+| Stop | Opening | Midpoint | Final | MP4 at 1× | Four orders |
+|---|---|---|---|---|---|
+| Deadwater Pass | [Opening](frames/deadwater/Opening.png) | [Midpoint](frames/deadwater/Midpoint.png) | [Final](frames/deadwater/Final.png) | [W18 · 117 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.0/deadwater-Play.mp4) | [Pressure](pressure/deadwater.md) |
+| Limekiln Cut | [Opening](frames/limekiln/Opening.png) | [Midpoint](frames/limekiln/Midpoint.png) | [Final](frames/limekiln/Final.png) | [W9 · 136 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.0/limekiln-Play.mp4) | [Pressure](pressure/limekiln.md) |
+| Salt Exchange | [Opening](frames/salt/Opening.png) | [Midpoint](frames/salt/Midpoint.png) | [Final](frames/salt/Final.png) | [W18 · 154 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.0/salt-Play.mp4) | [Pressure](pressure/salt.md) |
+| Low Tide Works | [Opening](frames/coast/Opening.png) | [Midpoint](frames/coast/Midpoint.png) | [Final](frames/coast/Final.png) | [W9 · 149 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.0/coast-Play.mp4) | [Pressure](pressure/coast.md) |
+| Ropewalk | [Opening](frames/canal/Opening.png) | [Midpoint](frames/canal/Midpoint.png) | [Final](frames/canal/Final.png) | [W22 · 93 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.0/canal-Play.mp4) | [Pressure](pressure/canal.md) |
+| Rag mill | [Opening](frames/mill/Opening.png) | [Midpoint](frames/mill/Midpoint.png) | [Final](frames/mill/Final.png) | [W22 · 71 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.0/mill-Play.mp4) | [Pressure](pressure/mill.md) |
+| Dry Dock 12 | [Opening](frames/dock/Opening.png) | [Midpoint](frames/dock/Midpoint.png) | [Final](frames/dock/Final.png) | [W11 · 98 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.0/dock-Play.mp4) | [Pressure](pressure/dock.md) |
+| The thaw line | [Opening](frames/thaw/Opening.png) | [Midpoint](frames/thaw/Midpoint.png) | [Final](frames/thaw/Final.png) | [W22 · 113 MB](https://github.com/rempemat-eng/Dystopian-Tower-Defense/releases/download/v1.7.0/thaw-Play.mp4) | [Pressure](pressure/thaw.md) |

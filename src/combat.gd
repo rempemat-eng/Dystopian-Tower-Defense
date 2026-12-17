@@ -23,6 +23,7 @@ var _issued:=false
 var _practices:={}
 var _training_tips:={}
 var _issued_cards:={}
+var _line_cards:={}
 var fitting := 0
 var loadout: Array = TYPES.keys()
 var dust: Array[Dictionary] = []
@@ -75,6 +76,13 @@ func train_crews(terms:Dictionary,notes:Dictionary={},tips:Dictionary={})->bool:
 
 func tower_spec(type: String) -> Dictionary:
 	if _issued_cards.has(type):return _issued_cards[type]
+	if line_contract>=0 and LINE_HELP.has(type):
+		if not _line_cards.has(type):
+			var card:Dictionary=TYPES[type].duplicate()
+			card.description=LINE_HELP[type]
+			card.make_read_only()
+			_line_cards[type]=card
+		return _line_cards[type]
 	if postings and postings.specs.has(type):return postings.specs[type]
 	return TYPES[type] if TYPES.has(type) else rules.tower_specs.get(type, {})
 

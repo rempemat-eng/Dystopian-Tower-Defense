@@ -33,7 +33,7 @@ const FIRST:={
 	"v:shop":"Press F while the workshop pauses in the lift to stop the repair.",
 	"v:flush":"Stop the van before it opens the steam valve.",
 	"v:boiler":"Keep the boiler from thawing a shortcut for the bikes.",
-	"v:pinch":"Use Stop block to prevent a sprint out of the queue.",
+	"v:pinch":"Fit Road comb Q1 to stop a Pinch cab sprinting.",
 	"v:carrier":"Use a Rag picker to strip the felt before it shields another cab.",
 	"v:bladder":"Drain the spare water bags with Stand scale.",
 	"v:raft":"Pull down its floats with Mooring post.",
@@ -47,7 +47,7 @@ const FIRST:={
 	"t:flak":"Cover the flight path to bring down Gliders.",
 	"t:rack":"Break heavy armour so faster crews can finish the job.",
 	"t:watch":"Light a Covered dray so every crew can fire on it.",
-	"t:standpipe":"Push riders back into the queue.",
+	"t:standpipe":"Aim the jet into a queue to push one cab and slow two more.",
 	"t:gang":"Snag a load or cut off a Chain tractor cart.",
 	"t:bell":"Put a gun beside the bell for one stronger hit.",
 	"t:scale":"Brake a load or open a sling before it lands.",
@@ -86,21 +86,21 @@ const CARDS:={
 	"v:shop":["Floating workshop","The harbour crew bolts on twelve plates while the cradle stops. Its tanks can drain a full wave’s diesel.","Keep the ferry brake for the 2 s stop.","A Checkweigher can stop the same repair from beside the lift."],
 	"v:flush":["Service van","The fitter stops on the north road. If the valve opens, both ponds steam for 6.4 s.","Stop the van during its 2.2 s pause.","Cabs sprint in steam. A Spillway can stop the van at the valve."],
 	"v:boiler":["Travelling boiler","The boiler stops on the middle road. A thaw gives Runners a fast lane along the south bank.","Stop the boiler during its 3.2 s pause.","Keep a heavy hitter on the middle road and cover the south lane with a Ratchet."],
-	"v:pinch":["Pinch cab","Lock pilots built short cabs to fit the crossing. If held in a queue, a cab sprints off the far end.","A Stop block can prevent the sprint.","Cover the far road too. The sprint lasts 2.4 s."],
+	"v:pinch":["Pinch cab","Lock pilots built short cabs to fit the crossing. If held in a queue, a cab sprints off the far end.","Road comb Q1 stops a sprint, even one in progress.","Cover the far road too. The sprint lasts 2.4 s."],
 	"v:carrier":["Felt carrier","The mill crew unrolls felt over a following cab. The wrap halves damage for 3 s.","A Rag picker strips the roll from the carrier.","Fire through the wrap or wash it off with a Spillway."],
 	"v:bladder":["Skin cart","A jam gives the crew time to unfold spare skins. The cart takes 4 water instead of 2.","A Stand scale drains the cart down to 1 water.","Drain the cart before it reaches a queue to stop it filling up."],
 	"v:raft":["Pontoon van","Raised floats halve damage on flooded banks and from the lift to the last dock bend.","A Mooring post folds the floats down.","At the Works, pump a flooded bank dry before the van arrives."],
 	"v:sled":["Ice runner","Steam gives this courier a sprint on skis.","A Gritter strips the skis for good.","Cover the approach to a steaming bend before the sprint."],
 	"t:repeater":["Ratchet","A salvaged gate sensor follows one cab at a time.","Runners on the shoulder and Gliders over the road.","Give the crew a long view. Switching targets slows its fire."],
-	"t:comb":["Road comb","A passing axle trips the strip. The reel pulls it back to reset.","The front cab in a fast convoy. Slow it to hold up the rest.","Choose a bend already covered by another post. The strip needs a gap after three hits."],
+	"t:comb":["Road comb","A passing axle trips the strip. The reel pulls it back to reset.","The front cab in a fast convoy. Slow it to hold up the rest.","The strip resets after 3 hits. Q1 tops it up in a gap and stops Pinch cabs sprinting."],
 	"t:mortar":["Stovepipe","Quarry crews plot one blast across a patch of road. It takes time to land.","Packed vehicles in a slow queue.","Cover halves the blast radius. The Listening set bypasses the shield while the drill is underground."],
 	"t:winch":["Tow hook","Recovery fitters slow the biggest load. For equal loads they pick the cab nearest the depot.","A Bowser crossing a bend under a Ratchet.","Right of way breaks a Picker’s tow on a hit. Click the freed wreck to collect it."],
 	"t:sight":["Long sight","Surveyors track a heavy cab along a clear stretch of road.","Bowsers that stay in view for at least three hits.","A switch costs focus. Gliders pass above its reach."],
 	"t:pitch":["Pitch pot","Kiln hands set passing cabs alight with a short flame. Water puts it out.","Riders packed into a turn.","Collect loose scrap first. A scorched wreck loses a quarter of its value."],
 	"t:flak":["Cloudburst","Paired listening cups follow aircraft over the road and beyond it.","Gliders and Patch balloons.","Place under the flight line. The crew ignores road traffic until Low pass."],
 	"t:rack":["Bottle rack","Rail fitters fire in pairs to break heavy plating. Each hit strips up to four plates.","Armoured tankers and final machines.","Set Strongest. An escort can waste both hits and the reload is long."],
-	"t:watch":["Night watch","A lamp reveals Covered drays and marks targets for 30% stronger hits.","Covered drays and heavy traffic under several guns.","Share the beam with two guns. The mark fades when the lamp turns away."],
-	"t:standpipe":["Standpipe","The pump crew taps the main to push riders back into traffic.","Light vehicles slipping away from a jam.","Plates resist the push. A surge costs one unit from the depot."],
+	"t:watch":["Night watch","The lamp reveals Covered drays. Marks add 30% damage, or 40% against drays and felt.","Covered drays and heavy traffic under several guns.","Share the beam with two guns. The mark fades when the lamp turns away."],
+	"t:standpipe":["Standpipe","The jet pushes a cab back. The splash slows up to 2 light followers by 45% for 1 second.","Light vehicles slipping away from a jam.","Aim down a queue to keep riders in lane. Plates resist the jet. A surge costs 1 reserve."],
 	"t:gang":["Line gang","Snag a loaded truck or cut away a Picker’s tow.","A Chain tractor before the transfer table.","Each cart you cut loose saves 2 water."],
 	"t:bell":["Shift bell","One nearby gun hits a called cab 25% harder on its next hit.","An exposed dray or a cab under felt takes 40% extra.","Put a gun in reach of both the bell and the road."],
 	"t:scale":["Checkweigher","Brake a heavy load before it shoves. Open a sling before it lands.","Sling carriers and the Floating workshop.","Cover the middle of the lift to stop the workshop fitting plates."],
@@ -164,8 +164,11 @@ func show_cards(ids:Array,browse:bool=false):
 	archive=browse
 	sections=[[],[],[]]
 	issued=[]
+	# Use the same roster as new receipts and restored saves. Load only
+	# after mount because the book itself preloads this view.
+	var book_type=load("res://src/regional/line/book.gd")
 	for id in ids:
-		if not id is String or (id not in CARDS and id not in SPELLS) or id in issued:continue
+		if not id is String or not book_type._known_card(id) or id in issued:continue
 		issued.append(id)
 		sections[2 if id in SPELLS else int(id.begins_with("v:"))].append(id)
 	for i in 2:

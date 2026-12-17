@@ -67,7 +67,11 @@ func _stats(g,t:Dictionary,stage:int,side:int,paid:int):
 		expect(spec==g.field_stats(t.type,stage,1-side),"Future branch changed a shared refit")
 	if stage in [1,4,6]:
 		var old:Dictionary=g.tower_stats(t.type,t.level,0 if stage==1 else side)
-		for key in ["damage","rate","range","hands","wind","teeth","radius"]:
+		# The campaign changes cadence for paid ranks and the starting
+		# Blade crew and Gun nest. Check rate against the live offer below.
+		if stage==1 and t.type not in ["blade","nest"]:
+			expect(old.rate==t.rate,"Opening cadence differs from stock")
+		for key in ["damage","range","hands","wind","teeth","radius"]:
 			if old.has(key):expect(old[key]==t.get(key),"Original machinery changed at level %d · %s"%[t.level,key])
 	for key in ["damage","rate","range","base_damage","min_damage","max_damage","radius","hands","wind","teeth","upgrade_cost","refund","stage_cost"]:
 		if spec.has(key):expect(t.get(key)!=null and t[key]==spec[key],"Installed "+key+" differs from preview")
