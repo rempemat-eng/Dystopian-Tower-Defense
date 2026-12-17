@@ -1,8 +1,8 @@
-# Campaign pressure and orders · Stops 09–12
+# M3 · Upper line campaign tests
 
-[Replays](https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50138774249) · [Raw orders](Orders.jsonl.gz) · [Changes to the opening](Opening.md)
+[Replays](https://github.com/rempemat-eng/Dystopian-Tower-Defense/actions/runs/50139744729) · [Raw orders](Orders.jsonl.gz) · [Opening](Opening.md)
 
-The test uses the live stop definitions, a temporary record and no player files. Each order begins with 20 reserve. Different starters draw their actual price from the same budget. Orders spend the initial allowance and earned scrap. Training, spells, repairs and wave retries are off.
+The test driver commissions each stop through the campaign book, pays for a first placement and leaves the player’s save untouched. Each order begins with 20 reserve. Different starters draw their actual price from the same budget. Orders spend the initial allowance and earned scrap. Training, spells, repairs and wave retries are off.
 
 48 reference runs, including 24 at 2×. The four ledgers cover 101 dispatches and 357 wave outcomes across GOOD, A, B and WEAK. The two single-crew orders appear as controls.
 
@@ -17,7 +17,7 @@ All four GOOD builds met the timing and pressure thresholds. Twelve mixed orders
 | [11 · Wind registry](11-registry.md) | 3/3 | 20/25 · 80% | 24.4% | 1 | 67.7% / 62.5% / 76.5% | 69 | Pass |
 | [12 · Chain ferry](12-ferry.md) | 3/3 | 19/26 · 73% | 13.9% | 1 | 66.9% / 72.2% / 79.5% | 41 | Pass |
 
-GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 reserve, keep at least 60% of waves in the 60–80% reach band, have less than 30% quiet time, and avoid more than two consecutive waves below 60% reach. Average reach must be greatest in the last third. GOOD, A and B must win with three different sets of fielded crews, at least two opening choices and at least two wins without Long sight. Chain ferry must peak in its last three waves. A wave can take at most six reserve. The alternative orders must put at least half the waves in band. GOOD has the tighter reserve and pressure targets.
+GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 reserve, keep at least 60% of waves in the 60–80% reach band, have less than 30% quiet time, and avoid more than two consecutive waves below 60% reach. Average reach must be greatest in the last third. GOOD, A and B must win with three different sets of fielded crews, at least two opening choices and at least two wins without Long sight. Chain ferry must peak in its last three waves. A wave can take at most six reserve. All three winning orders must find a target by 4.5 seconds, have a legal target for at least half the opening wave and close with less than 150 scrap. Each alternative must have at least half its waves in the 60–80% band.
 
 ## Outcomes
 
@@ -28,7 +28,7 @@ GOOD must clear at least 25 waves in 26–30 minutes of traffic, retain 12–17 
 | [11 · Wind registry](11-registry.md) | Water | 16 left · 2★ | 10 left · 1★ | 14 left · 2★ | Lost W11 | Lost W12 | Lost W12 |
 | [12 · Chain ferry](12-ferry.md) | Diesel | 15 left · 2★ | 8 left · 1★ | 9 left · 1★ | Lost W15 | Lost W15 | Lost W4 |
 
-GOOD, A and B reinvest between waves and during traffic. They collect valuable or contested wrecks. WEAK builds at most four posts, buys only between waves and leaves surviving wrecks to wave-end collection. The Stovepipe control sells its issued Ratchet. The single-crew tests buy along GOOD’s route first and then try remaining sites. The [single-crew sweep](Solo.md) tests both branches separately. Neither test searches for optimal sites.
+GOOD, A and B reinvest between waves and during traffic. They collect valuable or contested wrecks. WEAK builds at most four posts, buys only between waves and leaves surviving wrecks to wave-end collection. The Stovepipe control sells its opening Ratchet before wave one. The single-crew tests buy along GOOD’s route first and then try remaining sites. The [single-crew sweep](Solo.md) tests both branches separately. Neither test searches for optimal sites.
 
 ## Time at normal and double speed
 
@@ -52,6 +52,6 @@ Pressure samples every 0.1 s. Quiet measures time without a legal target, includ
 
 ## Reproduction
 
-`godot --headless -s test/season/runs.gd -- all all 1,2 strict` runs all orders in a tree containing the upper campaign stops. Save the REF lines, with or without their prefix, then run `python3 test/season/ledger.py REF output-folder --strict`. Strict mode returns a failing status for a missed gate. The input checksum identifies the underlying run.
+`godot --headless -s test/season/runs.gd -- all all 1,2 strict` runs all orders on the four upper stops. Save the REF lines, with or without their prefix, then run `python3 test/season/ledger.py REF output-folder --strict`. Strict mode returns a failing status for a missed gate. The input checksum identifies the underlying run.
 
-SHA-256 `09a77fabaf477df9ca3179bf94d027787844b2962d0d6670cba6343d05c04581`
+SHA-256 `f0ddda8dd8c1c6d17f319682f34a2dc4e7b7dc6c8b3433039acd5b610adf2d32`
