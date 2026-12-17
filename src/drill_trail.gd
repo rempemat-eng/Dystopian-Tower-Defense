@@ -59,7 +59,9 @@ func _face(a:Vector3,b:Vector3,c:Vector3,tint:Color):
 	var normal:=(b-a).cross(c-a).normalized()
 	if normal.y<0.:normal=-normal
 	broken.surface_set_normal(normal)
-	broken.surface_set_color(tint)
+	# Godot stores vertex albedo in linear space. Keep the sheared faces
+	# close to the road value even under the quarry's cold white light.
+	broken.surface_set_color(tint.srgb_to_linear())
 	broken.surface_add_vertex(a)
 	broken.surface_add_vertex(b)
 	broken.surface_add_vertex(c)
@@ -74,15 +76,16 @@ func _fault(m,cut:Dictionary,fade:float):
 		var b:=Drill.at(m,cut,d)
 		var side:=a.direction_to(b).orthogonal()
 		var pressure:=fade*smoothstep(.0,.61,tip+.60-d)*(.43+.57*smoothstep(tip-2.,tip,d))
+		if pressure<.01:break
 		var left:=Vector3(a.x,cut.height+.046,a.y)
 		var right:=Vector3(b.x,left.y,b.y)
 		var wing:=Vector3(side.x,0.,side.y)
 		# A dark open joint between both faces, looser orange subgrade,
 		# sheared stone kerfs and the original road surface tipping up.
 		for sign_dir:float in [-1.,1.]:
-			var n:=sin(2.8*i+sign_dir*1.38)
-			var w:=wing*sign_dir*(.54+.12*n)*pressure
-			var rise:=Vector3.UP*pressure*(.265+.066*grain+.037*n)
+			var n:=sin(11.27*i+sign_dir*4.63+start)
+			var w:=wing*sign_dir*(.47+.116*n)*pressure
+			var rise:=Vector3.UP*pressure*(.213+.064*grain+.048*n)
 			var p:=left+w*.17+rise
 			var q:=right+w*.24+rise*(1.-.29*n)
 			var r:=right+w*1.14
@@ -96,7 +99,7 @@ func _fault(m,cut:Dictionary,fade:float):
 			_face(right,r,q,Color("604231"))
 			var edge:=p.lerp(s,.18)+Vector3.UP*.048*pressure
 			var far:=q.lerp(r,.3+.13*grain)+Vector3.UP*.029*pressure
-			var slab:=Color("726b64").lightened(.09+.115*n)
+			var slab:=Color("584e44").lightened(.07+.13*n)
 			_face(edge,far,s,slab)
 			_face(far,r.lerp(s,.1),s,slab.darkened(.12))
 			_face(edge,far,p.lerp(s,.17),Color("393431"))

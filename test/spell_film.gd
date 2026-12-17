@@ -1,19 +1,26 @@
 extends "res://src/regional/canal/play.gd"
-## Native game capture with sound, using the normal Regional Line dispatch.
-## godot --windowed --resolution 1280x720 --fixed-fps 24 --write-movie /tmp/Ropewalk.avi -s test/spell_film.gd
+## Three independent plays of the same convoy. Keep the lead-in and
+## camera identical to make the effect of each individual cast clear.
+## test/dispatch_film.sh spill|charge|blockade /tmp/film
 const Issue=preload("res://src/regional/line/commission.gd")
 const Pilot=preload("res://test/frontier/line/inland_pilot.gd")
-const SIZE:=Vector2i(1280,720)
-const FPS:=24
+const SIZE:=Vector2i(1920,1080)
+const FPS:=30
 const CLIP_WAVE:=8
-const LEAD_TICKS:=134
-const ORDERS:=[
-	# Aim frame, release frame, key and road point.
-	[5,21,KEY_B,Vector2(-5.4,-5.)],
-	[57,75,KEY_Z,Vector2(-11.1,-4.94)],
-	[95,111,KEY_A,Vector2(-13.77,-4.53)]]
+const LEAD_TICKS:=154
+const ORDERS:={
+	# key, aim frame, release frame, release position on the west approach
+	"spill":[KEY_B,27,86,Vector2(-10.9,-4.95)],
+	"charge":[KEY_A,49,123,Vector2(-6.35,-5.)],
+	"blockade":[KEY_Z,26,80,Vector2(-9.2,-5.)]}
+const START:=Vector2(-13.5,-4.60)
+const FOCUS:=Vector2(-10.1,-4.15)
 var frame:=-1
 var bad:=false
+var spell:String
+var witnessed:=false
+var armed:=false
+var cleared:=false
 
 func _initialize():
 	call_deferred("_record")
@@ -26,8 +33,7 @@ func _issue(shift,short:bool):
 		bad=true
 
 func _approach()->bool:
-	# Stop buying after the fifth wave to pay for all three orders.
-	# Every purchase, wreck and handover uses the campaign economy.
+	# Bank enough real salvage to buy any of the three orders.
 	var pilot:=Pilot.new()
 	while g.phase=="build":
 		if g.wave<=5:pilot.prepare(g,true)
@@ -45,57 +51,75 @@ func _approach()->bool:
 			g.step(.1)
 			elapsed+=.1
 			g.events.clear()
-		if shoot:return g.phase=="wave" and g.scrap>=210
+		if shoot:return g.phase=="wave" and g.scrap>=g.spell_cost(spell)
 	return false
 
 func _record():
 	root.unfocusable=true
-	if root.size!=SIZE or Engine.get_write_movie_path().is_empty():
-		push_error("Run in a native 1280x720 movie window.")
+	spell=OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args() else "spill"
+	if not ORDERS.has(spell) or root.size!=SIZE or Engine.get_write_movie_path().is_empty():
+		push_error("Run spill, charge or blockade in a native 1920x1080 movie window.")
 		quit(1)
 		return
 	prefs.auto_graphics=false
-	preset=1
+	preset=2
 	line_issue=_issue
 	_boot()
 	if bad or not _approach():
 		push_error("No funded dispatch")
 		quit(1)
 		return
-	goto(Vector2(-10.,-1.5),1.65)
+	goto(FOCUS,2.)
 	board.snap_counters()
 	tick(0.)
 	frame=0
 
-func _process(delta:float)->bool:
+func _control():
+	var order:Array=ORDERS[spell]
+	var point:Vector2=order[3]
+	if frame>=order[1] and frame<=order[2]:
+		var slide:=smoothstep(order[1]+4,order[2]-12,frame)
+		cursor=Map.screen(START.lerp(point,slide))
+		if frame==order[1]:key(order[0])
+	if frame!=order[2]:return
+	if aimed_spell!=spell:
+		push_error("No spell selected at frame "+str(frame))
+		bad=true
+		return
+	var money:=g.scrap
+	click(Map.ground(cursor))
+	print("Release ",frame,"    ",spell,"    ",money," -> ",g.scrap)
+	if g.scrap!=money-g.spell_cost(spell) or aimed_spell:bad=true
+	cursor=Vector2(-999,-999)
+
+func _observe():
+	var object:Dictionary=g.get(spell)
+	if object:
+		armed=true
+		if spell=="blockade" and object.strength<16.:witnessed=true
+		if spell=="spill":
+			for e in g.enemies:
+				if g._wet(e):witnessed=true
+	elif armed:cleared=true
+	if spell=="charge":
+		for ev in slips:
+			if ev.kind=="detonate":witnessed=true
+
+func _process(_delta:float)->bool:
 	if frame<0:return false
-	if frame==9*FPS:
-		for id in ["spill","blockade","charge"]:
-			if g.spell_casts.get(id,0)!=1:bad=true
-		print("Recorded ",frame," frames    ",g.spell_casts,"    ",g.scrap," scrap left")
-		quit(int(bad))
+	if frame==10*FPS:
+		var passed:bool=not bad and witnessed and cleared and g.spell_casts.get(spell,0)==1
+		print("Captured ",spell," ",frame," frames   ",g.spell_casts,"   outcome ",witnessed,"   resolved ",cleared)
+		audio.mute(true)
+		line_issue=Callable()
+		quit(int(not passed))
 		return false
-	if frame==0:print("Recording ",g.phase," ",rigs.size," movie dt ",delta)
-	if g.phase!="wave" or rigs.size!=SIZE:
-		push_error("Clip left the wave or native output")
+	if g.phase!="wave" or rigs.size!=SIZE or not is_equal_approx(lens.zoom,2.):
+		push_error("Clip left the wave, framing or native output")
 		quit(1)
 		return false
-	for order in ORDERS:
-		var point:Vector2=order[3]
-		if frame==order[0]:
-			cursor=Map.screen(point)
-			key(order[2])
-		if frame==order[1]:
-			var id:=aimed_spell
-			if not id:
-				push_error("No spell selected at frame "+str(frame))
-				bad=true
-				continue
-			var money:=g.scrap
-			click(point)
-			print("Frame ",frame,"    ",id,"    ",money," -> ",g.scrap)
-			if g.scrap!=money-g.spell_cost(id) or aimed_spell:bad=true
-			cursor=Vector2(-999,-999)
-	if frame%FPS==0:print("Second ",frame/FPS,"    ",g.enemies.size()," moving")
+	_control()
 	frame+=1
-	return super(1./FPS)
+	var done:=super(1./FPS)
+	_observe()
+	return done
