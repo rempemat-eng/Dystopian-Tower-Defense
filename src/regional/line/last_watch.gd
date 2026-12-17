@@ -43,7 +43,7 @@ const DOCK:=[
 		"Keep the last tanker apart from the two late slings."],
 	["Oilskins",6.7,0.84,4.91,4,8,"Lrbr brhLr NrrLh hzbbz brLsr ozrLr rNrh rLbr brbrb",
 		"Bring down both vans’ shields before the last bend."],
-	["Workshop afloat",7.62,1.02,5.03,5,10,"Lrb brrr Lhbrh Nrbs rrRr LWhhs bLrhr sLbr rbLhr",
+	["Workshop afloat",7.46,1.02,5.03,5,10,"Lrb brrr Lhbrh Nrbs rrRr LWhhs bLrhr sLbr rbLhr",
 		"Press F when the Floating workshop stops to fit armour."],
 ]
 
