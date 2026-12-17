@@ -10,6 +10,12 @@ func setup(_game) -> void:
 	pass
 
 
+# Only remove challenge-specific equipment locks. Re-running setup
+# would also reset the local traffic and tide controllers.
+func lift_contract() -> void:
+	pass
+
+
 func elevation(_map, _distance: float) -> float:
 	return 0.0
 

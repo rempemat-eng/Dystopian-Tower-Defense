@@ -54,14 +54,22 @@ const ISSUE:={
 	"condenser":7,"grit":7,"blade":4,"nest":1}
 const COST:=preload("res://src/regional/line/trade.gd").COSTS
 const CHALLENGE_BONUS:=2
+const STAR_PAY:=2
+const CAMPAIGN:="Campaign"
+const INFINITE_STEP:=5
+const INFINITE_LIMIT:=3
+const MAX_HELD:=999998 # Same upper bound as the archived Overtime receipts.
+const Shifts=preload("res://src/regional/line/shifts.gd")
 const Fields=preload("res://src/regional/line/field_cards.gd")
 const Store=preload("res://src/regional/line/book_file.gd")
 const SpellBook=preload("res://src/spells.gd")
 const SPELL_BITS:=[1,2,4]
 var rosters:={}
 var imported:=false
+var overtime_imported:=false
 var results:={}
 var challenges:={}
+var infinite:={}
 var met:={}
 var lessons:={}
 var ranks:={}
@@ -92,6 +100,7 @@ func _init(save_records:=true):
 		warning="Recovered the previous route book"
 	elif FileAccess.file_exists(path) or FileAccess.file_exists(path+".new") or FileAccess.file_exists(path+".old"):
 		imported=true
+		overtime_imported=true
 		warning="Unreadable route book. Starting at the Pass."
 	else:
 		var old:=_legacy_path()
@@ -105,10 +114,14 @@ func _init(save_records:=true):
 			break
 
 func _snapshot()->Dictionary:
-	return {"imported":imported,"rosters":rosters,"results":results,"challenges":challenges,"met":met,"lessons":lessons,"ranks":ranks,"active":active,"spell_levels":spell_levels}.duplicate(true)
+	return {"imported":imported,"overtime_imported":overtime_imported,"infinite":infinite,
+		"rosters":rosters,"results":results,"challenges":challenges,"met":met,"lessons":lessons,
+		"ranks":ranks,"active":active,"spell_levels":spell_levels}.duplicate(true)
 
 func _apply(state:Dictionary):
 	imported=state.imported
+	overtime_imported=state.overtime_imported
+	infinite=state.infinite
 	rosters=state.rosters
 	results=state.results
 	challenges=state.challenges
@@ -137,13 +150,17 @@ func _read(path:String,legacy:=false)->Dictionary:
 
 func _valid()->bool:
 	for id in results:
-		if results[id].is_empty():return false
+		if id not in IDS or results[id].is_empty():return false
 		for key in results[id]:
-			if not key in MODES:return false
 			var slip=results[id][key]
-			if not slip is Vector2i or stamp_value(MODES.find(key),slip.x,slip.y)==0:return false
+			if not slip is Vector2i:return false
+			if key==CAMPAIGN:
+				if slip.x!=campaign_stars(slip.y) or slip.x<1:return false
+			elif stamp_value(MODES.find(key),slip.x,slip.y)==0:return false
 	for id in challenges:
 		if not results.has(id) or not _tick(challenges[id]):return false
+	for id in infinite:
+		if not results.has(id) or not infinite[id] is int or infinite[id]<1 or infinite[id]>MAX_HELD:return false
 	for id in lessons:
 		if not id is String or not available(IDS.find(id)) or not _tick(lessons[id]):return false
 	for key in met:
@@ -205,18 +222,41 @@ func best(index:int,mode:int)->Vector2i:
 	if not cleared(index) or mode<0 or mode>=MODES.size():return Vector2i.ZERO
 	return results[IDS[index]].get(MODES[mode],Vector2i.ZERO)
 
+static func campaign_stars(stock:int)->int:
+	if stock<1 or stock>20:return 0
+	return 1+int(stock>=12)+int(stock>=18)
+
+func best_campaign(index:int)->Vector2i:
+	if not cleared(index):return Vector2i.ZERO
+	var record:=Vector2i.ZERO
+	for slip:Vector2i in results[IDS[index]].values():
+		if slip.x>record.x or (slip.x==record.x and slip.y>record.y):record=slip
+	return record
+
 func stars(index:int)->int:
-	var count:=0
-	for mode in MODES.size():count=maxi(count,best(index,mode).x)
-	return count
+	return best_campaign(index).x
 
 func total()->int:
-	var count:=0
+	var count:=challenges.size()
 	for i in IDS.size():count+=stars(i)
 	return count
 
-# Keep the route rating separate from spendable stamps. Each difficulty
-# pays for one result per stop. A higher star always beats the stock bonus.
+func best_infinite(index:int)->int:
+	return infinite.get(IDS[index],0) if cleared(index) else 0
+
+func infinite_points(index:int)->int:
+	return mini(INFINITE_LIMIT,floori(float(best_infinite(index))/INFINITE_STEP))
+
+# Bank completed waves, never the current wave. Deriving the award from
+# this one receipt makes retrying or losing after a milestone harmless.
+func bank_infinite(index:int,held:int)->bool:
+	if not cleared(index) or held<=best_infinite(index) or held>MAX_HELD:return false
+	var before:=_snapshot()
+	infinite[IDS[index]]=held
+	return _commit(before)
+
+# Preserve the value of old, independently paid difficulty receipts.
+# New Campaign stars only pay the difference above the best old rating.
 static func stamp_value(mode:int,rating:int,stock:int)->int:
 	var full:=15 if mode==2 else 20
 	if mode<0 or mode>=MODES.size() or rating<1 or rating>3 or stock<1 or stock>full:return 0
@@ -224,11 +264,16 @@ static func stamp_value(mode:int,rating:int,stock:int)->int:
 
 func earned()->int:
 	var amount:=challenges.size()*CHALLENGE_BONUS
-	if total()==24:amount+=2 # Final pair for a three-star line.
+	var legacy_stars:=0
 	for stop in IDS.size():
+		var previous:=0
 		for mode in MODES.size():
 			var slip:=best(stop,mode)
 			amount+=stamp_value(mode,slip.x,slip.y)
+			previous=maxi(previous,slip.x)
+		legacy_stars+=previous
+		amount+=STAR_PAY*(stars(stop)-previous)+infinite_points(stop)
+	if legacy_stars==IDS.size()*3:amount+=2 # Paid in older editions.
 	return amount
 
 func balance()->int:
@@ -265,19 +310,23 @@ func train_spell(id:String,bit:int,fit_upgrade:bool)->bool:
 
 func stamp(index:int,g)->bool:
 	if not available(index) or g.map.id!=IDS[index] or g.reserve_id!=STOCK[index]:return false
-	if g.mode not in range(3) or g.phase!="won" or g.overtime or g.waves.size()!=10 or g.wave!=10:return false
+	if g.mode not in range(3) or g.phase!="won" or g.overtime:return false
+	var contract:int=g.line_contract if "line_contract" in g else -1
+	if contract not in [-1,0,1] or (contract>=0 and g.challenge!=(contract==1)):return false
+	var length:=10 if contract==-1 else Shifts.count(index,contract)
+	if g.waves.size()!=length or g.wave!=length:return false
 	if g.water<1 or g.water>(15 if g.mode==2 else 20):return false
 	if g.challenge:
 		if not cleared(index) or challenges.has(g.map.id):return false
 		var ticket:=_snapshot()
 		challenges[g.map.id]=true
 		return _commit(ticket,false,true)
-	var slip:=Vector2i(g.run_summary().stars,g.water)
-	var old:=best(index,g.mode)
+	var slip:=Vector2i(campaign_stars(g.water) if contract==0 else g.run_summary().stars,g.water)
+	var old:=best_campaign(index) if contract==0 else best(index,g.mode)
 	if slip.x<1 or slip.x>3 or slip.x<old.x or (slip.x==old.x and slip.y<=old.y):return false
 	var before:=_snapshot()
 	if not results.has(g.map.id):results[g.map.id]={}
-	results[g.map.id][MODES[g.mode]]=slip
+	results[g.map.id][CAMPAIGN if contract==0 else MODES[g.mode]]=slip
 	return _commit(before,false,true)
 
 func unlocked(job:String)->bool:
@@ -335,7 +384,8 @@ func reset_skills()->bool:
 func reset_line()->bool:
 	var before:=_snapshot()
 	imported=true
-	for sheet in [results,lessons,met,challenges,ranks,active,rosters,spell_levels]:sheet.clear()
+	overtime_imported=true
+	for sheet in [results,lessons,met,challenges,infinite,ranks,active,rosters,spell_levels]:sheet.clear()
 	return _commit(before,true)
 
 static func _known_card(key:String)->bool:
@@ -399,8 +449,19 @@ func assign(index:int,keys:Array)->bool:
 func import_profile(profile)->bool:
 	# Import through the previous profile's bounded accessors. A duty
 	# present in both books pays once. Neither profile file is rewritten.
-	if imported or not profile:return false
+	if not profile or (imported and overtime_imported):return false
 	var before:=_snapshot()
+	if not imported:_import_campaign(profile)
+	if not overtime_imported:
+		for index in BASE.size():
+			var route:int=BASE[index]
+			if route<0 or not cleared(index):continue
+			var held:int=profile.best_held(route)
+			if held>best_infinite(index) and held<=MAX_HELD:infinite[IDS[index]]=held
+		overtime_imported=true
+	return _commit(before,false,true)
+
+func _import_campaign(profile):
 	for index in BASE.size():
 		var route:int=BASE[index]
 		if route<0:continue
@@ -422,4 +483,3 @@ func import_profile(profile)->bool:
 		if route<0 or not available(index):continue
 		if profile.lesson_complete(route):lessons[IDS[index]]=true
 	imported=true
-	return _commit(before,false,true)

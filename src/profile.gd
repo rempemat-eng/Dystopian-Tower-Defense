@@ -222,6 +222,16 @@ func overtime_best(route:int, difficulty:int) -> int:
 	return int(_overtime_records[id][difficulty].get("score",0)) if id in _overtime_records else 0
 
 
+# Infinite keeps one high score per stop. Only carry completed waves
+# from a cleared stop through the existing verified Overtime receipts.
+func best_held(route:int) -> int:
+	if not can_challenge(route):return 0
+	var best:=0
+	for difficulty in Game.MODES.size():
+		best=maxi(best,overtime_best(route,difficulty))
+	return best
+
+
 func _load_overtime(id:String, saved:Variant) -> void:
 	if not saved is Dictionary or not saved.get(id) is Array or saved[id].size()!=Game.MODES.size():
 		return

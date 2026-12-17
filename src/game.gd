@@ -178,6 +178,7 @@ func keep_going()->bool:
 	# or Challenge waves cannot pay out as newly survived Infinite waves.
 	line_contract=2
 	infinite_origin=wave
+	if challenge:rules.lift_contract()
 	challenge=false
 	restriction=""
 	overtime=true

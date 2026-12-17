@@ -20,6 +20,7 @@ class Duty:
 	var phase:="won"
 	var overtime:=false
 	var challenge:=false
+	var line_contract:=-1
 	func _init(index:int,difficulty:int,stars:int,stock:int,extra:=false):
 		map.id=Book.IDS[index]
 		reserve_id=Book.STOCK[index]
@@ -29,6 +30,14 @@ class Duty:
 		waves.resize(10)
 		challenge=extra
 	func run_summary()->Dictionary:return {"stars":rating}
+
+static func ticket(index:int,contract:int,stock:int)->Duty:
+	var duty:=Duty.new(index,Book.Shifts.mode(index,contract),0,stock,contract==1)
+	duty.line_contract=contract
+	duty.overtime=contract==2
+	duty.wave=Book.Shifts.count(index,contract)
+	duty.waves.resize(duty.wave)
+	return duty
 
 var count:=0
 var failed:=0
@@ -145,7 +154,7 @@ func accounting():
 	expect(book.stamp(0,Duty.new(0,2,2,8)) and book.balance()==12,"Half of fifteen rounds up")
 	expect(book.stamp(0,Duty.new(0,2,0,9,true)) and book.balance()==14,"Challenge pays once")
 	expect(not book.stamp(0,Duty.new(0,0,0,20,true)) and book.balance()==14,"Changing mode does not repeat a challenge")
-	expect(book.stars(0)==2 and book.total()==2,"Line stars count only the best result")
+	expect(book.stars(0)==2 and book.total()==3,"Best old rating plus one challenge star")
 	expect(not book.buy("sight",0) and not book.buy("comb",2) and not book.buy("comb",4),"Open issue and previous fitting required")
 	expect(book.buy("comb",3) and book.buy("comb",0) and not book.buy("comb",3),"Independent first ranks")
 	expect(book.active=={"comb":0} and book.balance()==12,"Purchases replace the fitted node")
@@ -176,7 +185,7 @@ func season():
 		for mode in 3:
 			expect(book.stamp(i,Duty.new(i,mode,3,15)),"Final duty "+Book.NAMES[i])
 		expect(book.stamp(i,Duty.new(i,1,0,11,true)),"First challenge "+Book.NAMES[i])
-	expect(book.earned()==210 and book.total()==24,"All possible receipts")
+	expect(book.earned()==210 and book.total()==32,"Every legacy stamp and eight challenge stars")
 	for job in Book.ISSUE:
 		for node in [0,3,4,1,2,5]:
 			var before:=book.balance()
@@ -197,6 +206,8 @@ func spells():
 	# A signed edition-two book must preserve all skills and earnings.
 	var old:=ConfigFile.new()
 	expect(old.load(target)==OK,"Load private stamp book")
+	old.erase_section_key("line","overtime_imported")
+	old.erase_section_key("line","infinite")
 	old.erase_section_key("line","spell_levels")
 	old.erase_section_key("line","seal")
 	old.set_value("line","edition",2)
@@ -232,6 +243,78 @@ func spells():
 	expect(next.train_spell("spill",2,true) and next.reset_line() and Log.new().spell_levels.is_empty(),"Route erase includes spell training")
 	clean()
 
+func campaign():
+	var book:=Log.new()
+	expect(not book.bank_infinite(0,5) and not book.stamp(0,ticket(0,1,20)),"A clear opens both alternatives")
+	expect(not book.stamp(1,ticket(1,0,20)),"Cannot skip a stop")
+	for stock in [1,11,12,17,18,20]:
+		var rating:=1 if stock<12 else 2 if stock<18 else 3
+		var dispatch:=ticket(0,0,stock)
+		expect(book.stamp(0,dispatch) and book.stars(0)==rating,"Rate the reserve at %d"%stock)
+		expect(book.best_campaign(0)==Vector2i(rating,stock) and book.earned()==2*rating,"Pay new stars once")
+		dispatch.mode=1
+		expect(not book.stamp(0,dispatch) and book.earned()==2*rating,"Switching difficulty cannot duplicate a star")
+	for i in Book.IDS.size():
+		if i:expect(book.stamp(i,ticket(i,0,19)),"Campaign win "+Book.NAMES[i])
+		var challenge:=ticket(i,1,13)
+		var before:=book.earned()
+		challenge.wave-=1
+		expect(not book.stamp(i,challenge),"No early challenge stamp")
+		challenge.wave+=1
+		challenge.challenge=false
+		expect(not book.stamp(i,challenge),"Contradictory contract")
+		challenge.challenge=true
+		expect(book.stamp(i,challenge) and not book.stamp(i,challenge),"A single challenge "+Book.NAMES[i])
+		expect(book.stars(i)==3 and book.total()==4*(i+1) and book.earned()==before+Book.CHALLENGE_BONUS,"Fourth star is separate")
+		before=book.earned()
+		for held in [4,5,9,10,14,15,16,21]:
+			var award:=int(held>=5)+int(held>=10)+int(held>=15)
+			expect(book.bank_infinite(i,held) and not book.bank_infinite(i,held-1),"Only a new high score writes")
+			expect(book.infinite_points(i)==award and book.earned()==before+award,"First three milestones at "+Book.NAMES[i])
+			if i==0:
+				var synced:=Log.new()
+				expect(synced.best_infinite(i)==held and synced.balance()==book.balance(),"Immediate Infinite receipt")
+		var loss:=ticket(i,2,0)
+		loss.phase="lost"
+		expect(not book.stamp(i,loss) and not book.stamp(i,ticket(i,2,10)),"Neither cashing out nor losing is a clear")
+		expect(book.earned()==before+3 and book.best_infinite(i)==21 and book.stars(i)==3,"Keep the high score after a loss")
+	expect(not book.bank_infinite(-1,10) and not book.bank_infinite(8,15) and not book.bank_infinite(0,Book.MAX_HELD+1),"Reject impossible high scores")
+	expect(book.total()==32 and book.earned()==88 and Log.new()._snapshot()==book._snapshot(),"24 campaign stars, eight challenges, 24 Infinite points")
+	expect(book.reset_line() and Log.new().infinite.is_empty(),"Line reset clears Infinite")
+	clean()
+
+func old_points():
+	var prior:=Log.new(false)
+	for i in 8:
+		for mode in 3:prior.stamp(i,Duty.new(i,mode,3,15))
+		prior.stamp(i,Duty.new(i,1,0,11,true))
+	prior.imported=true
+	for job in Book.ISSUE.keys().slice(0,20):
+		for node in 6:prior.buy(job,node)
+	for id in Book.SpellBook.IDS:
+		for bit in Book.SPELL_BITS:prior.train_spell(id,bit,true)
+	expect(prior.balance()==1 and prior._save(),"Legacy receipts fund the full signed loadout")
+	var old:=ConfigFile.new()
+	expect(old.load(target)==OK,"Open signed fixture")
+	for field in ["seal","infinite","overtime_imported"]:old.erase_section_key("line",field)
+	old.set_value("line","edition",3)
+	old.set_value("line","seal",old.encode_to_text().sha256_text())
+	expect(old.save(target)==OK,"Write pre-contract profile")
+	var book:=Log.new()
+	expect(book.warning.is_empty() and book._snapshot()==prior._snapshot() and book.balance()==1,"Restore training, refits, spells and all paid stamps")
+	expect(book.stamp(0,ticket(0,0,20)) and book.balance()==1,"Better reserve does not reissue three old stars")
+	var profile:=Profile.new("")
+	var id:=Book.IDS[0]
+	var wins:={"wins":1,"stars":2,"best_water":12}
+	var old_runs:=[{"score":6,"receipt":Profile._receipt(id,0,6)},{"score":13,"receipt":Profile._receipt(id,1,13)},{"score":18,"receipt":"torn"}]
+	profile._load_progress({"version":10,"records":[[null,wins,null]],"overtime_records":{id:old_runs}},[id])
+	expect(book.import_profile(profile) and book.best_infinite(0)==13 and book.balance()==3,"Credit only the highest verified Overtime record")
+	var again:=Log.new()
+	expect(not again.import_profile(profile) and not again.bank_infinite(0,10) and again.balance()==3,"No duplicate Overtime stamps")
+	expect(again.bank_infinite(0,15) and again.balance()==4,"Pay only the missing milestone")
+	expect(again.reset_line() and not Log.new().import_profile(profile) and Log.new().earned()==0,"Reset blocks reimport")
+	clean()
+
 func bad_pages():
 	var book:=Log.new()
 	expect(book.stamp(0,Duty.new(0,1,1,7)),"Write one receipt")
@@ -247,6 +330,8 @@ func bad_pages():
 		{"rosters":{"deadwater":["comb","comb","comb","comb","comb"]}},{"rosters":{"deadwater":[1,2,3,4,5]}},
 		{"rosters":{"deadwater":["bell","comb","winch","pitch","mortar"]}},
 		{"results":{"deadwater":{"Drought":Vector2i(3,16)}}},{"results":{"coast":{"Hard":Vector2i(3,15)}}},
+		{"results":{"deadwater":{"Campaign":Vector2i(3,17)}}},{"results":{"deadwater":{"Campaign":Vector2i(0,0)}}},
+		{"infinite":{"deadwater":true}},{"infinite":{"salt":5}},{"infinite":{"deadwater":0}},{"infinite":{"deadwater":Book.MAX_HELD+1}},
 		{"spell_levels":{"charge":1}},{"spell_levels":{"ghost":1}},{"spell_levels":{"spill":0}},
 		{"spell_levels":{"spill":8}},{"spell_levels":{"spill":true}},{"spell_levels":{"spill":-1}}]:
 		var changed:=cleared.duplicate(true)
@@ -260,6 +345,7 @@ func bad_pages():
 	expect(DirAccess.remove_absolute(blocker)==OK and DirAccess.make_dir_absolute(blocker)==OK,"Simulate an unwritable staging file")
 	expect(not book.buy("comb",0) and book._snapshot()==cleared,"No phantom purchase")
 	expect(not book.train_spell("spill",1,true) and book._snapshot()==cleared,"Unwritable spell order rolls back")
+	expect(not book.bank_infinite(0,5) and book._snapshot()==cleared,"Unwritable high score can be retried")
 	expect(not book.reset_line() and book._snapshot()==cleared,"No phantom erase")
 	expect(DirAccess.remove_absolute(blocker)==OK,"Unblock private staging path")
 	expect(book.buy("comb",0) and book.balance()==2 and book.buy("comb",1) and book.balance()==0,"Can spend exact funds after failed writes")
@@ -281,6 +367,8 @@ func _initialize():
 	accounting()
 	season()
 	spells()
+	campaign()
+	old_points()
 	bad_pages()
 	print("Line progress: %d checks, %d failed"%[count,failed])
 	quit(1 if failed else 0)

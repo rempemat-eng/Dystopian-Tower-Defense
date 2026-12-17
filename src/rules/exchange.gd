@@ -8,6 +8,9 @@ var last_lift:=0
 func setup(g)->void:
 	if g.restriction=="pad":closed=g.map.sites[1]
 
+func lift_contract()->void:
+	closed=Vector2.INF
+
 func snap(map,point:Vector2)->Vector2:
 	for pad in map.sites:
 		if point.distance_squared_to(pad)<=1.44*1.44:return pad
