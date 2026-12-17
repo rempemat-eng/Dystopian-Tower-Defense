@@ -164,22 +164,103 @@ def analyze(run):
             if multiple > 3:
                 issues.append('spike')
             results.append((road,w,group,calls,prims,med,worst,multiple,issues))
+    modes = {'approach' in w for _,w,*_ in results}
+    check(len(modes) == 1, 'Cannot compare different approach methods in one survey')
+    if True in modes:
+        for road,w,*_ in results:
+            lead = w['approach']
+            check(len(lead) == 48 and all(len(r)==10 and r[0]>0 for r in lead),
+                  f'Incomplete approach in {road}')
     return results, limits, machines
+
+
+def approach(rows):
+    if 'approach' not in rows[0][1]:
+        return ['The opening survey simulated the 48 approach ticks without drawing them, then presented the last state '
+                '12 times. Its intervals remain below, including first presentation effects.']
+    out = ['### Lead-in checks','',
+           'The same 48 steps from 23.3 to 24.1 s now render as the order advances. The driver presents a frame per '
+           'simulation tick, so these intervals are a separate check for first use. The 12 settling draws and the '
+           'real-time test at 24.1 s are unchanged. Peaks during the approach are included here even if they sit '
+           'outside the timed gate. The raw archive keeps every approach draw.']
+    peaks = []
+    for road,w,job,*_ in rows:
+        frames = w['approach']
+        med = statistics.median([t[0] for t in frames])
+        for i,(dt,update,pre,draw,post,calls,prims,count,arrivals,_) in enumerate(frames,1):
+            peaks.append((dt/med,road,job,w['wave'],i,dt,med,draw,update,arrivals))
+    high = max(peaks,key=lambda r:r[5])
+    out.append(f"The slowest approach draw took {high[5]/1000:.2f} ms on {NAMES[high[1]]}, "
+               f"wave {high[3]}, job {high[2]}, frame {high[4]}. "
+               f"{sum(row[0]>3 for row in peaks)} of {len(peaks):,} approach frames exceeded three times their approach median.")
+    if any(p[0]>3 for p in peaks):
+        out.append('\n| Stop | Job | Wave | Lead frame | Total ms | Median ms | Ratio | Update ms | Draw ms | First seen |\n'
+                   '|---|---|---:|---:|---:|---:|---:|---:|---:|---|')
+        for ratio,road,job,wave,i,dt,med,draw,update,arrivals in peaks:
+            if ratio>3:
+                out.append(f"| {NAMES[road]} | {job} | {wave} | {i} | {dt/1000:.2f} | {med/1000:.2f} | "
+                           f"{ratio:.3f}× | {update/1000:.2f} | {draw/1000:.2f} | {', '.join(arrivals) or '–'} |")
+    return out
+
+
+def compare(first,last):
+    old = analyze(first)[0]
+    recent = analyze(last)[0]
+    if 'approach' in old[0][1] or 'approach' not in recent[0][1]:
+        return ''
+    out = ['## Original survey and live lead-in', '',
+           'Each row gives the worst frame across every tested job for that stop. The original time includes the '
+           'first live presentation. The three right columns give the current lead-in, the timed run and the '
+           'largest ratio within either series. Every repeated control and every spike remains below.', '',
+           '| Stop | Original worst ms | Original ratio | Lead-in worst ms | Timed worst ms | Highest ratio, either |',
+           '|---|---:|---:|---:|---:|---:|']
+    for road in SITES:
+        prior = [r for r in old if r[0] == road]
+        current = [r for r in recent if r[0] == road]
+        leads = [[f[0] for f in r[1]['approach']] for r in current]
+        peak = max(max(r[7] for r in current),max(max(times)/statistics.median(times) for times in leads))
+        out.append(f"| {NAMES[road]} | {max(r[6] for r in prior):.2f} | {max(r[7] for r in prior):.3f}× | "
+                   f"{max(max(times) for times in leads)/1000:.2f} | {max(r[6] for r in current):.2f} | {peak:.3f}× |")
+    out.extend(['', '### The thaw line • first live draw', '',
+                'The [fixed-step replay](../../../tools/highwatch/thaw_trace.gd) shows two Ratchet shots in the nominal 0.1 s '
+                'after the 24.1 s hold. The original preparation skipped drawing similar shots at 23.3 and 23.5 s. '
+                'Frame 2 was the first advancing frame in every measured window. Compare it with the same frame '
+                'after rendering the approach. The slowest earlier draw is shown too. A draw callback can include '
+                'driver or host stalls. These samples alone cannot identify shader compilation.', '',
+           'The 2.0 reference trace emitted 2,555 earlier Ratchet shots, starting about 9.5 s into wave 1. '
+           'All share the same tracer draw path. The seek discards those earlier events while advancing the simulation. '
+           'This creates a first presentation in wave 11 that a player reaching it normally will already have seen. '
+           'No extra preload went into the game. Check the first volley of wave 1 on the physical Mac.', '',
+                '| Job | Wave | Original frame 2 ms | New frame 2 ms | Peak approach ms | New timed peak ms |',
+                '|---|---:|---:|---:|---:|---:|'])
+    for road,w,job,*fields in old:
+        if road!='thaw' or w['wave']!= (w['host']['waves']+1)//2:
+            continue
+        updated = next(r for r in recent if r[0]==road and r[1]['wave']==w['wave'] and r[2]==job)
+        prior = w['samples'][1][0]/1000.
+        current = updated[1]['samples'][1][0]/1000.
+        lead = max(r[0] for r in updated[1]['approach'])/1000.
+        out.append(f"| {job} | {w['wave']} | {prior:.2f} | {current:.2f} | {lead:.2f} | {updated[6]:.2f} |")
+    return '\n'.join(out)
+
 
 def report(run):
     rows, limits, machines = analyze(run)
     out = []
     url = f"https://github.com/{REPO}/actions/runs/{run['id']}"
-    out.append(f"## [{run['sha'][:9]}]({url}) • attempt {run['attempt']}")
+    out.append(f"## [{run['sha'][:9]}]({url}) • attempt {run['attempt']}\n")
     hit = [r for r in rows if r[-1]]
     total = sum(r[1]['frames'] for r in rows)
     out.append(f"{len(rows)-len(hit)} of {len(rows)} windows pass across {total:,} measured frames. "
                f"{sum('spike' in r[-1] for r in rows)} windows contain a spike over three times their median.")
+    over = [r for r in rows if r[0] not in STOCK and any(x in r[-1] for x in ('calls','primitives'))]
+    later = [r for r in rows if r[0] not in STOCK]
+    out.append(f"{len(later)-len(over)}/{len(later)} windows on stops 09–16 fit both original render ceilings.")
     old = [r for r in rows if r[0] in STOCK]
     for i, label in [(3,'draw calls'), (4,'primitives')]:
         road,w,group,*_ = row = max(old,key=lambda r:r[i])
         out.append(f"The highest original count is {row[i]:,} {label} in {NAMES[road]}, wave {w['wave']} on {group}.")
-    out.extend(['| Host job | Original controls | Call ceiling | Primitive ceiling |',
+    out.extend(['', '| Host job | Original controls | Call ceiling | Primitive ceiling |',
                 '|---|---|---:|---:|'])
     for key, (calls, prims) in limits.items():
         controls = ', '.join(NAMES[n] for n in GROUPS[key] if n in STOCK)
@@ -189,6 +270,8 @@ def report(run):
         jobs = ', '.join(k for k in machines if machines[k]==spec)
         cpu, gpu, os, engine, driver = spec
         out.append(f"\n{jobs} • macOS {os} • {cpu} • {gpu} • Godot {engine} • {driver}")
+    out.append('')
+    out.extend(approach(rows))
     out.extend(['\n### Midpoint and finale','',
                 '| Stop | Job | Wave | Frames | Calls | Primitives | Median ms | Worst ms | Worst / median | Gate |',
                 '|---|---|---:|---:|---:|---:|---:|---:|---:|---|'])
@@ -240,11 +323,14 @@ def write(history, folder):
         if last is None:
             last = failed
         parts.append(body)
+    delta = compare(history['runs'][0],history['runs'][-1])
+    if delta:
+        parts.insert(2,delta)
     folder.mkdir(parents=True,exist_ok=True)
     blob = json.dumps(history,separators=(',',':'),sort_keys=True).encode()
     (folder/'High.json.gz').write_bytes(gzip.compress(blob,mtime=0))
     (folder/'High.md').write_text('\n\n'.join(parts)+'\n')
-    print(parts[6].splitlines()[1])
+    print(parts[-len(history['runs'])].splitlines()[2])
     print(folder/'High.md')
     return int(last)
 

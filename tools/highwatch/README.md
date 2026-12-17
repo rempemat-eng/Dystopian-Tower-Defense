@@ -1,5 +1,13 @@
 # Uncapped High hardware check
 
+## Verifying the entire campaign
+
+Run `python3 -B tools/highwatch/release.py --verify` in an existing checkout with the 2.0 review pack. This recalculates all 44 midpoint and finale windows from raw frames, including duplicate controls. Every later stop shares a hosted Mac with The thaw line, Deadwater Pass and at least one other original stop. The busiest original draw call and primitive counts on **that job** are the two limits. The third check uses all measured intervals and rejects any over three times the median. The 48 nominal simulation ticks immediately before measurement have a separate table of any spikes. Both the original and revised scans stay in the archive.
+
+To collect a completed `hosted-review.yml` run, supply `--id RUN_ID` instead of `--verify`. An authenticated GitHub CLI with read access can retrieve the workflow notices. If notices are incomplete, unpack that run's four `hosted-high-*` artifacts into one fresh folder and add `--logs FOLDER`. The collector requires a successful workflow, one job per host group, complete series, matching settings, repeated host details and matching monitor counts. Exit 0 means all current timed windows pass, 1 means a measured limit was exceeded, and 2 indicates invalid evidence. The verifier keeps older receipts and reproduces their failed checks in the same report.
+
+Run `python3 -B tools/highwatch/release_test.py` for offline checks of missing, duplicated, reordered and conflicting receipts. On a Godot-imported checkout, `godot --headless -s tools/highwatch/thaw_trace.gd` prints the exact reference actions around the first advancing frame of The thaw line. It cannot measure display time.
+
 ## Comparing Campaign crews on High
 
 Run `python3 tools/highwatch/run.py controls /tmp/max-play --mode maxed` in a clean, imported checkout. Use a single stop ID in place of `controls` to repeat a pair. The workflow trigger `[max-play]` runs the eight released stops on hosted Mac displays.

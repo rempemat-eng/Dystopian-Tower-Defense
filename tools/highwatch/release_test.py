@@ -93,6 +93,23 @@ class ReceiptTests(unittest.TestCase):
             release.analyze(run)
 
     @patch.object(release, 'api', fetch)
+    def test_lead_in_is_complete_and_visible(self):
+        before, after = release.load_run(83), release.load_run(84)
+        for job in after['jobs'].values():
+            for scenes in job['scenes'].values():
+                for scene in scenes:
+                    scene['approach'] = copy.deepcopy(scene['samples'][:48])
+        probe = after['jobs']['zero']['scenes']['thaw'][0]['approach']
+        probe[2][0] = 353000
+        table, failed = release.report(after)
+        self.assertFalse(failed)
+        self.assertIn('1 of 2,112 approach frames', table)
+        self.assertIn('353.00', release.compare(before,after))
+        probe.pop()
+        with self.assertRaises(ValueError):
+            release.analyze(after)
+
+    @patch.object(release, 'api', fetch)
     def test_strict_gate_and_archive(self):
         first = release.load_run(81)
         row = first['jobs']['zero']['scenes']['thaw'][0]
