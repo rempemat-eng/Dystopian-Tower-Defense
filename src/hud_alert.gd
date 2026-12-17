@@ -42,7 +42,7 @@ func read(g):
 				if t<first:
 					first=t
 					cue="hook"
-			elif e.get("working",false) and Recovery.SECONDS-e.repair<first:
+			elif e.get("working",false) and e.has("repair") and Recovery.SECONDS-e.repair<first:
 				first=Recovery.SECONDS-e.repair
 				cue="weld"
 		if cue:

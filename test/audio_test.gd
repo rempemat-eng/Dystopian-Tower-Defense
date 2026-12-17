@@ -82,6 +82,10 @@ func check_traffic(audio: Audio) -> void:
 	var horn := audio._alerts.warning
 	var arc := audio._alerts.rebuild
 	var truck := {"id": 104, "hook": -1, "warning": 0., "working": true, "repair": .29}
+	# A working Patch balloon has no flatbed rebuild timer.
+	var patch := {"id": 105, "hook": -1, "warning": 0., "working": true}
+	audio.sync_traffic([patch], 1, false)
+	check(not arc.playing, "Only a flatbed can start the rebuild cue")
 	audio.sync_traffic([b, a, boss], 1, false)
 	check(not cable.playing and horn.playing, "Boss owns the foreground")
 	audio.sync_traffic([truck, b, a, boss], 2, false)
@@ -114,15 +118,15 @@ func check_traffic(audio: Audio) -> void:
 	check(audio._owner == b.id and cable.playing, "Handoff to the remaining cable")
 	check(cable.pitch_scale == 1, "Alerts return to normal speed")
 	b.hook = -1
-	audio.sync_traffic([truck], 2, false)
+	audio.sync_traffic([truck, patch], 2, false)
 	audio._process(Audio.ALERT_GAP)
-	audio.sync_traffic([truck], 2, false)
+	audio.sync_traffic([truck, patch], 2, false)
 	check(not cable.playing and arc.playing, "Repair takes over at current progress")
 	boss.warning = 1.5
 	audio.sync_traffic([truck, boss], 2, false)
 	check(not arc.playing and horn.playing, "Boss interrupts repair without waiting")
 	boss.warning = 0.
-	audio.sync_traffic([truck], 2, false)
+	audio.sync_traffic([truck, patch], 2, false)
 	audio._process(Audio.ALERT_GAP)
 	audio.sync_traffic([], 2, false)
 	check(not arc.playing and not horn.playing, "No stale alarm when a repair stops during the gap")
@@ -173,12 +177,12 @@ func check_busy_mix(audio: Audio) -> void:
 	audio.play("rebuild")
 	check(not audio._alerts.rebuild.playing and not audio._alerts.warning.playing, "Batch resolves after movement")
 	var truck := {"id": 104, "hook": -1, "warning": 0., "working": true, "repair": .29}
-	audio.sync_traffic([truck], 2, false)
+	audio.sync_traffic([truck, patch], 2, false)
 	check(audio._alerts.rebuild.playing and not audio._players[8].playing, "Repair displaces the jam horn")
 	audio.play("rush")
 	check(not audio._next.has("rush"), "Active repair suppresses incidental horns")
 	truck.warning = .85
-	audio.sync_traffic([truck], 2, false)
+	audio.sync_traffic([truck, patch], 2, false)
 	check(not audio._alerts.rebuild.playing and audio._alerts.warning.playing, "One warning survives the full mix")
 	audio.mute(true)
 	check(not audio._alerts.rebuild.playing, "Mute cancels the welder")

@@ -348,7 +348,7 @@ func sync_traffic(enemies: Array, speed: int, paused: bool) -> void:
 			if left < soonest:
 				soonest = left
 				picker = e
-		if e.get("working", false) and (not flatbed or e.repair > flatbed.repair):
+		if e.get("working", false) and e.has("repair") and (not flatbed or e.repair > flatbed.repair):
 			flatbed = e
 	if boss:
 		# A local machine can give more notice than a Drought charge.

@@ -47,6 +47,9 @@ jobs:
           git fetch --filter=blob:none --quiet --no-tags --depth 1 origin refs/tags/v1.6.2
           git restore --source=FETCH_HEAD -- src art test project.godot main.tscn
           cp "$RUNNER_TEMP"/{film.sh,live_film.gd} test/frontier/line/
+          # Backport the presentation guard only for the historical mill recording.
+          sed -i '' 's/e.get("working", false) and (not flatbed/e.get("working", false) and e.has("repair") and (not flatbed/' src/audio.gd
+          sed -i '' 's/e.get("working",false) and Recovery/e.get("working",false) and e.has("repair") and Recovery/' src/hud_alert.gd
         fi
         zip=Godot_v4.7.2-stable_macos.universal.zip
         curl -fsSL --retry 3 -o "$RUNNER_TEMP/$zip" "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$zip"
