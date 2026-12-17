@@ -76,9 +76,10 @@ jobs:
         text=pathlib.Path(sys.argv[1]).read_text()
         kept=[line for line in text.splitlines() if line.startswith(('PROXY ','TIMES '))]
         if len([line for line in kept if line.startswith('PROXY ')])!=2:
-            print("::error::"+' '.join(text.splitlines()[-22:])[:2000])
+            print("::error::"+' '.join([s for s in text.splitlines() if s not in kept])[-2900:])
             raise SystemExit(1)
-        print('::notice::RENDER '+base64.b64encode(gzip.compress(('\n'.join(kept)).encode())).decode())
+        for line in kept:
+            print('::notice::RENDER '+base64.b64encode(gzip.compress(line.encode())).decode())
         PY
           tail -4 "$log"
           test "$failed" -eq 0

@@ -11,6 +11,12 @@ func _initialize():
 class Paired extends Probe.Sampler:
 	var post_usec:=0
 	var pre_usec:=0
+	var resumed:=0
+
+	func driver(world):
+		# Keep the original purchase queue when advancing between windows.
+		if pilot!=null:return pilot
+		return super.driver(world)
 
 	func find_peak()->bool:
 		shot={"wave":ceili(g.waves.size()*.5),"start":241,"seconds":8.,"centre":Vector2.ZERO}
@@ -65,6 +71,7 @@ class Paired extends Probe.Sampler:
 			"fps":1.e6*periods.size()/float(periods.reduce(func(a,b):return a+b,0)),"slow_index":worst_index,"slow":reports[worst_index]}
 		print("PROXY ",JSON.stringify(receipt))
 		for i in range(0,reports.size(),40):print("TIMES ",JSON.stringify([site,shot.wave,i,reports.slice(i,i+40)]))
+		resumed=live_controls+sample
 		return receipt.valid
 
 	func sample_scene():
@@ -72,7 +79,7 @@ class Paired extends Probe.Sampler:
 		RenderingServer.frame_post_draw.connect(func():post_usec=Time.get_ticks_usec())
 		if not await timing():return stop("invalid midpoint")
 		# Advance the same game from the measured midpoint into its finale.
-		var i:=roundi(g._elapsed*10.)
+		var i:=resumed
 		while g.phase=="wave" and i<2200:
 			act(pilot,g,i)
 			g.step(.1)
