@@ -85,7 +85,12 @@ func buy():
 
 func prepare():
 	if use_crew and not g.sweep:g.toggle_sweep()
-	if active and g.fan and aim: g.aim_fan(bearings[g.wave-1])
+	if active and g.fan and aim:
+		# Cycle the signed bearings on longer watches. Keep the original
+		# last bearing for the rake, regardless of the number of trains.
+		var at:=(g.wave-1)%bearings.size()
+		if g.wave>bearings.size() and g.wave==g.waves.size():at=bearings.size()-1
+		g.aim_fan(bearings[at])
 	if active:
 		for w in g.wrecks.duplicate(): g.collect(w.id)
 	buy()

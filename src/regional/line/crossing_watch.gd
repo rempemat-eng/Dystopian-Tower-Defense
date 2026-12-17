@@ -1,0 +1,103 @@
+extends RefCounted
+## The first four dispatches still teach the crane, the tide and the low
+## Glider approach. From wave five each train earns fewer common parts.
+## Columns are name, pressure, vehicle interval, gap, convoy groups and the decision.
+const SALT:=[
+	# Rebuilt cabs and rail buffers. A single heavy draws out the crane,
+	# then the Breakers try to push the next queue across the short block.
+	["Buffer crew",3.91,0.76,5.38,"bbbbrz hrbbsrd zbb rrbbzb brrds rbsrbr bbrrbz brbbr",
+		"Stop a Breaker before its rail buffer shoves the queue."],
+	["Drill shift",5.05,0.76,5.15,"crbrb bzr rbccbrrbccr bb hcbdsr rcrb bcrbr rccbbr",
+		"Aim past the first drill where the next Auger will surface."],
+	["Salvage rights",5.31,0.68,4.85,"brhdrb bcs bccrcb rbr rdbbcrczb rbhdsb brbbr drbbrz",
+		"Choose which of the two recovery trains gets the crane."],
+	["Sun in the cab",5.72,0.76,4.99,"kkb bkbrkb bbrdcr rrbbrk cbr brbhrbdbk cbrkb krrbb",
+		"Cover the new high flight path above the causeway."],
+	# Midpoint. Three Road boss escorts, with a flatbed
+	# recovery train running directly behind the middle dispatch.
+	["Priority crossing",6.39,0.69,4.55,"rozrrbbrz rbb zr rbbrcr bzrozbr bhdsr bbrccz rozzbrb brrrbr",
+		"Stop the lead Road boss before it waves a Breaker through."],
+	["Salt sweep",5.01,1.13,5.58,"bbrr brrbr rbbbh drsbr rbrbr bbbbr rrrb",
+		"Use the gap between light patrols to improve the far bend."],
+	["Shunting limits",7.36,0.74,4.91,"rbb zrbrzzrcr zz cbrbb zrbrr brzrb brrcc rbrzzr crrbz",
+		"Aim at the middle of each pair of Breakers."],
+	["Pan reflections",8.1,0.75,4.59,"krrbbc rkk rbbkrkkcrr rbb rh bbdrr brckk rrrkb brbbkc",
+		"Cover the pairs of Gliders cutting across the pans."],
+	# A long pause invites an early lift. Two bowser groups on opposite
+	# ends of the watch compete for a single crane call.
+	["Second drum",8.1,0.76,5.3,"rhrdbr rbcsrr dds dbrsb rrbrcb brr bbrhrbsd brccr",
+		"Hold the crane for the second Bowser or race the flatbeds on foot."],
+	["Broken crust",8.21,0.67,4.53,"ccbrbr ccz brrbbc crrcrc bzrbb bchdrs bccrzr ccbbrr rrrbrz",
+		"Cover the far side of the queue where the drills break through."],
+	["Empty wagons",7.63,0.98,5.7,"rbbr rbbzz zbbrb rrrrbr brbrbs rbrbbr rbbrb",
+		"Let the first Breakers bunch up before the next rush."],
+	["Rail priority",10.4,0.67,4.62,"krbrr rkk rbcozb hbrbdr rrdkkbrrzbr bcc kkb rbbrbs brozzr",
+		"Keep air cover when both Road bosses flag their escorts ahead."],
+	["Empty return",11.58,0.64,4.64,"hbrdcz drbbrb bccbrbrrbdrrz bro zbr ccbrrz hbrbdz rbbozb",
+		"Choose a safe lift while the last two escorts close in."],
+	["No free track",10.12,0.61,4.15,"rrbbrdb bcchdrb kbbrkkbc brrcrcb bbbdcrdr rbrXrbc rdbrkbrc cccckkkkkbbbbcrr",
+		"Save a crane lift for the wreck marked by the Rail jack."]
+]
+
+const COAST:=[
+	# One pump can deny the first crossing. The next queue tries the
+	# other bank as the tide turns. Gliders take the upper line on eight.
+	["Silt trap",2.28,0.87,4.27,"crrtb hbscrb rcnrbr bcrbt bbrbct trbsct rrcbbn bhrbtr",
+		"Cover the return lane where Augers and Tenders rejoin."],
+	["Tide gauge",3.42,0.88,4.54,"hrbsrr bbrttt ttr brrbt rcbtrr rtbbbr bbrrtt bbrhbt brrtt",
+		"Save the pump for the three Tenders running together."],
+	["Ferry escort",3.77,0.82,4.47,"bnrtb tbbnr nrt rtrbz hrrzbb bnrbtt bbrhzr bttnrr rbb",
+		"Stop the Breaker before a shielded van reaches the queue."],
+	["Sea birds",4.19,0.8,4.45,"ktkb kbrbrt bkbtr brrhkt brkbkr rtkkb rbrbr kbbtkbt",
+		"Check the new flight path before the tide turns."],
+	# Road bosses send tenders past the traffic. The last escort reaches
+	# the flooded pockets one surge after the first.
+	["Harbour master",5.47,0.72,4.22,"rbbozt bbrhtb rttn rtbbrb btrrbz rroztb tbbrtr bzbrhr rbboztt",
+		"Stop the lead Road boss before a Tender gets the signal."],
+	["Low slack",4.14,0.99,4.38,"bbrrb rrbrb btbrbr rbbrh rbrbb bbrrbr rbrtr",
+		"Use the light patrols to strengthen the far side of the bridge."],
+	["Under the apron",5.36,0.79,4.33,"ccbrb hrbcrt trbcrc cbrrrb cbhrsr brrcbt ttrcbz rbbrcc",
+		"Keep the far bank clear for the last pair of Augers."],
+	["Flood doors",6.65,0.75,4.32,"ttbrh btrnr ntt rtbttr rbbsbz brntr rbbhbt trtnrr ntrbrt",
+		"Drain a bank when Pontoon vans and Tenders arrive together."],
+	["The lock queue",6.57,0.75,4.24,"hhtstrb cbcctrb srt bkrtkbb rcrtttb bbrbtr cbbcrbr brsbtc rtrbtr",
+		"Collect the first Bowser before the second crushes its wreck."],
+	["No moorings",7.28,0.76,4.48,"bcctb trtbnr rkk kkktbk ccrbtc rbhtbt rtbccr ckbkrr rrbrtnb",
+		"Keep air cover while the drills draw fire at the waterline."],
+	["By the wall",6.51,0.89,4.62,"brbrt brrzr bbrbzt rbrbr bzrrhb brbbrz rtbbrr",
+		"Catch the Breakers along the sea wall between surges."],
+	["Green water",7.65,0.7,4.18,"rthstc ckt brrttk bbbcrt bkkbkkt cttrbb hsrctb bcrbr ccbrttk",
+		"Choose which of the two tow crews to stop at the flooded bend."],
+	["Surge watch",8.31,0.7,4.44,"rrrbrn rbctkt nrt bzozrt bkbrkb trtbbr rrbhbt bobrtt ttbnrbz",
+		"Hold the pump for the Tenders behind the second Road boss."],
+	["The last gate",9.36,0.6,4.54,"brbbbtr bkktkkb tbbrnrt brrbbtr rrbhbbt hXtrrtt bkbrtkb ttrknbtb trbbrr",
+		"Drain one bank after the Gate tug forces all three gates open."]
+]
+
+const INDUCTION:=[
+	[
+		[0.83,"Cover two stretches of the causeway with the first pad."],
+		[1.21,"Lift a Bowser wreck before a flatbed can rebuild it."],
+		[2.72,"Take the first wreck by hand if you need the crane for the Picker."],
+		[2.31,"Cover the low flight path across the salt pans."]],
+	[
+		[0.85,"Cover the bank where the first Tender can pass."],
+		[1.08,"Pump a bank dry to bring down the Pontoon van’s floats."],
+		[1.4,"Take the wreck before a Picker tows it through the bend."],
+		[1.97,"Cover the wings crossing above the flooded bank."]]
+]
+
+static func apply(g):
+	var salt:bool=g.map.id=="salt"
+	var finale:Dictionary=g.waves[-1]
+	g.waves.resize(4)
+	var induction:Array=INDUCTION[0 if salt else 1]
+	for i in 4:
+		g.waves[i].scale=induction[i][0]
+		g.waves[i].brief=induction[i][1]
+	for row:Array in (SALT if salt else COAST):
+		var wave:={"name":row[0],"scale":row[1],"spacing":row[2],"gap":row[3],
+			"formation":row[4],"brief":row[5],"bounty_cut":7,"clear_bonus":6 if salt else 10}
+		if g.waves.size()==8:wave.foreman="o"
+		g.waves.append(wave)
+	if finale.has("wake"):g.waves[-1].wake=finale.wake

@@ -20,7 +20,7 @@ static func mode(index:int,contract:int)->int:
 
 static func count(index:int,contract:int)->int:
 	if contract==1:return 7 if index<4 else 8
-	return 10 if index<4 else 12
+	return 18 if index<4 else 22
 
 static func apply(g,index:int,contract:int):
 	if g.line_contract!=-1:return
@@ -43,90 +43,36 @@ static func apply(g,index:int,contract:int):
 	else:_campaign(g,index)
 	g.map.waves=g.waves
 
+const WATCHES:=[
+	preload("res://src/regional/line/opening_watch.gd"),
+	preload("res://src/regional/line/crossing_watch.gd"),
+	preload("res://src/regional/line/inland_watch.gd"),
+	preload("res://src/regional/line/last_watch.gd")]
+
 static func _campaign(g,index:int):
-	match index:
-		0:
-			# Keep the two lessons intact. The return now reaches the
-			# crossing just before the head of the next train arrives.
-			for i in range(2,8):g.waves[i].gap+=1.21
-		4,5,6,7:_east(g,index)
+	if index==0:g.waves[2].gap+=1.21
+	if index>=4:_east(g,index)
+	WATCHES[index/2].apply(g)
 
-# A second work gang follows each short eastern dispatch. The new trains
-# carry fewer saleable parts than full tankers. Picking up an actual load
-# still pays the whole price. Between trains the road always remains live.
+# Keep the local lessons in the first two or three dispatches.
 const RETURNS:={
-	"canal":[
-		"rr rrr rr","rp rr tr","nrr pr rn","pr oz nrr",
-		"pnn rr rpt","kk kpr prr","rrp nkp pk","rp nk ozp",
-		"kpk rkkn pps","nrz pr rr"],
-	"mill":[
-		"bDR","drRb","bDLB","NDbL","LrrB dDb","bDDlbr",
-		"rBDbr","LrbD bDD","bRbD rrb","rLbD bbrr"],
-	"dock":[
-		"rb rLr","rbr Nrb","bLr rBr","rbr Nrb",
-		"ozRb Lrbb","LLLbr rbrr","Rrb hhsrbL","Nrb ozbr",
-		"rbs LbbR","Lrb bRrr"],
-	"thaw":[
-		"rb bb","rbr vbb","bbv rbn","bv rrs",
-		"bnr br","rvb nrb","nbb oz","rbnv bn",
-		"bnrs vb","rbnb rs"]}
-
-# Keep Last Draw on the quayside, leave enough room after the Patch
-# balloons for the crew to switch blinds, and keep the named final
-# machine on the last wave. Rows are name, HP scale, interval, rest, train.
-const LATE:={
-	"canal":[
-		["Brake shoes",7.06,.82,4.27,"ptpk hks ppnn ozr knkr ppr pkkr ntkk kzpr"],
-		["Slack tide",7.82,.84,4.31,"nkr rkpk pnrkk tnnp pkkp hzk zpnk kkoz rpk"]],
-	"mill":[
-		["Pulp and dye",2.59,.96,4.17,"LDbdr dvsBn Nhvlr hvrBS llrDDB HVdDd hvsr dbRdd"],
-		["Turn the cloth",2.78,.97,4.23,"HVnrr bdrlh HVSdd lhhvs nDLrr hozr Lddrr hvbD"]],
-	"dock":[
-		["Low on the blocks",4.21,.88,4.07,"NLrb hbsr rbLrh Lrrsh Lhbs bbrLL hrrs Lrhbb"],
-		["Shore leave",4.56,.84,4.24,"Lrbh ozbsr Lhrbb Nrrsh hhsrL bbhozr LLrb rrbh"]],
-	"thaw":[
-		["Pipe lagging",3.59,.98,4.33,"hvnr bbsv rnhh ozbrs vbhbn hhrv hsnvr bbrb"],
-		["Thin ice",3.95,.96,4.21,"vbbnr hrvb nnbb rbhvs vhoz svnb bbrhn hhvs"]]}
+	"canal":["rr rrr rr","rp rr tr"],
+	"mill":["bDR","drRb"],
+	"dock":["rb rLr","rbr Nrb","bLr rBr"],
+	"thaw":["rb bb","rbr vbb","bbv rbn"]}
 
 static func _east(g,index:int):
 	var site:String=g.map.id
-	for i in 10:
+	for i in RETURNS[site].size():
 		var wave:Dictionary=g.waves[i]
 		var coded:String=wave.formation
 		if wave.has("grades"):
 			for j in coded.length():
 				if wave.grades[j]==("1" if site=="mill" else "0"):
 					coded[j]=coded[j].to_upper()
-		# The last run clears the road for the inspection machine.
-		var more:String=RETURNS[site][i]
-		_pattern(index,wave,more+" "+coded if i==9 else coded+" "+more)
+		_pattern(index,wave,coded+" "+RETURNS[site][i])
 		wave.bounty_cut=maxi(wave.get("bounty_cut",0),1)
 		wave.gap+=[1.97,.43,1.24,.85][index-4]
-		if index==5 and i==5:
-			wave.gap-=.85
-			wave.scale*=1.12
-		if index==6 and i==5:
-			# White oil. The two shore groups reach the lift queue close
-			# together. A foreman must choose when to brake the sling.
-			wave.spacing=.72
-			wave.gap=3.36
-			wave.scale*=1.17
-		if index==6 and i==6:
-			# The shore pair reaches the merge as the last sling lands.
-			wave.spacing=.78
-			wave.scale*=1.16
-		# Let the escort clear one bend before the steam vans arrive.
-		if index==7 and i in [6,7]:
-			wave.scale*=.85
-			wave.spacing+=.12
-	for source:Array in LATE[site]:
-		g.waves.insert(g.waves.size()-1,_row(index,source))
-	if site=="canal":
-		# Fast escorts replace loaded trolleys before the dredger arrives.
-		# The lock buys fewer spare parts from these last three dispatches,
-		# while carts, wrecks and the capstan still pay in full.
-		for i in range(g.waves.size()-3,g.waves.size()):g.waves[i].bounty_cut=4
-	g.waves[-1].scale=maxf(g.waves[-1].scale,g.waves[-2].scale)
 
 # Mill capitals take the court. Dock capitals use the ferry except for
 # the articulated tanker D, which must stay on solid ground.

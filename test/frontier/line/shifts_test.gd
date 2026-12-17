@@ -16,7 +16,7 @@ func book(index:int,contract:int):
 	var tag:="%s %d "%[Runs.Book.IDS[index],contract]
 	check(g!=null,tag+"issue")
 	if not g:return null
-	var stages:int=(7 if index<4 else 8) if contract==1 else (10 if index<4 else 12)
+	var stages:int=(7 if index<4 else 8) if contract==1 else (18 if index<4 else 22)
 	check(g.waves.size()==stages and g.map.waves==g.waves,tag+"printed and live orders agree")
 	check(g.mode==Shifts.mode(index,contract) and g.line_contract==contract,tag+"fixed order")
 	check(g.challenge==(contract==1) and g.overtime==(contract==2),tag+"contract flags")
@@ -47,10 +47,10 @@ func book(index:int,contract:int):
 			if index==6 and key in ["D","l","w","n","h"]:
 				var road:=1 if key in ["D","h"] else 0
 				check(g.map.traffic.grade(wave,j)==road,label+" quay / lift for "+key)
-		if index==4 and contract!=1 and n>=stages-3:
-			check("t" in traffic and "h" in traffic,label+" carts and salvageable Bowsers remain available")
-			check(wave.bounty_cut>g.waves[stages-4].bounty_cut,label+" reduced late spare parts")
-			if n<stages-1:check(traffic.count("t")<=2,label+" light convoy before the dredger")
+		var midpoint:bool=contract!=1 and n==stages/2-1
+		check(wave.has("foreman")==midpoint,label+" one reinforced lead at halfway")
+		if midpoint:
+			check(wave.foreman.length()==1 and wave.foreman in traffic,label+" lead present")
 		if contract==1:
 			match index:
 				4:

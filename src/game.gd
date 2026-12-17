@@ -20,6 +20,7 @@ const FAN_RANGE := Fan.RANGE
 var final_leaks:=0
 const START_SCRAP := 160
 const CLEAR_BONUS := 27
+const FOREMAN_SCALE := 1.8
 const WRECK_BASE := 18
 const WRECK_STEP := 6
 const WRECK_CAP := 42
@@ -835,7 +836,13 @@ func _spawn() -> void:
 		if unit.type=="kite" and rear.distance<_gap(rear,unit)*map.glide_ratio(wave): return
 		if rear.distance-origin < map.traffic.entry_gap(self, unit, rear): return
 	var hp := maxi(1,roundi(unit.hp * config.scale))
+	# The halfway convoy has one reinforced lead vehicle. Keep the
+	# original load, behaviour and gate cost. Only the first matching
+	# vehicle gets the extra hull, including when the wave is retried.
+	var foreman:=config.has("foreman") and _cursor==formation.find(config.foreman)
+	if foreman:hp=roundi(hp*FOREMAN_SCALE)
 	var arrived:=_make_enemy(unit,hp,grade)
+	if foreman:arrived.foreman=true
 	if config.has("bounty_cut") and arrived.reward>1:
 		arrived.reward=maxi(1,arrived.reward-config.bounty_cut)
 	_cursor += 1
@@ -1265,12 +1272,16 @@ func _finish_wave() -> void:
 		_between_waves()
 		if line_contract==2:infinite_clear.emit(infinite_held())
 
+func clear_bonus(number:int)->int:
+	if number<1 or number>waves.size():return CLEAR_BONUS
+	return waves[number-1].get("clear_bonus",CLEAR_BONUS)
+
 func _between_waves():
 	phase = "build"
 	charged = restriction!="dry_shift"
 	wave += 1
 	_cursor = 0
-	_earn("waves", CLEAR_BONUS)
+	_earn("waves",clear_bonus(wave-1))
 
 
 func step(dt: float) -> void:

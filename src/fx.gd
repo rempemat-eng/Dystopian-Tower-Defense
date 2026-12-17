@@ -220,7 +220,7 @@ func _survey(game: Game) -> void:
 		_samples = 0
 
 func _urgent(e: Dictionary) -> bool:
-	if e.type == "boss" or e.hook >= 0 or e.tow >= 0 or Exchange.rebuilding(e): return true
+	if e.get("foreman",false) or e.type == "boss" or e.hook >= 0 or e.tow >= 0 or Exchange.rebuilding(e): return true
 	if e.id == _inspect or e.id == _focus.get("id",-1): return true
 	# Estimate the last two seconds at normal pace, including the sky route.
 	var g: Game = app.game
@@ -888,9 +888,18 @@ func _health(e: Dictionary, high_contrast: bool, urgent: bool) -> void:
 		draw_rect(Rect2(bar.position-Vector2(0,5),Vector2(roundf(length*fill),2)),GOLD if flag else LIGHT)
 	# Keep the larger, stable hover seat. Only paint the centre of it.
 	var focused:bool=e.id==_focus.get("id",-1)
-	var visible_hp:=Survey.health_visible(e,_inspect,_focus.get("id",-1))
-	var span:=48 if boss else (17 if e.id==_inspect or high_contrast else 14)
+	var lead:bool=e.get("foreman",false)
+	var visible_hp:=lead or Survey.health_visible(e,_inspect,_focus.get("id",-1))
+	var span:=48 if boss else 25 if lead else (17 if e.id==_inspect or high_contrast else 14)
 	var pos0:=(bar.get_center()-Vector2(span*.5,0)).round()
+	if lead:
+		# Two small worn chevrons mark the reinforced cab even at full health.
+		for rise in [4,8]:
+			var point:=pos0-Vector2(5,rise-6)
+			for side in [-1,1]:
+				var edge:=point+Vector2(side*3,2)
+				draw_line(point,edge,KEYLINE,3.,true)
+				draw_line(point,edge,Color.WHITE if high_contrast else Color("e4bd75"),1.35,true)
 	if visible_hp:
 		var fill:=_health_fill(high_contrast,slowed)
 		var count:=10 if boss else 5

@@ -53,16 +53,19 @@ func shift(site:String,contract:int,style:String,speed:int):
 	var initial:int=g.water
 	var rows:=[]
 	var frames:=0
+	var meter:=preload("res://test/frontier/line/pressure.gd").new()
 	check(g.waves.size()==Shifts.count(index,contract) and initial==20,tag+" book length and reserve")
 	while g.phase=="build" and rows.size()<g.waves.size():
 		var spent:=0
 		var leaks:={}
+		meter.start(g)
 		owner.prepare(g,good)
 		if not g.start_wave():
 			check(false,tag+" launch")
 			break
 		while g.phase=="wave" and spent<2000:
 			owner.act(g,good,spent)
+			meter.sample(g)
 			# Play at a nominal 60 Hz. Issue the same order every six
 			# simulation ticks at either speed. Stop on the true clear frame.
 			for tick in range(0,6,speed):
@@ -70,12 +73,15 @@ func shift(site:String,contract:int,style:String,speed:int):
 				frames+=1
 				if g.phase!="wave":break
 			for ev in g.events:
+				if ev.kind in ["leak","cutoff"]:meter.gate(ev)
 				if ev.kind=="leak":leaks[ev.type]=leaks.get(ev.type,0)+1
 			g.events.clear()
 			spent+=1
 		check(g.phase!="wave",tag+" stalled on "+str(g.wave))
 		var refits:=0
 		for post in g.towers:refits+=post.level-1
+		meter.finish(g)
+		check((initial if rows.is_empty() else rows.back()[0])-g.water<=g.wave_limit(),tag+" wave loss cap")
 		rows.append([g.water,g.scrap,g.towers.size(),refits,leaks,spent])
 		if index>=4:Books.advance(g)
 	var l=g.ledger
@@ -83,7 +89,7 @@ func shift(site:String,contract:int,style:String,speed:int):
 	check(g.repairs==0 and g.spell_casts.is_empty(),tag+" no repairs or spells")
 	var seconds:=frames*speed/60.
 	var stars:int=g.run_summary().stars
-	print("REF ",JSON.stringify({"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":contract,"player":style,"rows":rows,"phase":g.phase,
+	print("REF ",JSON.stringify({"pressure":meter.rows,"spells":g.spell_casts,"speed":speed,"frames":frames,"play_seconds":frames/60.,"site":site,"mode":g.mode,"contract":contract,"player":style,"rows":rows,"phase":g.phase,
 		"salvage":l.salvage,"spent":l.spent,"stock":initial,"saved":g.pickups.saved,"stars":stars,"seconds":seconds}))
 	if good:
 		check(g.phase=="won" and l.salvage>0,tag+" hold the depot with earned scrap")
@@ -92,7 +98,9 @@ func shift(site:String,contract:int,style:String,speed:int):
 			if site in ["canal","dock"]:
 				check(g.water>=12 and g.water<=17,tag+" challenge should test an experienced build")
 		else:
-			check(seconds>=720. and seconds<=1080.,tag+" campaign duration")
+			var low:float=[1260.,1260.,1380.,1380.,1500.,1500.,1500.,1500.][index]
+			var high:float=[1365.,1365.,1485.,1485.,1605.,1605.,1710.,1710.][index]
+			check(seconds>=low and seconds<=high,tag+" campaign duration")
 			if site=="canal":
 				check(g.scrap<150 and g.water>=18,tag+" put recovered parts to use and hold the third star")
 			check(g.water>=(18 if index<2 else 12) and stars==Book.campaign_stars(g.water),tag+" reserve and stars")
