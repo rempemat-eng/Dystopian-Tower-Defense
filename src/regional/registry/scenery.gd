@@ -302,7 +302,7 @@ func sync_local(g,_time:float):
 	_clear_stock(g.towers)
 	# Slide the drift away during the lull, without leaving a sand-coloured
 	# UI stripe on the lane when the shoulder is usable.
-	var phase:=g.rules.phase()
+	var phase:float=g.rules.phase()
 	direction=-1. if g.rules.reversed else 1.
 	fill=0. if g.rules.ploughed>0. else smoothstep(7.5,9.,phase)*(1.-smoothstep(16.4,17.,phase))
 	level.scale.y=clampf(g.water/20.,.002,1.)

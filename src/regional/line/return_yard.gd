@@ -124,3 +124,9 @@ func _fleet_paint():
 		if shell is Array:
 			for member in shell:_wear(member,e.type,district)
 		elif shell:_wear(shell,e.type,district)
+
+func _reset():
+	super()
+	if g.phase=="build" and g.towers.is_empty():
+		chosen=g.loadout[0]
+		say("Place your first crew on clear ground.")

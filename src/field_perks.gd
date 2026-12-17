@@ -3,10 +3,10 @@ extends RefCounted
 ## decision above the last fitting. Installed crew levels remain 1, 2, 3.
 const COPY:={
 	"ball":[
-		["Hits harder with a shorter shove.","Shoves up to 3 cabs at once."],
+		["Hits harder but shoves less.","Shoves up to 3 cabs at once."],
 		["Strips 2 plates from the lead cab.","Shoves 4 cabs. Followers take half damage."]],
 	"ferry_hand":[
-		["Crosses in under a second.","Hits harder but crosses slower."],
+		["Crosses in under a second.","Trades speed for damage."],
 		["First hit after crossing deals double damage.","A second cab on that bank takes half damage."]],
 	"repeater":[
 		["Fires bursts of 14 shots.","Aims at aircraft 3 times faster."],
