@@ -9,8 +9,8 @@ const BASE:={
 	"ferry_hand":{"name":"Quay runner","cost":123,"range":4.95,"damage":32,"rate":1.94}}
 const HELP:={
 	"bore":"Drive a shaft through a line of cabs. Misses aircraft and buried drills.",
-	"ball":"Shove a road queue backwards. Fast riders can dodge the swing.",
-	"ferry_hand":"Cover two banks. The gun falls silent while the cradle crosses."}
+	"ball":"Shove a queue. The next cab takes half damage.",
+	"ferry_hand":"Cover two bends. Reload on the cable, fire on landing."}
 const REFITS:={
 	"bore":[
 		{"name":"Long throw","description":"Longer, slower shot.","cap_name":"Deep seam","cap_description":"Carry the shot through five cabs."},
@@ -159,7 +159,7 @@ static func _swing(g,t:Dictionary):
 	t.cooldown=1./t.rate-SWING
 	t.wind=0.
 	# A fast cab can escape. Do not move the hit to a new target by magic.
-	if not target or not g._valid(t,target):return
+	if not target or not g._can_assign(t,target):return
 	t.hit=true
 	t.shots+=1
 	g._trace(t,target,{},"swing",0.)
@@ -172,25 +172,33 @@ static func _mobile(g,e:Dictionary)->bool:
 
 # A descending road ledger is not a list of adjacent bumpers. Include only
 # the immediate follower in actual contact, never a crossing or a second visit.
-static func _queue(g,t:Dictionary,lead:Dictionary):
-	var train:=[lead]
-	var payload:=[]
+static func bumper(g,front:Dictionary)->Dictionary:
+	if not _mobile(g,front):return {}
 	for cab in g.enemies:
-		if train.size()>=t.cabs:break
-		var front:Dictionary=train.back()
 		if cab.distance>=front.distance or g.airborne(cab) or cab.burrowed or cab.get("afloat",false):continue
-		if not _mobile(g,front):break
 		if not g._shares_road(front,cab) or absf(front.get("height",0.)-cab.get("height",0.))>.25:continue
 		if front.distance-cab.distance>g._gap(cab,front)+.46:break
 		if absf(cab.weave-front.weave)>.69 or not _mobile(g,cab):break
-		train.append(cab)
+		return cab
+	return {}
+
+static func _queue(g,t:Dictionary,lead:Dictionary):
+	var train:=[lead]
+	var payload:=[]
+	while train.size()<t.cabs:
+		var next:=bumper(g,train.back())
+		if not next:break
+		train.append(next)
 	for i in train.size():
 		var e:Dictionary=train[i]
 		if not _mobile(g,e):break
 		var heavy:bool=e.type in g.HEAVIES or e.armor>0 or g._span(e)>1.86
 		var amount:float=t.force*(.53 if heavy else 1.)*pow(.88,i)
 		payload.push_front({"id":e.id,"amount":amount,"tick":0})
-		if i>0 and t.branch==1 and t.level==3:g._hit(t,e,ceili(t.damage*.5),false)
+		# The first bumper collision passes the shock to one follower.
+		# Chain gang carries it through the rest, never twice on one cab.
+		if i==1 or (i>1 and t.branch==1 and t.level==3):
+			g._hit(t,e,ceili(t.damage*.5),false)
 	t.pushes=payload
 	_recoil(g,t)
 
@@ -216,6 +224,21 @@ static func side(t:Dictionary,e:Dictionary)->int:
 	var along:=Vector2(e.x-t.x,e.z-t.z).dot(Vector2(sin(t.yaw),cos(t.yaw)))
 	return -1 if along<0. else 1
 
+# Use current road speed to avoid chasing a cab back to this landing.
+# A crowded opposite bend still earns a trip even if the leader will pass.
+static func _waiting(g,t:Dictionary,e:Dictionary)->bool:
+	var delta:Vector2=g.Aim.point(g,e,t.cross)-g._point(t)
+	if delta.length_squared()>t.range*t.range:return false
+	var along:=delta.dot(Vector2(sin(t.yaw),cos(t.yaw)))
+	return (-1 if along<0. else 1)!=t.side
+
+static func _crossing_worthwhile(g,t:Dictionary,target:Dictionary)->bool:
+	if t.get("priority","smart")!="smart" or _waiting(g,t,target):return true
+	for other in g.enemies:
+		if other.id==target.id or side(t,other)==t.side:continue
+		if g._can_assign(t,other) and _waiting(g,t,other):return true
+	return false
+
 static func _ferry(g,t:Dictionary):
 	t.since_shot+=g.TICK
 	t.landing_age+=g.TICK
@@ -227,17 +250,21 @@ static func _ferry(g,t:Dictionary):
 		t.arrived=true
 		t.landing_age=0.
 		g._signal("winch",t)
-	if t.cooldown>.00001:return
+	# Wait for the muzzle flash and pellets to clear the car. The hand
+	# can finish feeding the gun in transit, but still fires only on shore.
+	if t.cooldown>.00001 and t.since_shot<.15:return
 	var target:Dictionary=g._target(t)
 	if not target:
 		t.lock=-1
 		return
 	if side(t,target)!=t.side:
 		t.lock=-1
+		if not _crossing_worthwhile(g,t,target):return
 		t.haul=t.cross
 		t.cross_time=t.cross
 		g._signal("winch",t)
 		return
+	if t.cooldown>.00001:return
 	t.lock=target.id
 	t.angle=g._point(t).angle_to_point(g._point(target))
 	var to:Vector2=(g.map.anchor(target)-g._point(t)).rotated(t.yaw)

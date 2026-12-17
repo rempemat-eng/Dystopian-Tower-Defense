@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "review/pass/2.0.0/Ledger.pot"
+OUT = ROOT / "review/pass/2.0.1/Ledger.pot"
 TOKEN = re.compile(r'''"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#.*$''')
 UI = set("""
 hud main hud_alert hud_plate menu_focus route profile reserve dispatch dispatch_aim lobby

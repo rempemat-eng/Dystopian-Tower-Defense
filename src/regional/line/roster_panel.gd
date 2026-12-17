@@ -6,8 +6,8 @@ const Book=preload("res://src/regional/line/book.gd")
 const Trade=preload("res://src/regional/line/trade.gd")
 const ROLES:={
 	"bore":"Pierce a straight queue.",
-	"ball":"Swing a queue back.",
-	"ferry_hand":"Move one gun between roads.",
+	"ball":"Shove a queue and hit two.",
+	"ferry_hand":"Cross between bends to fire.",
 	"repeater":"Cut down riders and aircraft.",
 	"comb":"Slow wheels at a bend.",
 	"mortar":"Hit a whole traffic jam.",

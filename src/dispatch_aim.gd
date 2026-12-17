@@ -4,7 +4,7 @@ extends RefCounted
 const NOTES={
 	"ball":"Swings at the front of a packed ground queue.",
 	"bore":"Threads a shaft through the longest line of visible cabs.",
-	"ferry_hand":"Holds one landing until its road clears, then crosses.",
+	"ferry_hand":"Stays on a busy bank. Crosses for traffic that will wait.",
 	"repeater":"Follows the fastest light raider until it leaves range.",
 	"mortar":"Leads heavy vehicles and aims into packed traffic.",
 	"comb":"Catches the next ground vehicle crossing the strip.",
@@ -127,13 +127,8 @@ static func score(g,t:Dictionary,e:Dictionary)->float:
 			var line:bool=g.line_contract>=0 and t.branch==1 and not g._aligned(t,e).is_empty()
 			return (1e6 if heavy else 0.)+(1e5 if line else 0.)+e.hp
 		"ball":
-			var trucks:=0
-			for other in g.enemies:
-				if other.id==e.id or g.airborne(other) or other.burrowed or other.distance>=e.distance:continue
-				if g._shares_road(e,other) and e.distance-other.distance<=g._gap(other,e)+.46:
-					trucks+=1
-					break
-			return trucks*10.+int(heavy)
+			var following:=not preload("res://src/regional/line/siege/duty.gd").bumper(g,e).is_empty()
+			return 10.*int(following)+int(heavy)
 		"ferry_hand":return float(preload("res://src/regional/line/siege/duty.gd").side(t,e)==t.side)
 		"rack","blade":return e.armor
 		"winch":
