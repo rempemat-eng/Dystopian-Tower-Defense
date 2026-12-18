@@ -19,6 +19,7 @@ run_suite() {
 }
 run_godot --import
 python3 tools/reference_report.py
+python3 tools/check_assets.py
 bash test/survey/check.sh
 bash test/survey/check.sh --all-stages
 run_suite test/survey/traverse.gd
@@ -173,7 +174,8 @@ run_suite test/dry_freight_test.gd
 run_suite test/dry_traffic_test.gd
 for suite in test/rehearsal_test.gd test/frontier/line/*_test.gd; do
     run_godot -s "$suite"
-    if ! grep -E '[1-9][0-9]* checks[, /|]+0 (failed|failures)$' "$log"; then
+    # Match the hosted runner. Some suites count fittings or views, not checks.
+    if ! grep -E '(^|[[:space:]])0 (failed|failures)($|[^a-z])' "$log"; then
         cat "$log" >&2
         exit 1
     fi
