@@ -88,10 +88,18 @@ func _surface(b:B):
 		var p:=Vector3(row[0],-.022,row[1])
 		var palette:=[DAMP,SLATE,SOOT,COBBLE,DAMP,SOOT]
 		var count:=ceili(row[2]/.228)
+		# Damp joints under a strip of worn setts, two survey cells to a
+		# stone. Single cells read as pixel noise at the Play camera.
+		var west:=p+X*(-count*.5)*.225
+		b.quad(west-Z*.02,west+X*count*.225-Z*.02,west+X*count*.225+Z*.464,west+Z*.464,DAMP.darkened(.16))
 		for k in count:
 			for j in 4:
 				var a:=p+X*(k-count*.5)*.225+Z*.111*j
-				b.quad(a,a+X*.211,a+X*.211+Z*.103,a+Z*.103,palette[generator.randi_range(0,5)].lightened(.076))
+				var pick:Color=palette[generator.randi_range(0,5)]
+				if k%2 or j%2:continue
+				var stone:=COBBLE.lerp(pick,.42).lightened(.05)
+				var wide:=.436 if k+1<count else .211
+				b.block(a+Vector3(wide*.5,.012,.106),Vector3(wide-.026,.03,.196),.012,stone)
 	# Burnishing on turns van tyres take to the freight bay. It stays
 	# above the dry surface but below standing water and the road.
 	for set_ in [[1.997,-8.919,5.34,-7.132,5.24,-5.2],[.42,4.071,.216,5.93,-1.819,6.164],

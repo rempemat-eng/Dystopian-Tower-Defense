@@ -3,17 +3,23 @@ extends Node3D
 ## current game. Each stop supplies its own terrain under the asphalt.
 const _FDWear=preload("res://src/asphalt.gd")
 const _FDBatch=preload("res://src/fieldworks.gd")
+const _FDJoin=preload("res://src/regional/junctions.gd")
 var fixed_surface:MeshInstance3D
+var _fd_join
 
 func _init(map):
+	_fd_join=_FDJoin.new(_FDJoin.survey(map))
 	var batch:=_FDBatch.new()
 	if map.lower.size():
 		var end:int=map.lower_distances.bsearch(map.merge)
 		_fd_pave(batch,map.lower.slice(0,end+1),.002)
 	_fd_pave(batch,map.road,0.)
+	_fd_join.lay_fillets(batch)
 	fixed_surface=batch.finish("HaulRoad")
 	add_child(fixed_surface)
 	build_site(map)
+	var dressing:=preload("res://src/regional/dressing.gd").lay(map.id)
+	if dressing:fixed_surface.add_child(dressing)
 
 # Sample by metres travelled. Fast, sub-segment ripples alias to teeth
 # where the spline spans lengthen. The asphalt and driveable width stay put.
@@ -30,6 +36,7 @@ func _fd_pave(batch,path:Array,layer:float):
 	var shades:=[Color("776657"),Color("554e45"),Color("454346"),Color("363636"),Color("44403f")]
 	var old:Array=[]
 	var travel:=0.
+	var own:int=_fd_join.owner(path) if _fd_join else -1
 	for i in path.size():
 		var p:Vector2=path[i]
 		var axis:Vector2=path[maxi(0,i-1)].direction_to(path[mini(path.size()-1,i+1)])
@@ -44,13 +51,22 @@ func _fd_pave(batch,path:Array,layer:float):
 			for j in 10:
 				var tint:Color=shades[mini(j,9-j)]
 				_FDWear.panel(batch,old,row,j,tint)
+			if _fd_join:_fd_join.blend(batch,60,own)
 			var rise:=Vector3.UP*.011
-			if fmod(travel,1.79)<.72 and _mark_road(old[5]) and _mark_road(row[5]):_FDWear.stripe(batch,old[5]+rise,row[5]+rise,.076,Color("c6a461"))
+			if fmod(travel,1.79)<.72 and _fd_paint(old[5],row[5],own):_FDWear.stripe(batch,old[5]+rise,row[5]+rise,.076,Color("c6a461"))
 			for k in [2,8]:
-				if not _mark_road(old[k]) or not _mark_road(row[k]):continue
+				if not _fd_paint(old[k],row[k],own):continue
 				_FDWear.stripe(batch,old[k]+rise,row[k]+rise,.046,Color("a79677"))
 		old=row
+	# Shoulder grit stops where this road runs onto another one.
+	if _fd_join:_FDWear.keep=func(q:Vector2)->bool:return _fd_join.weight(q,own)<.2
 	_fd_finish(batch,path,layer)
+	_FDWear.keep=Callable()
+
+func _fd_paint(a:Vector3,b:Vector3,own:int)->bool:
+	if not _mark_road(a) or not _mark_road(b):return false
+	if not _fd_join:return true
+	return _fd_join.clear(Vector2(a.x,a.z),own) and _fd_join.clear(Vector2(b.x,b.z),own)
 
 func _fd_finish(batch,path:Array,layer:float):
 	var marks:=[]

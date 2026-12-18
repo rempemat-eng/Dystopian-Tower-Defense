@@ -9,6 +9,9 @@ var rubber := Color("282422")
 var oil := Color("242325")
 var slick := Color("393a3b")
 var repair := Color("393635")
+# Optional filter for shoulder deposits, given a ground point. Survey sites
+# set it while laying a road so grit stops where it runs onto another road.
+static var keep:=Callable()
 static var field := FastNoiseLite.new()
 
 func _init(srgb_batch:=false):
@@ -241,6 +244,7 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 			# deposit on the crown, with two blunt, offset ends in the grit.
 			var q := p+side*.825-UP*.007
 			var depth := rng.randf_range(.038,.145)
+			var dropped:bool=keep.is_valid() and not keep.call(Vector2(q.x,q.z))
 			for j in rng.randi_range(5,16):
 				var start := q+d*rng.randfn(0,.145)-side*depth*rng.randf_range(-.077,1.04)
 				var run := d*rng.randf_range(.05,.152)+side*rng.randf_range(-.031,.024)
@@ -251,11 +255,12 @@ func lay(batch:Batch, route:Array, height:float, drift:Color, grit:Color, seed_v
 				var bend := start+run*.48+side*.004
 				var core:=tint.lerp(repair,.43)
 				var toe:=tint.lerp(repair,.97)
-				_rub(b,start,bend,lip*.52,lip,toe,core,repair)
-				_rub(b,bend,start+run,lip,lip*.67,core,toe,repair)
+				if not dropped:
+					_rub(b,start,bend,lip*.52,lip,toe,core,repair)
+					_rub(b,bend,start+run,lip,lip*.67,core,toe,repair)
 				if j%3: continue
 				var chip := start+side*rng.randf_range(-.084,.016)
-				_spall(chip-UP*.005,d*.036,side*.018,grit.lerp(repair,.66))
+				if not dropped:_spall(chip-UP*.005,d*.036,side*.018,grit.lerp(repair,.66))
 	for start in brakes:
 		if start>=route.size()-1: continue
 		_oil(route[start],route[start+1],height+.004,rng.randf_range(-.256,.304),repairs)
