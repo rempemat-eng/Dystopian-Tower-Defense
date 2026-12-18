@@ -5,7 +5,8 @@ const STOCK:={
 	"water":["water","WATER",Color("73bfae")],
 	"fuel":["diesel","DIESEL",Color("e2aa58")],
 	"oil":["heating oil","OIL",Color("b4c7ec")],
-	"medicine":["medicine","MEDS",Color("ed836a")]
+	"medicine":["medicine","MEDS",Color("ed836a")],
+	"seeds":["seed","SEEDS",Color("9bcf6e")]
 }
 
 static func unit(kind:String)->String:
@@ -38,6 +39,11 @@ static func stamp(where:CanvasItem,center:Vector2,kind:String,paint:Color):
 			where.draw_rect(Rect2(x-11,y+4,22,3),paint)
 			for dx in [-9,-4,1,6]:
 				where.draw_rect(Rect2(x+dx,y-9,3,19),paint)
+		"seeds":
+			# A sprout: one stem and two leaves.
+			where.draw_rect(Rect2(x-1,y-4,3,14),paint)
+			where.draw_colored_polygon([center+Vector2(1,-3),center+Vector2(11,-11),center+Vector2(10,-2),center+Vector2(2,1)],paint)
+			where.draw_colored_polygon([center+Vector2(0,2),center+Vector2(-10,-5),center+Vector2(-10,3),center+Vector2(-1,5)],paint)
 		"medicine":
 			# Clinic satchel, with the handle left open.
 			where.draw_rect(Rect2(x-10,y-5,20,15),paint)
