@@ -745,7 +745,7 @@ func _credits() -> void:
 	_r(SEA,71,73,42,5)
 	_text(68,152,"CREDITS",79,LIGHT)
 	_text(73,217,"A GAME BY",20,FLAME)
-	_text(71,260,"rempemat-eng",42,LIGHT)
+	_text(71,260,"Matthias Rempe",42,LIGHT)
 	_text(73,338,"ENGINE",20,FLAME)
 	_text(73,373,"Godot Engine contributors",29,LIGHT,false)
 	_text(73,403,"godotengine.org/license",22,0xbadad8,false)
@@ -756,6 +756,7 @@ func _credits() -> void:
 	_text(73,577,"Windlass   /   Cut Loose   /   First Draw",26,LIGHT,false)
 	_text(73,607,"Wheel Slip   /   Glass Float   /   Points Locked",26,LIGHT,false)
 	_text(73,637,"Slack Water   /   Breakers   /   Outfall",26,LIGHT,false)
+	_text(73,667,"North Line   /   Town Line   /   Marsh Line",26,LIGHT,false)
 
 # The final plate belongs to a driver waiting on the pier. The front
 # carries the fleet diagonal, the reverse carries the clerk's next slot.

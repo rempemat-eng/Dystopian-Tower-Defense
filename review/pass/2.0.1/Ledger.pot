@@ -349,7 +349,7 @@ msgid "%02d    /    %02d    RECORDED"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/roster_panel.gd:219
+#: src/regional/line/roster_panel.gd:238
 msgid "%02d / %02d    CREWS ISSUED"
 msgstr ""
 
@@ -374,7 +374,7 @@ msgid "%d %s on arrival"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/roster_panel.gd:225
+#: src/regional/line/roster_panel.gd:244
 msgid "%d / %d    SLOTS FULL"
 msgstr ""
 
@@ -959,7 +959,7 @@ msgid "18+ left"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/roster_panel.gd:223
+#: src/regional/line/roster_panel.gd:242
 msgid "1–%d    SELECT A SLOT"
 msgstr ""
 
@@ -1460,7 +1460,7 @@ msgstr ""
 msgid "AIM AT ROAD"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:227
+#: src/regional/line/roster_panel.gd:246
 msgid "ALL CREWS"
 msgstr ""
 
@@ -1473,7 +1473,7 @@ msgstr ""
 msgid "ALWAYS"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:233
+#: src/regional/line/roster_panel.gd:252
 msgid "ARROWS    BROWSE       SPACE    ASSIGN"
 msgstr ""
 
@@ -1681,6 +1681,10 @@ msgstr ""
 msgid "Air"
 msgstr ""
 
+#: src/regional/line/relief_orders.gd:8
+msgid "Air cover and chains"
+msgstr ""
+
 #: src/field_refits.gd:25
 msgid "Air projector"
 msgstr ""
@@ -1882,7 +1886,7 @@ msgid "Auxiliary winch"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/roster_panel.gd:240
+#: src/regional/line/roster_panel.gd:265
 msgid "Available at "
 msgstr ""
 
@@ -2352,7 +2356,7 @@ msgstr ""
 msgid "Bone dry"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:24
+#: src/regional/line/roster_panel.gd:25
 msgid "Boost a hit, especially through felt."
 msgstr ""
 
@@ -2537,7 +2541,7 @@ msgstr ""
 msgid "Brake and clear the cab for longer."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:22
+#: src/regional/line/roster_panel.gd:23
 msgid "Brake cabs. Stop Pinch sprints."
 msgstr ""
 
@@ -2581,7 +2585,7 @@ msgstr ""
 msgid "Brake frame"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:26
+#: src/regional/line/roster_panel.gd:27
 msgid "Brake freight or open slings."
 msgstr ""
 
@@ -2915,8 +2919,16 @@ msgstr ""
 msgid "Burn a queue at a bend but collect the wrecks first."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:15
+#: src/regional/line/roster_panel.gd:16
 msgid "Burn a queue at close range."
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:5
+msgid "Burn the bend"
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:10
+msgid "Burn the convoy"
 msgstr ""
 
 #: src/field_perks.gd:30
@@ -3059,7 +3071,7 @@ msgstr ""
 msgid "CLOSE"
 msgstr ""
 
-#: src/ending.gd:795
+#: src/ending.gd:796
 msgid "COAST CLERK    /    06"
 msgstr ""
 
@@ -3116,7 +3128,7 @@ msgstr ""
 msgid "CREW LOCKED"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:217
+#: src/regional/line/roster_panel.gd:236
 msgid "CREW ORDER"
 msgstr ""
 
@@ -3310,7 +3322,7 @@ msgstr ""
 msgid "Catch a second fast vehicle close behind."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:16
+#: src/regional/line/roster_panel.gd:17
 msgid "Catch aircraft in groups."
 msgstr ""
 
@@ -3578,7 +3590,7 @@ msgstr ""
 msgid "Choose a chalk mark"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:224
+#: src/regional/line/roster_panel.gd:243
 msgid "Choose a crew below. Two assigned crews swap places."
 msgstr ""
 
@@ -4162,7 +4174,7 @@ msgstr ""
 msgid "Cool"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:28
+#: src/regional/line/roster_panel.gd:29
 msgid "Cool guns faster near steam."
 msgstr ""
 
@@ -4247,7 +4259,7 @@ msgstr ""
 msgid "Could not save this checkpoint"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:105
+#: src/regional/line/roster_panel.gd:121
 msgid "Could not sign this order. The previous order still stands."
 msgstr ""
 
@@ -4682,7 +4694,7 @@ msgstr ""
 msgid "Cross"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:10
+#: src/regional/line/roster_panel.gd:11
 msgid "Cross between bends to fire."
 msgstr ""
 
@@ -4721,6 +4733,10 @@ msgstr ""
 
 #: src/regional/draw/dispatch.gd:26
 msgid "Crossfire"
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:7
+msgid "Crossfire at the return"
 msgstr ""
 
 #: src/regional/line/book.gd:56
@@ -4785,7 +4801,7 @@ msgstr ""
 msgid "Cut both carts or snag two cabs."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:11
+#: src/regional/line/roster_panel.gd:12
 msgid "Cut down riders and aircraft."
 msgstr ""
 
@@ -4793,7 +4809,7 @@ msgstr ""
 msgid "Cut down the court escort before the return traffic arrives."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:23
+#: src/regional/line/roster_panel.gd:24
 msgid "Cut loads. Drain Skin carts."
 msgstr ""
 
@@ -4801,7 +4817,7 @@ msgstr ""
 msgid "Cut off the flatbed before the second bank closes."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:29
+#: src/regional/line/roster_panel.gd:30
 msgid "Cut plate at the verge."
 msgstr ""
 
@@ -4888,7 +4904,7 @@ msgstr ""
 msgid "Cycle target priority"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:236
+#: src/regional/line/roster_panel.gd:261
 msgid "D    RESTORE DEFAULTS"
 msgstr ""
 
@@ -4969,7 +4985,7 @@ msgstr ""
 msgid "DONE"
 msgstr ""
 
-#: src/ending.gd:798
+#: src/ending.gd:799
 msgid "DRAW"
 msgstr ""
 
@@ -5542,7 +5558,7 @@ msgstr ""
 msgid "ENTER    NEXT   ›"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:222
+#: src/regional/line/roster_panel.gd:241
 msgid "ENTER    SAVE ORDER"
 msgstr ""
 
@@ -5578,7 +5594,7 @@ msgstr ""
 #: src/hud.gd:2405
 #: src/hud.gd:2593
 #: src/regional/line/desk.gd:431
-#: src/regional/line/roster_panel.gd:246
+#: src/regional/line/roster_panel.gd:271
 #: src/regional/line/training_desk.gd:496
 #: src/regional/line/ultra_panel.gd:82
 #: src/regional/yard.gd:1072
@@ -5979,7 +5995,7 @@ msgstr ""
 msgid "FIT PART"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:205
+#: src/regional/line/roster_panel.gd:224
 #: src/route.gd:949
 msgid "FITTED"
 msgstr ""
@@ -6906,7 +6922,7 @@ msgid "HARDNESS  {level} / 5"
 msgstr ""
 
 #: src/catalog.gd:24
-#: src/ending.gd:792
+#: src/ending.gd:793
 #: src/regional/line/field_cards.gd:466
 msgid "HAUL BOARD"
 msgstr ""
@@ -7197,7 +7213,7 @@ msgstr ""
 msgid "Hit a third nearby aircraft"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:13
+#: src/regional/line/roster_panel.gd:14
 msgid "Hit a whole traffic jam."
 msgstr ""
 
@@ -7408,7 +7424,7 @@ msgstr ""
 msgid "Hold passing riders. Pull down a Pontoon van’s floats."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:27
+#: src/regional/line/roster_panel.gd:28
 msgid "Hold riders or pull down floats."
 msgstr ""
 
@@ -7468,7 +7484,7 @@ msgstr ""
 msgid "Hold the market queue while a Bowser takes the freight road."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:14
+#: src/regional/line/roster_panel.gd:15
 msgid "Hold the most valuable cab."
 msgstr ""
 
@@ -7609,7 +7625,7 @@ msgstr ""
 msgid "INFINITE OVER"
 msgstr ""
 
-#: src/ending.gd:793
+#: src/ending.gd:794
 msgid "INLAND  /  NO. 042"
 msgstr ""
 
@@ -7946,7 +7962,7 @@ msgstr ""
 msgid "Keep one gun on the Gliders after the last escort."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:17
+#: src/regional/line/roster_panel.gd:18
 msgid "Keep one heavy in view."
 msgstr ""
 
@@ -8627,6 +8643,10 @@ msgstr ""
 msgid "Light the dray with Night watch or put a crew close to the road."
 msgstr ""
 
+#: src/regional/line/relief_orders.gd:9
+msgid "Light the yard"
+msgstr ""
+
 #: src/regional/taps/dispatch.gd:12
 msgid "Light traffic gives the crews a moment to cover the rooftops."
 msgstr ""
@@ -8977,7 +8997,7 @@ msgstr ""
 msgid "Mark one vehicle on the road and one aircraft at the same time."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:19
+#: src/regional/line/roster_panel.gd:20
 msgid "Mark targets for other crews."
 msgstr ""
 
@@ -9019,6 +9039,10 @@ msgstr ""
 
 #: src/field_perks.gd:172
 msgid "Marks last longer."
+msgstr ""
+
+#: src/ending.gd:748
+msgid "Matthias Rempe"
 msgstr ""
 
 #: src/field_refits.gd:41
@@ -9156,7 +9180,7 @@ msgstr ""
 msgid "NEXT   ›"
 msgstr ""
 
-#: src/ending.gd:797
+#: src/ending.gd:798
 msgid "NEXT INLAND"
 msgstr ""
 
@@ -9471,6 +9495,10 @@ msgstr ""
 
 #: src/regional/thaw/play.gd:26
 msgid "North"
+msgstr ""
+
+#: src/ending.gd:759
+msgid "North Line   /   Town Line   /   Marsh Line"
 msgstr ""
 
 #: src/regional/thaw/play.gd:41
@@ -10239,7 +10267,7 @@ msgstr ""
 msgid "Pierce Augers’ drill shields"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:8
+#: src/regional/line/roster_panel.gd:9
 msgid "Pierce a straight queue."
 msgstr ""
 
@@ -10316,7 +10344,7 @@ msgstr ""
 msgid "Place the crew on a marked salt bank."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:231
+#: src/regional/line/roster_panel.gd:250
 msgid "Place the first crew when you arrive or choose another."
 msgstr ""
 
@@ -10614,7 +10642,7 @@ msgstr ""
 msgid "Push light vehicles a quarter farther."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:20
+#: src/regional/line/roster_panel.gd:21
 msgid "Push one cab and slow two."
 msgstr ""
 
@@ -10891,7 +10919,7 @@ msgid "REGIONAL LINE"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/roster_panel.gd:218
+#: src/regional/line/roster_panel.gd:237
 msgid "REGIONAL LINE    /    %02d    %s"
 msgstr ""
 
@@ -11166,7 +11194,7 @@ msgid "Ratchets lose Ice runners in snow spray beyond 4 m. Place a Gritter befor
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/roster_panel.gd:83
+#: src/regional/line/roster_panel.gd:89
 msgid "Reach %s to call in this crew."
 msgstr ""
 
@@ -11174,7 +11202,7 @@ msgstr ""
 msgid "Reach farther and catch a third cab."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:228
+#: src/regional/line/roster_panel.gd:247
 msgid "Reach the numbered stop to unlock a crew."
 msgstr ""
 
@@ -11829,7 +11857,7 @@ msgid "SKIP TRAINING"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/roster_panel.gd:203
+#: src/regional/line/roster_panel.gd:222
 msgid "SLOT %d"
 msgstr ""
 
@@ -11948,7 +11976,7 @@ msgid "STOOD DOWN"
 msgstr ""
 
 #. Check surrounding text. This may be a formatted fragment.
-#: src/regional/line/roster_panel.gd:204
+#: src/regional/line/roster_panel.gd:223
 msgid "STOP %02d"
 msgstr ""
 
@@ -12326,6 +12354,31 @@ msgstr ""
 msgid "Select the crane, then click a loose wreck. Lift before a crush. A scorched load has already lost value."
 msgstr ""
 
+#: src/regional/line/relief_orders.gd:11
+msgid "Sell Ratchet. Cool Long sight with Condenser."
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:7
+msgid "Sell Ratchet. Cover both bends with mortars."
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:9
+msgid "Sell Ratchet. Pair Long sight with Night watch."
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:8
+msgid "Sell Ratchet. Put Cloudburst on its plot."
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:10
+#: src/regional/line/relief_orders.gd:5
+msgid "Sell Ratchet. Put Pitch pot on its plot."
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:6
+msgid "Sell Ratchet. Set a mortar west of its plot."
+msgstr ""
+
 #: src/hud.gd:937
 msgid "Sell a crew to cover a different bend."
 msgstr ""
@@ -12554,7 +12607,7 @@ msgstr ""
 msgid "Shove"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:9
+#: src/regional/line/roster_panel.gd:10
 msgid "Shove a queue and hit two."
 msgstr ""
 
@@ -12732,7 +12785,7 @@ msgstr ""
 msgid "Slipway race"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:29
+#: src/regional/line/roster_panel.gd:30
 msgid "Slow fast cabs or strip skis."
 msgstr ""
 
@@ -12753,7 +12806,7 @@ msgstr ""
 msgid "Slow traffic or cut a tow"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:12
+#: src/regional/line/roster_panel.gd:13
 msgid "Slow wheels at a bend."
 msgstr ""
 
@@ -12797,7 +12850,7 @@ msgstr ""
 msgid "Snag a loaded truck or cut away a Picker’s tow."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:21
+#: src/regional/line/roster_panel.gd:22
 msgid "Snag loads or cut carts loose."
 msgstr ""
 
@@ -13034,7 +13087,7 @@ msgstr ""
 msgid "Standard"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:188
+#: src/regional/line/roster_panel.gd:207
 msgid "Standard issue"
 msgstr ""
 
@@ -13097,6 +13150,10 @@ msgstr ""
 
 #: src/field_refits.gd:48
 msgid "Steam bottle"
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:11
+msgid "Steam cover"
 msgstr ""
 
 #: src/regional/line/field_cards.gd:117
@@ -13424,7 +13481,7 @@ msgstr ""
 msgid "Strip felt or expose a bare cab to stronger hits."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:25
+#: src/regional/line/roster_panel.gd:26
 msgid "Strip felt or expose bare cabs."
 msgstr ""
 
@@ -13440,7 +13497,7 @@ msgstr ""
 msgid "Strip one extra plate on each hit."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:18
+#: src/regional/line/roster_panel.gd:19
 msgid "Strip plates in bursts."
 msgstr ""
 
@@ -14560,7 +14617,7 @@ msgstr ""
 msgid "There is only one rebuild attempt per truck."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:230
+#: src/regional/line/roster_panel.gd:249
 msgid "These six crews serve all three encounters."
 msgstr ""
 
@@ -14780,7 +14837,7 @@ msgstr ""
 msgid "Trace the flight line to the landing strip. A stopped convoy cannot hold a wing."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:29
+#: src/regional/line/roster_panel.gd:30
 msgid "Track separate light cabs."
 msgstr ""
 
@@ -14813,7 +14870,7 @@ msgstr ""
 msgid "Training only. Your campaign is unchanged."
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:229
+#: src/regional/line/roster_panel.gd:248
 msgid "Training stays with a crew at every stop."
 msgstr ""
 
@@ -15132,7 +15189,7 @@ msgstr ""
 msgid "ULTRA CONTRACTS"
 msgstr ""
 
-#: src/regional/line/roster_panel.gd:217
+#: src/regional/line/roster_panel.gd:236
 msgid "ULTRA CREWS"
 msgstr ""
 
@@ -15465,6 +15522,14 @@ msgstr ""
 msgid "V    Collect between waves"
 msgstr ""
 
+#: src/regional/line/roster_panel.gd:259
+msgid "V    TRY THIS ORDER"
+msgstr ""
+
+#: src/regional/line/roster_panel.gd:259
+msgid "V    UNDO PREVIEW"
+msgstr ""
+
 #: src/hud.gd:2006
 msgid "V   /   Auto-collect after 3 clear seconds. Click sooner if a Picker or heavy is within 5 m behind."
 msgstr ""
@@ -15792,6 +15857,10 @@ msgstr ""
 
 #: src/lesson.gd:570
 msgid "Watch the Tender slip past the queue on its floats."
+msgstr ""
+
+#: src/regional/line/relief_orders.gd:6
+msgid "Watch the approach"
 msgstr ""
 
 #: src/regional/zero/dispatch.gd:23
@@ -16223,12 +16292,24 @@ msgstr ""
 msgid "before the next wave."
 msgstr ""
 
+#: src/regional/line/crossing_watch.gd:118
+msgid "bkbrk bbb"
+msgstr ""
+
+#: src/regional/line/crossing_watch.gd:118
+msgid "bkbrkb bb"
+msgstr ""
+
 #: src/regional/yard.gd:954
 msgid "boiler house"
 msgstr ""
 
 #: src/regional/yard.gd:954
 msgid "bore tank"
+msgstr ""
+
+#: src/regional/line/crossing_watch.gd:118
+msgid "brbhr bdbk"
 msgstr ""
 
 #: src/route.gd:901
@@ -16295,6 +16376,14 @@ msgstr ""
 #: src/regional/yard.gd:896
 #: src/regional/yard.gd:917
 msgid "one water"
+msgstr ""
+
+#: src/regional/line/crossing_watch.gd:116
+msgid "rbccbrr bccrbb"
+msgstr ""
+
+#: src/regional/line/crossing_watch.gd:117
+msgid "rdbb crczb"
 msgstr ""
 
 #: src/hud.gd:2243
