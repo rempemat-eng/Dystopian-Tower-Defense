@@ -13,6 +13,7 @@ const Fleet = preload("res://src/fleet.gd")
 const Buggy = preload("res://src/buggy.gd")
 const Game = preload("res://src/game.gd")
 const StaticStage = preload("res://src/static_stage.gd")
+const StaticShade = preload("res://src/static_shade.gd")
 const Stroke=preload("res://src/crew_stroke.gd")
 const CrewShadow = preload("res://src/crew_shadow.gd")
 const Receiving:=preload("res://src/receiving.gd")
@@ -26,6 +27,8 @@ var kiln := Kiln.new()
 var fittings := Fittings.new()
 var terrain:=preload("res://src/terrain.gd").new()
 var plate:StaticStage
+var shade:StaticShade
+var _shade_light:=Vector3.ZERO
 var finish:=preload("res://src/traffic_paint.gd").new()
 var _zoom:=1.
 var dust := preload("res://src/ambient.gd").new()
@@ -233,6 +236,7 @@ func set_quality(tier:int):
 		dust.set_quality(tier)
 		dust.advance(_last_time)
 	var surface:MeshInstance3D=terrain.fixed_surface if not scenery else scenery.fixed_surface
+	_static_shade(surface)
 	if plate:
 		if not changed and not _moved and not sun.shadow_enabled and plate.source==surface and plate.resolution==size and plate.matches(stage_camera):return
 		plate.source.show()
@@ -242,6 +246,19 @@ func set_quality(tier:int):
 	if not _moved and not sun.shadow_enabled:
 		plate=StaticStage.new(surface,stage_camera,sun,size,msaa_3d)
 		world.add_child(plate)
+
+# Without real-time shadows, the fixed scenery still casts its sun shadow
+# through one mask rendered per map. See static_shade.gd.
+func _static_shade(surface:MeshInstance3D):
+	var light:=-sun.global_transform.basis.z
+	var want:=surface!=null and not sun.shadow_enabled
+	if shade and (not want or shade.source!=surface or not light.is_equal_approx(_shade_light)):
+		shade.queue_free()
+		shade=null
+	if want and not shade:
+		_shade_light=light
+		shade=StaticShade.new(surface,sun)
+		world.add_child(shade)
 
 func _ready():
 	# Sample triangle coverage at the output pixel. Keep the orthographic
