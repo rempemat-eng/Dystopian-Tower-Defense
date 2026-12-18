@@ -108,11 +108,16 @@ func _ferry(b:B,p:Vector3):
 	b.beam(aft-Y*.424,p-Y*.424,4.46,.703,HULL)
 	for i in 64:
 		var at:=p-X*(.134+i*.253)
-		b.beam(at-Z*2.18-Y*.064,at+Z*2.18-Y*.064,.253,.117,YARD.darkened(rng.randf_range(.11,.34)))
+		# Neighbouring slats weather together. A fully random tone per slat
+		# read as a chequerboard at the Play camera.
+		var grain:=rng.randf_range(.11,.34)
+		b.beam(at-Z*2.18-Y*.064,at+Z*2.18-Y*.064,.253,.117,YARD.darkened(.225+.04*sin(.29*i)+.3*(grain-.225)))
 		# Blackened tyre run on the grating. Lateral repairs interrupt it.
 		for side:float in [-1.,1.]:
 			var scar:=at+Z*(.526*side+.031*sin(.412*i)) -Y*.003
-			if i%13!=0:b.beam(scar-Z*.227,scar+Z*.196,.235,.006,STONE.darkened(rng.randf_range(.11,.33)))
+			if i%13!=0:
+				var soot:=rng.randf_range(.11,.33)
+				b.beam(scar-Z*.227,scar+Z*.196,.256,.006,STONE.darkened(.24+.03*sin(.53*i+side)+.2*(soot-.22)))
 			if i%5!=0:b.beam(at+Z*(1.067*side)-Y*.003,at+Z*(1.123*side)-Y*.003,.216,.005,WHITE.darkened(.222))
 	for side:float in [-1.,1.]:
 		var lip:=Z*side*2.194
