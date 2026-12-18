@@ -31,13 +31,16 @@ const WALL_X:=-12.5
 # Footprints crews cannot stand on. Names drive both the scenery and the
 # reason a crew reads when a placement is refused.
 const WORKS:=[
-	["wall",Vector2(WALL_X,-13.7),Vector2(.5,5.3),0.],
-	["wall",Vector2(WALL_X,.2),Vector2(.5,4.6),0.],
-	["wall",Vector2(WALL_X,14.),Vector2(.5,5.2),0.],
-	["gatehouse",Vector2(WALL_X,-9.),Vector2(.85,.85),0.],
-	["gatehouse",Vector2(WALL_X,-3.8),Vector2(.85,.85),0.],
-	["gatehouse",Vector2(WALL_X,4.2),Vector2(.85,.85),0.],
-	["gatehouse",Vector2(WALL_X,9.4),Vector2(.85,.85),0.],
+	["wall",Vector2(WALL_X,-13.675),Vector2(.5,5.825),0.],
+	["wall",Vector2(WALL_X,1.175),Vector2(.5,4.175),0.],
+	["wall",Vector2(WALL_X,14.85),Vector2(.5,4.65),0.],
+	# The camera leans north: each metre of height lands about 1.2 m up the
+	# screen. The tower south of each gate stands back so its top meets the
+	# road edge on screen and the opening reads square.
+	["gatehouse",Vector2(WALL_X,-8.85),Vector2(.85,.85),0.],
+	["gatehouse",Vector2(WALL_X,-2.),Vector2(.85,.85),0.],
+	["gatehouse",Vector2(WALL_X,4.35),Vector2(.85,.85),0.],
+	["gatehouse",Vector2(WALL_X,11.2),Vector2(.85,.85),0.],
 	["vault",Vector2(21.8,0.),Vector2(2.6,2.6),0.],
 	["clinic",Vector2(5.6,8.6),Vector2(1.9,1.4),0.],
 	["tower",Vector2(5.6,-7.9),Vector2(.9,.9),0.],
@@ -114,6 +117,13 @@ static func trees()->Array:
 		# Line the streets just outside the pavement, and plant the park.
 		var park:bool=p.x>-11.2 and p.x<-.8 and absf(p.y)<4.6
 		if near_road<2.55 or (near_road>3.25 and not park):continue
+		# A canopy south of a street leans over it on screen. Set it back.
+		var north_of:=false
+		for line in roads:
+			for i in line.size()-1:
+				var q:=Geometry2D.get_closest_point_to_segment(p,line[i],line[i+1])
+				if q.distance_to(p)<3.4 and q.y<p.y-.4:north_of=true
+		if north_of and near_road<3.6:continue
 		var clear:=true
 		for s in SITES:
 			if s.distance_to(p)<1.75:clear=false

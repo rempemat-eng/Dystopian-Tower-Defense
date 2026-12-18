@@ -293,77 +293,72 @@ func _bench(b:B,c:Vector3,yaw:float):
 
 func _wall(b:B):
 	var x:=Reg.WALL_X
-	var spans:=[[-19.5,-8.2],[-4.6,5.],[8.6,19.5]]
+	var spans:=[[-19.5,-7.85],[-3.,5.35],[10.2,19.5]]
 	for span:Array in spans:
 		var z0:float=span[0]
 		var z1:float=span[1]
 		var mid:=(z0+z1)*.5
 		var length:=z1-z0
 		b.box(Vector3(x,0.,mid),Vector3(1.2,.24,length),STONE_DARK)
-		b.box(Vector3(x,0.,mid),Vector3(1.02,1.95,length),STONE)
-		b.box(Vector3(x,1.82,mid),Vector3(.66,.14,length),STONE.darkened(.12))
-		for y:float in [.52,1.02,1.5]:
+		b.box(Vector3(x,0.,mid),Vector3(1.02,1.45,length),STONE)
+		b.box(Vector3(x,1.32,mid),Vector3(.66,.14,length),STONE.darkened(.12))
+		for y:float in [.48,.96]:
 			b.box(Vector3(x+.512,y,mid),Vector3(.012,.03,length),STONE.darkened(.14))
 		var z:=z0+.22
 		while z<z1-.1:
 			for side:float in [-1.,1.]:
-				b.box(Vector3(x+side*.4,1.95,z),Vector3(.22,.26,.28),STONE.lightened(.04))
+				b.box(Vector3(x+side*.4,1.45,z),Vector3(.22,.22,.28),STONE.lightened(.04))
 			z+=.5
 		z=z0+1.2
 		while z<z1-.8:
-			b.box(Vector3(x+.68,0.,z),Vector3(.38,1.55,.52),STONE.darkened(.05))
-			b.box(Vector3(x+.68,1.55,z),Vector3(.34,.09,.48),STONE.lightened(.05))
+			b.box(Vector3(x+.68,0.,z),Vector3(.38,1.15,.52),STONE.darkened(.05))
+			b.box(Vector3(x+.68,1.15,z),Vector3(.34,.08,.48),STONE.lightened(.05))
 			z+=2.8
 		for k in int(length*1.6):
-			var at:=Vector3(x-.512,rng.randf_range(.05,1.2),rng.randf_range(z0,z1))
+			var at:=Vector3(x-.512,rng.randf_range(.05,.85),rng.randf_range(z0,z1))
 			b.box(at,Vector3(.012,rng.randf_range(.2,.55),rng.randf_range(.25,.8)),SCORCH.lerp(STONE_DARK,rng.randf()))
 		# Rubble and shell scars at the foot of the outer face.
 		for k in int(length*.9):
 			var at:=Vector3(x-rng.randf_range(.7,1.5),0.,rng.randf_range(z0,z1))
 			var size:=rng.randf_range(.08,.22)
 			stones.stone(b,at-Y*.03,size,size*.8,size*.7,rng.randf_range(-PI,PI),STONE_DARK.darkened(.3),STONE_DARK,STONE)
-	# The two gates stand open. Each leaf swings back against the wall.
+	# The two gates stand open, folded flat against the inner face.
 	for gz:float in Reg.GATES:
 		for side:float in [-1.,1.]:
-			var hinge:=Vector3(x+.55,0.,gz+side*1.72)
-			var leaf_end:=hinge+X.rotated(Y,side*.22)*1.62
-			var mid:=(hinge+leaf_end)*.5
-			var yaw:=atan2(-(leaf_end-hinge).z,(leaf_end-hinge).x)
-			b.box(mid,Vector3(1.62,1.72,.1),IRON,yaw)
-			for y:float in [.28,.82,1.4]:
-				b.box(mid+Y*y-Y*.04,Vector3(1.64,.09,.13),Color("5b5148"),yaw)
-		# Scorched sill and a dropped portcullis bar across the verge.
-		b.box(Vector3(x,0.,gz),Vector3(1.2,.025,3.2),STONE_DARK.darkened(.18))
+			var hinge:=Vector3(x+1.08,0.,gz+side*(1.55 if side<0. else 2.65))
+			var mid:=hinge+Z*side*.75
+			b.box(mid,Vector3(.09,1.05,1.5),IRON)
+			for y:float in [.2,.55,.9]:
+				b.box(mid+Y*(y-.04),Vector3(.12,.08,1.52),Color("5b5148"))
+		b.box(Vector3(x,0.,gz+.5),Vector3(1.2,.025,4.2),STONE_DARK.darkened(.18))
 
 func _gatehouse(b:B,c:Vector3):
 	b.box(c,Vector3(2.3,.3,2.3),STONE_DARK)
-	b.box(c,Vector3(2.,3.1,2.),STONE)
-	b.box(c+Y*3.1,Vector3(2.14,.14,2.14),STONE.lightened(.05))
-	for y:float in [1.,2.05]:
-		b.box(c+Y*y,Vector3(2.03,.04,2.03),STONE.darkened(.12))
+	b.box(c,Vector3(2.,1.75,2.),STONE)
+	b.box(c+Y*1.75,Vector3(2.14,.12,2.14),STONE.lightened(.05))
+	b.box(c+Y*.9,Vector3(2.03,.04,2.03),STONE.darkened(.12))
 	for k in 4:
 		for t:float in [-.78,-.26,.26,.78]:
 			var along:Vector3=(X if k<2 else Z)*t
 			var out:Vector3=(Z if k<2 else X)*(.96 if k%2 else -.96)
-			b.box(c+Y*3.24+along+out,Vector3(.24,.26,.24),STONE.lightened(.04))
+			b.box(c+Y*1.87+along+out,Vector3(.24,.2,.24),STONE.lightened(.04))
 	var copper:=Color("6c9a88")
-	var eaves:=b.ring(c.x,3.26,c.z,.98,.98,4,PI*.25)
-	for i in 4:b.triangle(eaves[i],eaves[(i+1)%4],c+Y*4.15,copper.darkened(.1*(i%2)))
+	var eaves:=b.ring(c.x,1.88,c.z,.98,.98,4,PI*.25)
+	for i in 4:b.triangle(eaves[i],eaves[(i+1)%4],c+Y*2.35,copper.darkened(.1*(i%2)))
 	# Arrow slits and a banner on each face toward the camera and the city.
 	for face:Vector3 in [Z,-Z]:
-		for y:float in [1.1,1.9]:
-			for t:float in [-.45,.45]:
-				b.box(c+face*1.002+Y*y+X*t,Vector3(.09,.36,.012),Color("2b2a29"))
-		var top:=c+face*1.008+Y*2.95
-		var cloth:=[top+X*.3,top-X*.3,top-X*.3-Y*1.25,top+X*.3-Y*1.25]
+		for t:float in [-.45,.45]:
+			b.box(c+face*1.002+Y*1.05+X*t,Vector3(.09,.3,.012),Color("2b2a29"))
+		var top:=c+face*1.008+Y*1.68
+		var cloth:=[top+X*.3,top-X*.3,top-X*.3-Y*.8,top+X*.3-Y*.8]
 		_face(b,cloth[0],cloth[1],cloth[2],cloth[3],BANNER,face)
-		_face(b,cloth[2]+face*.002,cloth[3]+face*.002,top-Y*1.47+face*.002,top-Y*1.47+face*.002,BANNER,face)
-		var mark:=top-Y*.55+face*.004
-		_face(b,mark+Y*.16,mark+X*.12,mark-Y*.16,mark-X*.12,Color("e6d7a6"),face)
-	b.pipe(c+Y*4.1,c+Y*4.9,.025,IRON,5)
-	var flag:=c+Y*4.85
+		_face(b,cloth[2]+face*.002,cloth[3]+face*.002,top-Y*.98+face*.002,top-Y*.98+face*.002,BANNER,face)
+		var mark:=top-Y*.36+face*.004
+		_face(b,mark+Y*.15,mark+X*.11,mark-Y*.15,mark-X*.11,Color("e6d7a6"),face)
+	b.pipe(c+Y*2.3,c+Y*2.95,.025,IRON,5)
+	var flag:=c+Y*2.9
 	_face(b,flag,flag+Vector3(.72,-.04,.06),flag+Vector3(.7,-.36,.08),flag-Y*.34,BANNER.lightened(.08),Z)
-	b.block(c+Y*3.4+X*.7+Z*.7,Vector3(.18,.14,.18),.02,IRON)
+	b.block(c+Y*1.99+X*.7+Z*.7,Vector3(.18,.14,.18),.02,IRON)
 
 func _traps(b:B,c:Vector3,half:Vector2):
 	# Rows of steel hedgehogs keep trucks off the wall face.
@@ -716,7 +711,7 @@ func _flats(b:B):
 	# Dead trees, stone and abandoned cars on the raiders' side.
 	for k in 26:
 		var at:=Vector2(rng.randf_range(-34.,-13.8),rng.randf_range(-19.,19.))
-		if _distance(at,[Reg.NORTH,Reg.SOUTH])<2.4:continue
+		if _distance(at,[Reg.NORTH,Reg.SOUTH])<(3.6 if k%3==0 else 2.4):continue
 		var p:=Vector3(at.x,0.,at.y)
 		match k%3:
 			0:Dressing._snag(b,rng,p,rng.randf_range(1.,1.6),rng.randf_range(-PI,PI),false)
