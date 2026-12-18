@@ -494,6 +494,10 @@ func title():
 	_sign(Vector2(216,652),"sound",AQUA)
 	label(236,658,"UNMUTE" if app.muted else "MUTE",15,PAPER)
 	keycap(312,643,"M")
+	if app.has_method("_back"):
+		_key("haven",Rect2(392,632,296,40),BASE)
+		box(392,632,4,40,ORANGE)
+		label(410,658,"HAVEN  /  FINALE PREVIEW",15,PAPER,270)
 	if app.profile.checkpoint_notice:
 		var copy:String=app.profile.checkpoint_notice
 		_enamel(Rect2(392,248,544,40),BASE)

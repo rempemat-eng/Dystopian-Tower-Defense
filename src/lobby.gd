@@ -30,6 +30,17 @@ func action(key:String):
 			sound.sync_music("ending",false)
 			return
 	if regional:return
+	# Haven is a finale design shown outside the campaign. It keeps no record.
+	if modal=="menu" and not (guide or ending) and key=="haven":
+		regional=preload("res://src/regional/haven/preview.gd").new()
+		regional.host=self
+		regional.finished.connect(_back)
+		process_mode=Node.PROCESS_MODE_DISABLED
+		title_scene.view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		sound.mute(true)
+		hide()
+		get_tree().root.add_child(regional)
+		return
 	if modal=="menu" and not (guide or ending) and key in ["regional","begin_line","resume_line"]:
 		regional=load("res://src/regional/line/station.gd").new(not profile_path.is_empty())
 		regional.host=self
