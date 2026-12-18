@@ -142,7 +142,9 @@ func worker(g,e:Dictionary):
 		if t.type!="condenser" or t.level<3 or t.branch!=0 or t.get("water",0.)<1.:continue
 		# A full tank may interrupt even a recently rinsed worker, but
 		# the discharge must still clear the same obstruction as a rinse.
-		if not g._valid_side(t,e):continue
+		# The rinse rule itself (fogged and unrinsed only) does not apply.
+		if t.get("sold",false) or not g._in_range(t,e,t.range):continue
+		if not g.map.line_clear(g._point(t),g._point(e)):continue
 		t.stroke=.45
 		t.water=0.
 		_stop(e)
