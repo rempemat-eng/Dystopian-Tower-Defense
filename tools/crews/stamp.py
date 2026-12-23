@@ -187,13 +187,7 @@ def additions(t,b):
                 beam((.186,y,.437),(1.222,y,2.749),.136,.131,'steel')
             box((1.222,0,2.749),(.218,1.838,.161),'ochre')
     elif t=='comb':
-        if b:
-            box((1.16,.776,1.16),(.832,.103,.522),'cream')
-            label('STOP',(1.16,.715,1.16),.251,'oxide')
-            for a in [-1,1]:beam((1.16+a*.263,.768,.08),(1.16+a*.263,.768,1.322),.053,.069,'oxide')
-        else:
-            recovery._tape(1.295,.558)
-            box((1.295,.568,.794),(.662,.904,.336),'teal')
+        union.reserve_links(b)
 
 def build(t,k):
     s.t=t;s.k=1 if k==2 else (2 if k==4 else 0)

@@ -48,6 +48,8 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 	var paint:PackedColorArray=data[Mesh.ARRAY_COLOR]
 	var sample:=Paint._linear(Paint.PAINT[type][0])
 	var stock:=0
+	var teeth:={}
+	var outlet:=false
 	var stamp:="%s/%d/%s"%[type,k,"High" if full else "Low"]
 	for i in vs.size():
 		var p:=Vector3(vs[i].x,-vs[i].z,vs[i].y)/float(plinth.size)
@@ -76,6 +78,13 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 				else:return
 			"comb":
 				if grain==1 and p.y>.05 and p.x<.16 and p.z<.016:stock+=1
+				# Count separated points higher than the reel. The ferrule at
+				# the other end must enclose the splice used by the live lead.
+				var v:=vs[i]/float(plinth.size)
+				if v.distance_to(Depot.MOUTH)<.1 and v.x>Depot.MOUTH.x:outlet=true
+				if absf(v.z-Depot.MOUTH.z)<.09 and v.y>1.05:
+					var tooth:=roundi((v.x+.129)/.369)
+					if tooth>=0 and tooth<5:teeth[tooth]=true
 			"winch":
 				if grain==4 and p.x<-.922 and p.y<-.5 and absf(p.z-.461)<.089:stock+=1
 			"standpipe":
@@ -83,6 +92,9 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 			"watch":
 				# Four concrete corner shoes carry the open mast. The shed in the middle is gone.
 				if grain==5 and absf(absf(p.y)-.716)<.215 and absf(absf(p.x)-.847)<.215 and p.z<.018:stock+=1
+	if type=="comb":
+		check(teeth.size()==5,stamp+" five deployed teeth above the drum")
+		check(outlet,stamp+" return line ends inside the cable ferrule")
 	check(stock>=3,stamp+" missing crew hardware ("+str(stock)+" samples)")
 
 func _initialize():

@@ -57,14 +57,9 @@ func _stock(type:String,k:int):
 			if k==3:
 				for x in [-1.25,1.25]:_member(Vector3(x,-1.11,.071),Vector3(x,-1.11,.547),.181,.059,ANGLE,CONTACT)
 		"comb":
-			for x in [-1.119,.066]:
-				_member(Vector3(x,.089,.035),Vector3(x,1.092,.035),.143,.078,PLANK,WOOD)
-				_member(Vector3(x,.95,.15),Vector3(x,.95,.57),.088,.096,ANGLE,CONTACT)
-				_member(Vector3(x,.948,.528),Vector3(x,.531,.528),.072,.091,EDGE,STEEL)
-				_member(Vector3(x,.95,.24),Vector3(x,.59,.531),.051,.064,ANGLE,CONTACT)
-			if k!=2:
-				for x in [1.098,1.454]:
-					_member(Vector3(x,.045,.034),Vector3(x,.995,.034),.101,.077,PLANK,WOOD)
+			# Tie the recovery shaft and feed rail to both timber sleepers.
+			for x in [-.89,.41]:
+				_member(Vector3(x,-1.036,.045),Vector3(x,.655,.045),.166,.093,PLANK,WOOD)
 		"standpipe":
 			var rise:=.773 if k==2 else (.513 if k==4 else .217)
 			for x in [-1.219,-.533]:

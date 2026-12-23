@@ -20,7 +20,7 @@ const HELMET=Color("e8a13d")
 const STEP:={
 	"watch":Vector3(.012,.669,.935),"standpipe":Vector3(-.161,.196,.798),
 	"pitch":Vector3(-.109,.584,.858),
-	"comb":Vector3(.192,.093,.449),"winch":Vector3(.049,.286,.872),
+	"comb":Vector3(-.08,.21,-.048),"winch":Vector3(.049,.286,.872),
 	"mortar":Vector3(-.219,.264,.953),"rack":Vector3(-.36,.224,.985),
 	"gang":Vector3(-.075,.719,.974),"block":Vector3(.24,.128,.499),
 	"decant":Vector3(-.19,.381,.882),"bell":Vector3(-.126,.644,.967),
@@ -229,7 +229,16 @@ func _automatic(frame,foot:Vector3):
 				mover.pipe(lens+axis*.089,lens+axis*.126,.069,BRASS,16)
 				mover.pipe(lens+axis*.126,lens+axis*.128,.056,Color("192928"),16)
 				mover.pipe(lens+axis*.129+Y*.015,lens+axis*.132+Y*.015,.019,RIM,10)
-		"block","comb","scale":
+		"comb":
+			# A sprung trip pawl on the gear case lifts on contact. Its
+			# arc stays behind the live teeth, clear of the moving drum.
+			bearing=foot+Y*.13
+			frame.beam(foot,bearing,.039,.047,SEAM)
+			frame.pipe(bearing-Z*.054,bearing,.044,OIL,12)
+			mover.pipe(Vector3.ZERO,Z*.039,.037,BRASS,12)
+			mover.beam(Z*.019,X*.124+Z*.019,.029,.031,SEAM)
+			mover.pipe(X*.121-Z*.011,X*.121+Z*.05,.026,BRASS,10)
+		"block","scale":
 			bearing=foot+Y*(.468 if task=="scale" else .283)
 			frame.beam(foot-Y*foot.y,bearing,.092,.091,OIL)
 			frame.pipe(bearing-Z*.129,bearing,.112,SEAM,12)
@@ -473,6 +482,7 @@ func work(t:Dictionary,now:float):
 		match task:
 			"condenser":trigger.rotation.z=TAU*(1.-smoothstep(0.,1.,cycle)) if cycle>0. else 0.
 			"repeater","flak":trigger.rotation.y=.525*swing
+			"comb":trigger.rotation.z=-.25+.93*swing
 			_:trigger.rotation.z=-.39+1.56*swing
 		return
 	crank=TAU*(1.-cycle)

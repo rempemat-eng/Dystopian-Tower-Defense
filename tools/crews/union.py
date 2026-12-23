@@ -1,9 +1,8 @@
 """Main 06. The wash stand and the crossing gang's fixed verge shed."""
 from yardkit import *
-from recovery import _strip, _skirt, _reel, _pin, _console
+from recovery import _skirt, _pin, _console
 from mains import _dial,_wheel,_cuff,_casting,_bolts
 from random import Random
-from works import sheet
 X,Y,Z=Vector((1,0,0)),Vector((0,1,0)),Vector((0,0,1))
 
 def grate(x,y,w,d,h):
@@ -109,62 +108,114 @@ def standpipe(k):
         _skirt(-.961,.777,offset+.763,.897,.31)
     group(lambda:monitor(k),(x,0,h))
 
-def cage(x,y,k):
-    rng=Random(65)
-    # Repaired canopy. A spare stack sits on the ground by its hinged leaf.
-    for j in range(6):box((x,y+(j-2.5)*.171,.099),(1.531,.161,.138),'wood' if j%2 else 'timber')
-    h=1.87 if k!=2 else 2.316
-    for i in [-1,1]:
-        for j in [-1,1]:
-            p=Vector((x+.66*i,y+.43*j,.146))
-            beam(p,p+Z*(h-.103+.139*j),.076,.086,'steel')
-            beam(p+Z*(h-.127+.139*j),p-X*i*.36+Z*(h-.736+.139*j),.057,.043,'iron')
-    sheet(x,y+.433,h*.471,1.345,h*.756,'teal')
-    sheet(x-.667,y,h*.416,.821,h*.661,'oxide',pi/2)
-    box((x,y,h),(1.698,1.241,.065),'timber',.008,(.237,0,.018))
-    for i in range(12):
-        box((x+(i-5.5)*.144,y,h+.051),(.131,1.302+rng.uniform(-.013,.045),.048),'ochre' if i in [1,2,3,8,9] else ('iron' if i%3 else 'steel'),.006,(.231,0,.021))
-    box((x,y-.607,h-.182),(1.689,.074,.173),'iron')
-    label('DP  /  B-07',(x,y-.659,h-.18),.153,'white')
-    box((x,y+.148,.592),(1.21,.413,.119),'wood')
-    box((x+.326,y+.11,.774),(.311,.186,.259),'teal')
-    cyl((x-.42,y+.074,.632),(x-.42,y+.074,.816),.085,'cream')
-    if k==2:
-        box((x,y+.41,h+.246),(1.381,.063,.343),'cream')
-        for a in [-1,1]:beam((x+a*.586,y+.426,h),(x+a*.586,y+.426,h+.418),.045,.054,'iron')
-        label('HOLD',(x,y+.37,h+.255),.327,'oxide')
+
+# The winding shaft turns with the actual strip. Only the drum and its
+# washers are on the rotating joint. The fork, pawl and throat stay still.
+def _reel(x,y,h,r,width):
+    _pin(x,y,h,.103,'iron',width+.31)
+    _pin(x,y,h,r-.094,'tar',width)
+    for i in range(8):
+        ring((x,y+width*((i+.5)/8-.5),h),Y,r-.087,.031,'rubber',28)
+    for sign in [-1,1]:
+        face=y+sign*width*.5
+        _pin(x,face,h,r,'iron',.044)
+        ring((x,face+sign*.025,h),Y,r-.035,.016,'steel',22)
+        for i in range(4):
+            a=tau*i/4+.27
+            arm=Vector((cos(a),0,sin(a)))
+            center=Vector((x,face+sign*.025,h))
+            beam(center+.105*arm,center+(r-.05)*arm,.024,.046,'steel')
+        _pin(x,face+sign*.151,h,.088,'steel',.048)
+        _pin(x,face+sign*.185,h,.042,'brass',.025)
+
+def _spine(y):
+    # Galvanised hollow piercing teeth in individual folding sockets.
+    # Two rows of pinned links disappear down the launch ramp towards
+    # the cable ferrule at Depot.MOUTH (Blender X, Y, height).
+    for sign in [-1,1]:
+        lane=y+sign*.193
+        beam((-.49,lane,.37),(1.55,lane,.134),.095,.122,'iron')
+        for post in [-.28,.41,1.26]:
+            beam((post,lane,.066),(post,lane,.32-.115*post),.099,.087,'steel')
+    for x in [-.32,.48,1.26]:
+        box((x,y,.054),(.236,.569,.108),'timber')
+    pitch=.369
+    for i in range(5):
+        x=-.244+pitch*i
+        h=.447-(x+.38)*.115
+        box((x,y,h),(pitch-.018,.481,.129),'rubber',.023,(0,.115,0))
+        for sign in [-1,1]:
+            a=y+sign*.206
+            box((x,a,h+.061),(pitch-.023,.089,.058),'ochre' if i!=2 else 'rust',.009,(0,.115,0))
+            _pin(x-.133,a+sign*.044,h+.012,.044,'edge',.037)
+            _pin(x-.133,a+sign*.066,h+.012,.024,'iron',.019)
+        _pin(x,y,h+.113,.092,'steel',.352)
+        # Flats and a chisel point catch the sun against the dark links.
+        root=Vector((x,y,h+.133))
+        tip=root+Vector((.115,.0,.643 if i%2 else .663))
+        cyl(root,tip,.126,'silver',7,.005,.024)
+        cyl(root.lerp(tip,.32),tip+Vector((.008,0,.032)),.099,'white',7,.003,.009)
+        cyl(root,root.lerp(tip,.16),.135,'iron',9,.005,.119)
+        beam((x-.121,y+.112,h+.061),root.lerp(tip,.31)+Y*.062,.057,.067,'steel')
+    for sign in (-1,1):
+        wire([(1.19,y+sign*.167,.21),(1.402,y+sign*.158,.187),(1.574,y+sign*.079,.135)],.034,'steel')
+    cyl((1.519,y,.135),(1.739,y,.135),.087,'iron',14)
+    cyl((1.604,y,.135),(1.685,y,.135),.097,'brass',14)
+
+def reserve_links(clamp):
+    # Service parts on the rear channel, kept below both branch rigs.
+    for index in range(2 if clamp else 3):
+        point=Vector((.56,.375,.221+index*.143))
+        box(point,(.543,.55,.136),'iron' if clamp else 'rubber',.019)
+        for sign in [-1,1]:
+            _pin(point.x+.175*sign,point.y,point.z,.054,'steel',.59)
+    for s in [-1,1]:
+        box((.56+s*.13,.375,.233 if clamp else .302),(.049,.592,.317 if clamp else .455),'leather')
 
 def comb(k):
-    cage(-.526,.587,k)
-    _console(.717,.644,'LINE','oxide')
-    y=-.645
-    x=-.584
-    for s in [-1,1]:
-        q=y+s*.434
-        box((x,q,.126),(1.388,.157,.236),'timber',.018)
-        for a in [-1,1]:
-            beam((x+a*.519,q,.164),(x,q,.837),.124,.082,'steel')
-        _pin(x,q,.837,.102,'iron',.156)
-    _reel(x,y,.837,.644,.678,'ochre','rubber')
-    # A single strip curls out under the drum and onto the lane.
-    _strip(y,-.108,1.774,6)
-    for s in [-1,1]:
-        wire([(-.783,y+s*.303,.283),(-.433,y+s*.303,.177),(-.232,y+s*.303,.119),(-.066,y+s*.303,.12)],.039,'iron')
+    # Low recovery sled. The strip, rather than a shelter or a striped
+    # control cabinet, is the tall edge. The chain is driven from behind.
+    x,y,h=-.89,-.645,.572
+    for b in [-.843,-.45,.257,.55]:
+        box((-.205,b,.121),(2.10,.113,.084),'iron')
+    for sign in [-1,1]:
+        q=y+sign*.333
+        box((x,q,.141),(.884,.147,.11),'steel')
+        for side in [-1,1]:
+            beam((x+side*.324,q,.171),(x,q,h),.113,.113,'iron')
+            cyl((x+side*.32,q,.185),(x+side*.32,q,.219),.045,'edge',6)
+        _pin(x,q,h,.128,'steel',.098)
+    _reel(x,y,h,.37,.47)
+    for sign in (-1,1):
+        lane=y+sign*.138
+        wire([(x,lane,.284),(-.667,lane,.314),(-.484,lane,.419),(-.29,lane,.437)],.029,'iron')
+    _spine(y)
+    # Air motor bolted to the frame with a shaft through the drum bearing.
+    cyl((x,-.309,h),(x,.257,h),.086,'iron')
+    cyl((x,.005,h),(x,.52,h),.202,'valve',18)
+    box((x,.242,.259),(.331,.42,.27),'iron',.035)
+    for q in [.023,.104,.156,.208,.436,.493]:
+        _pin(x,q,h,.224,'steel' if q in [.023,.493] else 'iron',.028)
+    box((-.327,.344,.358),(.526,.617,.407),'steel',.023)
+    box((-.327,.344,.582),(.565,.645,.072),'iron',.015)
+    label('CT  07',(-.307,.362,.62),.149,'chalk',(0,0,0))
+    for a in [-1,1]:
+        for b in [-1,1]:
+            p=(-.327+a*.232,.344+b*.275)
+            cyl((*p,.612),(*p,.632),.024,'brass',6)
+    for q in [.14,.28]:
+        wire([(-.69,q,h),(-.641,q,.616),(-.61,q,.533)],.029,'rubber')
+    # Receiver and reserve detent are tied to the same two stringers.
+    box((.50,.384,.13),(.771,.67,.097),'timber')
     if k==1:
-        _reel(1.286,.459,.578,.457,.622,'teal','iron')
+        reserve_links(False)
         for s in [-1,1]:
-            beam((1.16,.459+s*.405,.04),(1.283,.459+s*.405,.578),.096,.154,'oxide')
+            box((.56+s*.329,.32,.385),(.087,.528,.484),'steel')
+    elif k==2:
+        reserve_links(True)
+        _pin(.56,.375,.61,.133,'brass',.54)
+        for s in [-1,1]:
+            beam((.56+s*.269,.25,.15),(.56+s*.148,.26,.627),.107,.106,'iron')
     else:
-        for j in range(3 if k!=2 else 4):
-            box((1.281,.531,.136+j*.177),(.517,1.056,.166),'rubber')
-            _skirt(1.281,0,.136+j*.177,.492,.124,n=3)
-        for a in [-1,1]:
-            box((1.281+.138*a,.517,.324),(.051,1.096,.677),'rust')
-    if k==2:
-        p=(1.54,-.011)
-        cyl((*p,.04),(*p,1.293),.079,'oxide')
-        for j in range(7):
-            q=Vector((*p,1.293))+Vector((-.22,-.036,.976))*j*.151
-            box(q,(.137,.134,.154),'cream' if j%2 else 'oxide',.007,(0,-.228,0))
-        box((*p,1.291),(.318,.241,.346),'iron')
-        cyl((1.531,-.112,1.287),(1.531,-.183,1.287),.111,'amber',16)
+        for q in [.216,.527]:
+            beam((.182,q,.206),(.769,q,.206),.061,.074,'steel')
