@@ -33,7 +33,9 @@ static func fit(post:Node3D,job:String,stage:int,branch:int,built:=1.):
 		else:
 			match Mark.DEPTS.get(job,-1):
 				0:Gun.add(post,job,stage,branch)
-				1:Road.add(post,job,stage,branch)
+				1:
+					Road.add(post,job,stage,branch)
+					if job=="gang":Works.add(post,job,stage,branch)
 				2,3:Works.add(post,job,stage,branch)
 	var raised:=built>.68
 	if raised==post.get_meta("fitting_show",not raised):return

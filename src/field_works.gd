@@ -1,6 +1,6 @@
 extends RefCounted
-## Field alterations for Salvage and Signals. Each station keeps its own
-## bearing points. Only the saw's oiling head follows a travelling tool.
+## Field alterations for Salvage, Signals and the Line gang. Each station keeps its own
+## bearing points. The spare discs and coolant ride on the saw turntable.
 const Mount=preload("res://src/field_mount.gd")
 const Metal=preload("res://src/quarry_mesh.gd")
 const Stock=preload("res://src/regional/line/refit_shapes.gd")
@@ -24,6 +24,7 @@ static func add(post:Node3D,job:String,stage:int,branch:int):
 	var path:=branch if stage>=5 else -1
 	var key:=job+str(mini(3,stage))+str(path)
 	match job:
+		"gang":_capstan_drive(b,stage)
 		"blade":
 			_spares(b,stage)
 			if path>=0:
@@ -38,7 +39,7 @@ static func add(post:Node3D,job:String,stage:int,branch:int):
 		"watch":_relay(b,stage,path)
 		"condenser":_chiller(b,stage,path)
 		_:return
-	Mount.part(post,post,b,key)
+	Mount.part(post,post.pivot if job=="blade" else post,b,key)
 
 # A bent pipe gets a compression fitting at each elbow.
 static func _run(b,path:Array,r:float,metal:Color):
@@ -49,43 +50,47 @@ static func _run(b,path:Array,r:float,metal:Color):
 		b.pipe(a,a+d.normalized()*(r*1.42),r*1.36,BRASS,9)
 
 static func _spares(b,stage:int):
-	# Two forked sleepers reach past the sweep of the rotating service
-	# step (0.86 m). Keep the discs and the saddle tank on
-	# the outboard face so the step can pass at every bearing.
-	for h:float in [.065,.234]:
-		var bar:=Vector3(.949,.086,h)
-		b.beam(bar-X*.363,bar+X*.074,.115,.105,IRON)
-		for s:float in BOTH:
-			var lug:=bar+X*s*.063
-			b.beam(lug,lug+Y*.176,.041,.042,GUIDE)
+	# Weld two saddles to the outside face of the rotating bed.
+	# Keeping these on the machine's far side leaves the operator's
+	# entry clear and lets even a fully extended saw sweep past.
+	var deck:=Vector3(-.299,.046,-.803)
+	for dx:float in [-.118,.111]:
+		var foot:=deck+X*dx
+		b.beam(foot-Z*.065,Vector3(foot.x,foot.y,-.4781),.071,.063,IRON)
+		b.beam(foot+Z*.236,foot+Y*.203,.055,.043,GUIDE)
+	b.beam(deck-X*.26,deck+X*.218,.112,.068,STEEL)
+	var axle:=deck+Y*.392
 	for s:float in BOTH:
-		var c:=Vector3(.949+s*.031,.272,.144)
-		b.pipe(c-X*.012,c+X*.012,.161,STEEL,24)
-		b.pipe(c-X*.017,c+X*.017,.102,LEAD,18)
-		b.pipe(c-X*.02,c+X*.02,.066,BRASS,12)
-		for j in 18:
-			var r:=Z.rotated(X,TAU*j/18.+s*.075)
-			b.beam(c+r*.151,c+r.rotated(X,.045)*.176,.036,.026,EDGE)
-	b.pipe(Vector3(.879,.272,.144),Vector3(1.026,.272,.144),.024,RUST,8)
-	if stage>=3:
-		var heel:=Vector3(.932,.116,-.215)
-		b.block(heel-Y*.046,Vector3(.167,.109,.211),.024,IRON)
-		b.beam(heel-Y*.05,heel-Y*.05-X*.373,.072,.073,STEEL)
-		# The narrow tank runs tangent to the service step, between
-		# its turning envelope and the outer lip of the crib.
-		var vessel:=Vector3(.903,.308,-.313)
-		var axis:=Vector3(.313,0.,.903).normalized()
-		for side:float in BOTH:
-			var band:=vessel+axis*.147*side
-			var foot:=band-Y*.206
-			b.beam(foot,band,.07,.056,STEEL)
-			b.beam(foot-X*.24,foot,.069,.062,STEEL)
-			b.pipe(band-axis*.019,band+axis*.019,.087,HEMP,18)
-		b.pipe(vessel-axis*.194,vessel+axis*.194,.079,GUIDE,18)
-		b.pipe(vessel+Y*.072,vessel+Y*.112,.046,BRASS,10)
-		b.pipe(vessel+axis*.193,vessel+axis*.217,.051,STEEL,14)
-		var feed:=vessel+axis*.233
-		_run(b,[vessel+axis*.214,feed,feed-Y*.16,heel],.017,RUBBER)
+		var ear:=axle+Z*.069*s
+		b.beam(deck+Z*.069*s,ear,.048,.08,GUIDE)
+		var face:=axle+Z*.031*s
+		b.pipe(face-Z*.015,face+Z*.015,.305,STEEL,30)
+		b.pipe(face-Z*.017,face+Z*.017,.237,LEAD,22)
+		b.pipe(face-Z*.022,face+Z*.022,.096,BRASS,12)
+		for j in 20:
+			var ray:=X.rotated(Z,TAU*j/20.+s*.036)
+			b.beam(face+ray*.295,face+ray.rotated(Z,.048)*.337,.057,.029,EDGE)
+	b.pipe(axle-Z*.114,axle+Z*.114,.05,RUST,8)
+	if stage<3:return
+	# Gravity feed, protected sight glass, two straps and a return
+	# down the inboard side into the steel tray.
+	var foot:=Vector3(.249,.046,-.959)
+	for dx:float in [-.098,.098]:
+		var leg:=foot+X*dx
+		b.beam(leg-Z*.119,Vector3(leg.x,leg.y,-.4781),.077,.061,IRON)
+		b.beam(leg+Z*.241,leg+Y*.227,.039,.037,GUIDE)
+	b.pipe(foot,foot+Y*.067,.184,IRON,18)
+	var top:=foot+Y*.836
+	b.pipe(foot+Y*.066,top,.158,GUIDE.lightened(.175),20)
+	b.pipe(top,top+Y*.102,.157,STEEL,20,.074)
+	b.pipe(top+Y*.096,top+Y*.148,.077,BRASS,12)
+	for h:float in [.16,.701]:
+		var p:=foot+Y*h
+		b.pipe(p,p+Y*.056,.169,IRON,18)
+		b.pipe(p+Y*.015,p+Y*.034,.172,HEMP,18)
+		b.pipe(p,p+X*.184,.026,BRASS,9)
+	b.pipe(foot+Y*.16+X*.184,foot+Y*.705+X*.184,.019,EDGE,10)
+	_run(b,[foot+Y*.315,foot+Z*.211+Y*.315,foot+Z*.211],.024,RUBBER)
 
 static func _shield(b,full:bool):
 	# The second cowl brackets the outboard ends of the twin axle.
@@ -192,23 +197,36 @@ static func _mill(b,stage:int,path:int):
 		b.beam(nose+X*.034-Z*.127,nose+X*.051-Z*.127-Y*.247,.142,.022,Color("844659"))
 
 static func _measure(b,stage:int,path:int):
-	var heel:=Vector3(.825,.146,.142)
-	b.block(heel-Y*.07,Vector3(.312,.142,.334),.031,IRON)
-	b.beam(heel-X*.281-Y*.062,heel-Y*.062,.13,.09,STEEL)
-	Stock.flask(b,heel,.344,.147,Color("68786b"))
-	for i in 5:
-		var stroke:=heel+Z*.146+Y*(.086+i*.044)
-		b.beam(stroke-X*.042,stroke+X*(.053 if i%2 else .016),.012,.011,EDGE)
+	# The measuring can sits on its own raised weighing stool.
+	var heel:=Vector3(.853,.157,.153)
+	b.block(heel-Y*.076,Vector3(.337,.142,.354),.031,IRON)
+	b.beam(heel-X*.308-Y*.068,heel-Y*.068,.13,.09,STEEL)
+	var base:=heel+Y*.189
+	for side:float in BOTH:
+		var leg:=heel+X*.116*side
+		b.beam(leg-Y*.021,leg+Y*.197,.082,.069,GUIDE)
+	b.pipe(base-Y*.014,base+Y*.018,.205,LEAD,18)
+	Stock.flask(b,base,.495,.18,Color("798a77"))
+	for i in 7:
+		var stroke:=base+Z*.182+Y*(.123+i*.043)
+		b.beam(stroke-X*.057,stroke+X*(.061 if i%2 else .022),.012,.02,EDGE)
+	for side:float in BOTH:
+		var ear:=base+X*.165*side+Y*.341
+		_run(b,[ear,ear+X*.065*side,ear+X*.065*side-Y*.116,ear-Y*.116],.017,STEEL)
 	if stage>=3:
-		var toe:=heel-Z*.312-Y*.077
-		b.beam(toe-X*.257,toe+X*.095,.215,.107,GUIDE)
-		var top:=toe+Y*.683
-		b.pipe(toe,top,.056,BRASS,16)
-		b.pipe(toe+Y*.071,top-Y*.158,.086,LEAD,16)
-		_run(b,[heel+Y*.42,heel+Y*.527,top],.035,STEEL)
-		for i in 5:
-			var scale:=toe+Y*(i*.055+.173)+Z*.083
-			b.beam(scale-X*.034,scale+X*.036,.021,.016,HEMP)
+		var toe:=heel-Z*.35-Y*.082
+		b.beam(toe-X*.257,toe+X*.103,.226,.126,GUIDE)
+		var top:=toe+Y*1.357
+		b.pipe(toe,top,.067,BRASS,16)
+		b.pipe(toe+Y*.071,top-Y*.138,.099,LEAD,16)
+		# Curved dip neck drops into the cap, clear of the can handles.
+		var elbow:=top+Z*.112
+		var lid:=base+Y*.605
+		_run(b,[top-Y*.017,elbow+Y*.108,elbow+Z*.136+Y*.108,top+Z*.35,lid],.052,STEEL)
+		b.pipe(lid,lid+Y*.086,.079,BRASS,12)
+		for i in 6:
+			var scale:=toe+Y*(i*.103+.192)+X*.096
+			b.beam(scale-Z*.064,scale+Z*.064,.024,.017,HEMP)
 	if path==0:
 		for i in 2:
 			var p:=heel+Z*(-.278+i*.145)
@@ -272,39 +290,51 @@ static func _balance(b,stage:int,path:int):
 		b.pipe(end-Y*.466-X*.061,end-Y*.466+X*.063,.095,STEEL,12)
 
 static func _mooring(b,stage:int,path:int):
-	# A heavy mooring line lives in a rope tub at the quay edge.
-	var foot:=Vector3(.831,.12,.067)
-	b.beam(foot-X*.347,foot+X*.151,.355,.148,IRON)
-	var peg:=foot+Y*.072
-	b.pipe(peg,peg+Y*.29,.057,STEEL,16)
-	for j in 6:
-		var p:=peg+Y*(j*.039)
-		b.pipe(p,p+Y*.036,.139+.015*sin(j),HEMP.darkened(.052*(j%3)),16)
-	_run(b,[peg+Y*.222+Z*.091,peg+Z*.161+Y*.157,peg+Z*.173-Y*.022],.019,HEMP)
+	# The shore team racks its heavy hawser vertically. Two feet
+	# cradle the eye and a short tie secures the free end.
+	var foot:=Vector3(.845,.118,.111)
+	b.beam(foot-X*.391,foot+X*.144,.34,.154,IRON)
+	var centre:=foot+X*.116+Y*.358
+	for side:float in BOTH:
+		var toe:=foot+X*.106*side
+		b.beam(toe,centre+X*.199*side-Y*.153,.086,.067,GUIDE)
+	for j in 5:
+		var p:=centre-Z*(.13-.054*j)
+		var old:=p+Y*.237
+		for i in 18:
+			var eye:=p+Y.rotated(Z,(i+1)*TAU/18.)*.237
+			b.pipe(old,eye,.0295,HEMP.darkened(.071*(j%3)),6)
+			old=eye
+	for side:float in BOTH:
+		var strap:=centre+Y*.237*side
+		b.block(strap,Vector3(.059,.079,.31),.01,GUIDE)
+	_run(b,[centre+X*.237+Z*.081,centre+X*.221+Z*.179,foot+Z*.18+X*.135],.023,HEMP)
 	if stage>=3:
-		var pin:=foot-Z*.242
-		b.beam(pin,foot,.225,.129,STEEL)
-		for d:float in [-.087,.087]:
-			var post:=pin+X*d
-			b.pipe(post,post+Y*.554,.067,LEAD,14)
-			b.pipe(post+Y*.54,post+Y*.589,.087,BRASS,14)
-			for j in 3:
-				var wrap:=post+Y*(.331+.031*j)
-				b.pipe(wrap,wrap+Y*.029,.074,HEMP,16)
+		for i in 2:
+			var pin:=foot-Z*(.254+i*.231)
+			b.beam(pin,foot,.175,.129,STEEL)
+			b.beam(pin-X*.238,pin+X*.088,.17,.115,IRON)
+			b.pipe(pin,pin+Y*.909,.091,LEAD,14)
+			b.pipe(pin+Y*.801,pin+Y*.885,.101,GUIDE,14)
+			b.pipe(pin+Y*.893,pin+Y*.956,.112,BRASS,14)
+			if i==0:
+				for j in 3:
+					var wrap:=pin+Y*(.598+.049*j)
+					b.pipe(wrap,wrap+Y*.046,.104,HEMP,16)
 	if path==0:
-		var shank:=foot+Z*.043+Y*.313
-		b.pipe(shank,shank+Y*.466,.082,GUIDE,14)
-		var head:=shank+Y*.452
+		var shank:=foot-Z*.254+Y*.898
+		b.pipe(shank,shank+Y*.352,.082,GUIDE,14)
+		var head:=shank+Y*.327
 		b.pipe(head-Z*.281,head+Z*.257,.077,STEEL,14)
 		for s:float in BOTH:
 			var end:=head+Z*.25*s
 			b.pipe(end,end+Z*.061*s,.112,LEAD,14)
-		_run(b,[foot-Z*.23+Y*.494,head-Z*.234,head-Z*.165+Y*.081],.033,HEMP)
+		_run(b,[foot-Z*.485+Y*.932,head-Z*.234,head-Z*.165+Y*.081],.033,HEMP)
 	elif path==1:
-		var hub:=foot+Y*.574
+		var hub:=foot+Y*.871
 		for s:float in BOTH:
 			var trunnion:=hub+Z*.174*s
-			b.beam(trunnion-Y*.546,trunnion,.044,.042,GUIDE)
+			b.beam(trunnion-Y*.847,trunnion,.05,.047,GUIDE)
 		Stock.roll(b,hub,.183,HEMP)
 
 static func _relay(b,stage:int,path:int):
@@ -380,9 +410,44 @@ static func _chiller(b,stage:int,path:int):
 			b.pipe(neck,neck+Y*.195,.085,LEAD,14,.135)
 			b.pipe(neck+Y*.194,neck+Y*.199,.113,RUBBER,14)
 	elif path==1:
+		# A second, free-breathing radiator rises above the header
+		# tank. Pressure lines pull down on the two end plates.
 		for d:float in [-.221,.224]:
 			var line:=base+Z*d
-			b.pipe(line+Y*.915,line+Y*1.454,.064,LEAD,14)
-		for j in 6:
-			var fin:=base+Y*(1.016+j*.083)
-			b.block(fin,Vector3(.357,.043,.568),.018,STEEL if j%3 else BLUE)
+			b.pipe(line+Y*.915,line+Y*1.761,.061,LEAD,14)
+			b.pipe(line+Y*1.062,line+Y*1.141,.082,BRASS,12)
+			b.pipe(line+Y*1.702,line+Y*1.791,.078,BRASS,12)
+		for j in 7:
+			var fin:=base+Y*(1.137+j*.094)
+			b.block(fin,Vector3(.412,.049,.647),.023,STEEL if j%3 else BLUE)
+			b.beam(fin-X*.211-Z*.269,fin-X*.211+Z*.269,.03,.043,HEMP)
+		b.beam(base+Y*1.704-Z*.31,base+Y*1.704+Z*.314,.396,.073,BLUE)
+
+static func _capstan_drive(b,stage:int):
+	# A sprung shear behind the cutter keeps the cut end from
+	# unravelling. Two broad, open jaws continue the existing frame.
+	var pin:=Vector3(.959,.818,.156)
+	var tool:=pin+Y*.479+X*.159
+	for side:float in BOTH:
+		var shoulder:=tool+X*.058*side
+		var jaw:=tool+Y*.292+X*.217*side
+		b.beam(shoulder-Y*.103,jaw,.11,.092,IRON)
+		b.beam(jaw,jaw-X*.151*side+Y*.117,.121,.061,EDGE)
+		b.beam(shoulder+Y*.029,shoulder+X*.106*side+Y*.19,.126,.083,Color("b8703e"))
+	b.pipe(tool-Z*.083,tool+Z*.089,.122,STEEL,12)
+	b.pipe(tool+Z*.082,tool+Z*.127,.056,BRASS,8)
+	b.beam(pin-Z*.089,tool-Z*.089,.082,.062,IRON)
+	if stage<3:return
+	# A larger reduction wheel outside the original crank keeps
+	# the operator off the line under tension.
+	var hub:=Vector3(-1.094,.909,.424)
+	b.pipe(Vector3(-.967,.909,.263),hub,.063,IRON,12)
+	b.pipe(hub-Z*.039,hub+Z*.076,.078,STEEL,12)
+	for i in 8:
+		var ray:=X.rotated(Z,i*TAU/8.)
+		var point:=hub+ray*.328
+		b.beam(hub,point,.045,.067,STEEL)
+		for j in 3:
+			var next:=hub+ray.rotated(Z,(j+1)*TAU/24.)*.328
+			b.pipe(point,next,.041,HEMP,8)
+			point=next
