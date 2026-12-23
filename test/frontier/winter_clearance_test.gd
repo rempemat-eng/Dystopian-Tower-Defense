@@ -55,10 +55,13 @@ class Port extends "res://src/regional/dock/scenery.gd":
 		_lift(b)
 		_lighter(b)
 		_derrick(b)
-		_working_lane(b,m)
+		_working_lane(b)
 		_receiving(b)
 		_fittings(b,m)
 		_apron(b)
+		_rescue(b)
+		_yard_stock(b,_hose_stores)
+		_yard_stock(b,preload("res://src/regional/workyards.gd").dock)
 
 class Snow extends "res://src/regional/thaw/scenery.gd":
 	var b:=Survey.new()
@@ -68,10 +71,13 @@ class Snow extends "res://src/regional/thaw/scenery.gd":
 		_terrain(b)
 		_road(b,m)
 		_access(b,m)
+		_rounds(b)
 		_heating(b)
 		_stores(b)
 		_return(b)
 		for n in 2:_pool(b,n)
+		_windbreak(b)
+		_yard_stock(b,preload("res://src/regional/workyards.gd").thaw)
 
 func check(ok:bool,why:String):
 	checks+=1

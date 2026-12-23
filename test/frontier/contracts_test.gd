@@ -58,7 +58,13 @@ class Regional extends Desk:
 			machine.working=true
 			machine.valve=1.5
 		port.say("Salvaged    +18 scrap")
-		check(port.pending_order().contains("Strongest" if site=="dock" else "Boiler"),"Interruption stays legible during salvage")
+		if site=="dock":
+			check(port.pending_order().contains("Checkweigher"),"After the brake is spent, show the crew counter during salvage")
+			g.rules.last_call=0
+			check(port.pending_order().contains("Press "+port.board.key_label("tool")) and port.pending_order().contains("twelve plates"),"An unused brake offers the tool and states the cost of delay")
+			g.rules.last_call=g.wave
+		else:
+			check(port.pending_order().contains("Boiler") and port.pending_order().contains("1.5 s"),"Boiler countdown stays legible during salvage")
 		if site=="dock":g.rules.occupant=-1
 		g.enemies.erase(machine)
 		check(port.pending_order().is_empty(),"Release the strip when the machine leaves")

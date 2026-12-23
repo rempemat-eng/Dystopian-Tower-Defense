@@ -1,5 +1,15 @@
 extends SceneTree
 const Order=preload("res://test/frontier/return/order.gd")
+
+# The archived Scale house demonstration buys two Ratchets before it
+# funds a first rifle. Heavy cabs now get through both of them. Keep
+# the paid block and west-bank Line gang, but give the east bank a
+# clear shot at the tractor as it arrives and a second at the bend.
+const SCALE_HOUSE:=[
+	["block",3],["gang",1],["sight",6],[1,0],[2,1],[2,1],
+	[4,0],[1,0],[4,0],["sight",9],[5,0],[5,0],[3,1],[3,1]]
+
+
 func _initialize():
 	var options:=OS.get_cmdline_user_args()
 	var detail:="--inspect" in options
@@ -11,6 +21,7 @@ func _initialize():
 			for site in ["mill","canal"]:
 				if options and not (str(branch)+str(mode)) in options:continue
 				var order=Order.new(site,mode,branch)
+				if site=="canal" and branch==1:order.left=SCALE_HOUSE.duplicate(true)
 				var g=order.g
 				var rows:=[]
 				for wave in 4:

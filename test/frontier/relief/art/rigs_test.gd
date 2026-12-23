@@ -1,4 +1,5 @@
 extends SceneTree
+const Dock=preload("res://src/regional/dock/definition.gd")
 const W=preload("res://src/regional/relief/works.gd")
 var works:=W.new()
 var checks:=0
@@ -57,7 +58,12 @@ func catalogue():
 				var label:=String(model.name)
 				check(limits.position.y>-.001 and limits.position.y<.001,label+" ground contact")
 				if job in W.ROAD:
-					check(is_equal_approx(limits.size.x,W.ROAD[job]),label+" dispatch length")
+					# Ice runner was enlarged at Play. Verify the scaled hull
+					# and the road separation used for live queues.
+					var expected:float=W.ROAD[job]*(1.13 if job=="sled" else 1.)
+					var allowed:=Dock.Game._span({"type":job,"length":W.ROAD[job]})
+					check(is_equal_approx(limits.size.x,expected),label+" fitted length")
+					check(limits.size.x<=allowed+.001,label+" fits its traffic envelope")
 					check(limits.size.z<.94,label+" lane gauge")
 				else:
 					check(limits.size.z<1.35 and limits.size.x<1.58,label+" footprint")
@@ -83,7 +89,9 @@ func catalogue():
 func moving():
 	var host:=Node3D.new()
 	root.add_child(host)
-	var g:={"towers":[],"enemies":[],"map":{"road":[Vector2(2,0)],"lower":[]}}
+	# A real site supplies the district finish and all three road
+	# fields used to aim a mooring eye, even on a two-road map.
+	var g:={"towers":[],"enemies":[],"map":Dock.make().map}
 	for i in 3:
 		g.towers.append({"id":i+1,"type":W.POSTS[i],"level":1,"branch":-1,"x":0.,"z":.3*i,"rate":1.,"cooldown":0.})
 		g.enemies.append({"id":i+1,"type":W.ROAD.keys()[i],"x":i*1.2,"z":.3*i,"angle":.19,"height":.33 if i==2 else 0.,"hp":45,"max_hp":75,"distance":0.})

@@ -17,7 +17,11 @@ class Reader extends Desk:
 		var g:Game=port.g
 		var pages:Dictionary=port.entries()
 		if site=="dock":check(("Unavailable" in pages["Spillway"])==g.challenge,"Ferry flood instruction follows the contract")
-		if site=="mill":check(("wash" in pages["Covered dray"])!=g.challenge,"No wash prompt for a dray on Dry shift")
+		if site=="mill":
+			# The guide now teaches a lamp or close cover in every contract.
+			var dray:String=pages["Covered dray"]
+			check("Night watch" in dray and "4 m" in dray and "reveal" in dray,"Both ways to reveal a dray")
+			check("wash" not in dray.to_lower() and "spillway" not in dray.to_lower(),"No obsolete wash prompt")
 		if port.relief:pages.merge(port.Relief.CARDS[site])
 		elif port.back:pages.merge(port.Duty.CARDS[site])
 		check(pages.size()<=14,"Guide rows clear the objective and controls")
