@@ -2,10 +2,9 @@ extends SceneTree
 ## Optional long test. Pass a stop and mode after -- to isolate one trace.
 ## Play every challenge at 2x in the live scene. Reload from disk between
 ## waves and compare to an uninterrupted 1x simulation of the same orders.
+const Orders = preload("res://test/legacy_orders.gd")
 const Game = preload("res://src/game.gd")
 const Profile = preload("res://src/profile.gd")
-const Driver = preload("res://test/defense.gd")
-const PLANS = [Driver.PLANS.Air, Driver.QUARRY.Latch, Driver.SALT.Ballast, Driver.COAST.Cable]
 const FRAME := .125
 var app
 var path := "user://fast_%d.json" % Time.get_ticks_usec()
@@ -37,8 +36,8 @@ func snapshot(game: Game) -> Dictionary:
 
 func replay(stop: int, mode: int):
 	var label := "%s / %s" % [Profile.stop_name(stop), Game.MODES[mode]]
-	var base := Driver.new(PLANS[stop], true)
-	var fast := Driver.new(PLANS[stop], true)
+	var base := Orders.challenge(stop)
+	var fast := Orders.challenge(stop)
 	base.g = Game.new(stop, mode, 0, {}, true)
 	app.new_run(false, [stop, mode, 0, true])
 	var results := []

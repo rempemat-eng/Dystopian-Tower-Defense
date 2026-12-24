@@ -1,7 +1,7 @@
 extends SceneTree
 ## A full run per restriction, with inputs routed through the normal rules.
+const Orders=preload("res://test/legacy_orders.gd")
 const G=preload("res://src/game.gd")
-const D=preload("res://test/defense.gd")
 var failed:=0
 var checks:=0
 
@@ -14,11 +14,13 @@ func check(ok:bool,label:String):
 func _initialize():
 	quit(1)
 	var args:=OS.get_cmdline_user_args()
-	var plans:=[D.PLANS.Air,D.QUARRY.Latch,D.SALT.Ballast,D.COAST.Cable]
 	for i in 4:
 		if args and int(args[0])!=i:continue
-		var d:=D.new(plans[i],true)
+		var d:=Orders.challenge(i)
 		d.g=G.new(i,1,0,{},true)
+		if i==2:
+			check(d.g.rules.closed==d.g.map.sites[1] and not d.g.legal_site(d.g.map.sites[1],"repeater"),"Pad 02 closed at issue")
+			check(d.g.legal_site(d.g.map.sites[2],"mortar"),"Pad 03 remains available")
 		d.run()
 		var g:=d.g
 		print("TRIAL ",JSON.stringify([i,g.phase,g.water,g.scrap,g.pickups,d.logs]))

@@ -7,9 +7,12 @@ extends SceneTree
 const Game:=preload("res://src/game.gd")
 const Driver:=preload("res://test/defense.gd")
 const Profile:=preload("res://src/profile.gd")
-const NAMES:=Driver.OT_NAMES
-const PLANS:=[Driver.PLANS.Glass,Driver.QUARRY.Prism,Driver.SALT.Press,Driver.COAST.Beacon]
-const EXTENSIONS:=Driver.OT_EXTENSIONS
+const Orders:=preload("res://test/legacy_orders.gd")
+const PLANS:=[Driver.PLANS.Glass,Driver.QUARRY.Prism,Orders.CLOSED,Driver.COAST.Beacon]
+const GATE_SIGHT:="m2 v1 u2 u2 u1 r3 v3 u3 r4 v4 u4 x5 v5 u5 f1 u6 u6"
+# The return pair occupies pad 07. Move the extra Ratchet to pad 02,
+# which is open in Overtime. Drought keeps the original extension.
+const RETURN_EXTENSION:="r1 v7 u7 f8 u8 u8 m9 u9 u9 f10 v10 u10 x7 u11 u11"
 # If the first refit list is full, bring up reserves at the remaining
 # surveyed positions. Salt has no spare pads after the last refit.
 const BACKUP:=[[16,15,12,13,11,8],[15,0,12,7,8],[],[10,11,3,12]]
@@ -138,7 +141,10 @@ func play(d:Driver,speed:int)->Dictionary:
 	return row
 
 func replay(stop:int,mode:int,last:int,path:String):
-	label="%s / %s / %s"%[Profile.stop_name(stop),Game.MODES[mode],NAMES[stop]]
+	var dry_exchange:=stop==2 and mode==2
+	var name:String=Driver.OT_NAMES[stop]
+	if stop==2:name="Gate sight" if dry_exchange else "Return pair"
+	label="%s / %s / %s"%[Profile.stop_name(stop),Game.MODES[mode],name]
 	var profile:=Profile.new(path)
 	var regular:=Game.new(stop,mode)
 	# Only seed access. No score, money, towers or checkpoint from this
@@ -146,10 +152,17 @@ func replay(stop:int,mode:int,last:int,path:String):
 	regular.phase="won"
 	if not check(profile.finish(regular),"regular clear unlocks shift"):return
 	var stars:=profile.total_stars()
-	var d:=Driver.new(PLANS[stop],true)
+	var d:=Orders.pilot(PLANS[stop])
+	if dry_exchange:
+		# Long sight on pad 02 covers both sides of the Rail jack's rush.
+		# Focus the Ratchets and save the repair money for its warning.
+		d.orders=GATE_SIGHT.split(" ",false)
+		d.final_anchors=true
+		d.use_repairs=false
 	d.g=Game.new(stop,mode,0,{},false,true)
 	check(d.g.overtime and not d.g.stand_down(),"No score on a fresh shift")
 	for n in range(1,last+1):
+		if dry_exchange:d.use_spills=n==10
 		var g:=d.g
 		var row:=g.dispatch().duplicate(true)
 		if not check(g.wave==n and g.phase=="build","Build before %d"%n):return
@@ -169,12 +182,16 @@ func replay(stop:int,mode:int,last:int,path:String):
 			check(profile.overtime_best(stop,mode)==n-1,"Bank only through wave %d"%(n-1))
 			check(resumed.dispatch()==row and snapshot(resumed)==snapshot(g),"Restore crew, reserve and next convoy for %d"%n)
 			if n==11:
-				d.orders.append_array(EXTENSIONS[stop].split(" ",false))
+				var extra:String=RETURN_EXTENSION if stop==2 and not dry_exchange else Driver.OT_EXTENSIONS[stop]
+				d.orders.append_array(extra.split(" ",false))
 				# Continue the original in parallel for one full generated
 				# train. This catches hidden state omitted by the checkpoint.
-				twin=Driver.new(PLANS[stop],true)
+				twin=Orders.pilot(PLANS[stop])
 				twin.g=g
 				twin.orders=d.orders.duplicate()
+				twin.final_anchors=d.final_anchors
+				twin.use_repairs=d.use_repairs
+				twin.use_spills=d.use_spills
 				twin.signed_out=true
 				twin.elapsed=d.elapsed
 				twin.births=d.births.duplicate()
