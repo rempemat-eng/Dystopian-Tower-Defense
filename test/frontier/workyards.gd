@@ -8,7 +8,11 @@ const Dock=preload("res://src/regional/dock/definition.gd")
 func _initialize():
 	var failed:=false
 	var samples:=4
-	for run in [[Yard.thaw,Thaw.SITES,[Thaw.ROAD]],[Yard.mill,Mill.SITES,[Mill.RETURN,Mill.FREIGHT]],[Yard.canal,Canal.PLOTS,[Canal.EXIT,Canal.APPROACH]],[Yard.dock,Dock.PLOTS,[Dock.TRESTLE,Dock.QUAY,Dock.OUT]]]:
+	for run in [
+		[Yard.thaw,Thaw.SITES,[Thaw.ROAD],Thaw],
+		[Yard.mill,Mill.SITES,[Mill.RETURN,Mill.FREIGHT],Mill],
+		[Yard.canal,Canal.PLOTS,[Canal.EXIT,Canal.APPROACH],Canal],
+		[Yard.dock,Dock.PLOTS,[Dock.TRESTLE,Dock.QUAY,Dock.OUT],Dock]]:
 		var b:=Yard.B.new()
 		run[0].call(b)
 		var lane:=INF
@@ -36,7 +40,9 @@ func _initialize():
 		# Draw as individual loads exactly as a live map does. Registered
 		# plots must keep their neighbours. A custom placement in the same
 		# footprint moves the load away until the player sells that crew.
-		var site:=preload("res://src/regional/site.gd").new({"lower":[],"road":run[2][0]})
+		# Junction fillets read the third road and the dressing reads the
+		# district. Use the same complete definition as the live yard.
+		var site:=preload("res://src/regional/site.gd").new(run[3].make().map)
 		site._yard_stock(Yard.B.new(),run[0])
 		var registered:=[]
 		for p in run[1]:registered.append({"x":p.x,"z":p.y})
@@ -53,5 +59,5 @@ func _initialize():
 			if not slot[0].visible:failed=true
 			samples+=3
 		site.free()
-	print(samples," checks, ",int(failed)," failed")
+	print("Working yards: ",samples," checks, ",int(failed)," failed")
 	quit(int(failed))
