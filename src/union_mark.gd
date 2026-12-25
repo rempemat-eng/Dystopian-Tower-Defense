@@ -116,7 +116,8 @@ static func foundation(b,job:String,_level:int):
 		if dept==0:
 			b.block(Vector3((width-.091)*s,.067,0),Vector3(.055,.027,depth*.39),.007,colour)
 
-static func badge(b,job:String,level:int):
+# The casting identifies the crew only. The adjacent stage tab tracks purchases.
+static func badge(b,job:String,_level:int):
 	var centre:=SHIELD
 	# Bolted tongue from the bedding to the foot of the shield.
 	b.block(Vector3(centre.x,.021,.68),Vector3(.295,.041,.59),.01,IRON)
@@ -125,9 +126,6 @@ static func badge(b,job:String,level:int):
 	for line:Vector3 in bars(job):
 		var p:=SHIELD_FACE+Vector3.RIGHT*(line.x+.5*line.z-3.5)*.026+UP*(3.-line.y)*.024
 		b.beam(p-UP*.012,p+UP*.012,.026*line.z,.006,CHALK)
-	for i in level:
-		var p:=SHIELD_FACE+Vector3.RIGHT*(-.186+.031*i)
-		b.beam(p-UP*.071,p+UP*.071,.021,.006,CHALK)
 
 # Training stripes sit below the glyph. Never count these as shift tiers.
 static func training(b,count:int):

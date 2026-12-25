@@ -36,11 +36,11 @@ CARDS = {
         ("R1", "Cold return", "The right refit keeps the return assembly beside the fan."),
         ("R2", "Radiator bank", "An outboard bank of fins widens the machine on its own braced frame.")]),
     "standpipe": ("Standpipe", "road", [
-        ("I", "Water cannon", "Lower swivel, fixed controls and a single long monitor nozzle."),
-        ("II", "Gauge manifold", "The paired gauges compare inlet pressure with delivery pressure."),
-        ("III", "Charge pump", "A finned booster and drive wheel mount beside the intake."),
-        ("L3", "Return main", "A pressure vessel feeds a long, braced tip for the second surge."),
-        ("R3", "Washdown", "A bronze screen filters the return. The fan shoe spreads the wash.")]),
+        ("I", "Water cannon", "One nozzle on the same low swivel, with the controls in reach."),
+        ("II", "Gauge manifold", "Two pressure gauges sit in a protective frame on the right."),
+        ("III", "Charge pump", "The pump extends to the left, with a spoked flywheel at the front."),
+        ("L3", "Return main", "Twin stays brace the longer barrel for the return surge."),
+        ("R3", "Washdown", "A flared shoe spreads one outlet into a wide, flat sheet of water.")]),
 }
 
 
@@ -78,7 +78,7 @@ def sheet(index, job, before, after, out):
     label(1200, 77, "DESIGN STUDY   /   UNISSUED" if proposal else "CREW EQUIPMENT   /   COMPARISON", 22, LIGHT)
     label(1705, 65, f"{index:02}", 69, accent, True)
     pen.line((40, 118, 1800, 118), fill=LINE, width=2)
-    prior = "68ec38ad" if job in ("comb", "standpipe") else "1b492540"
+    prior = "90dbb9bf   /   STUDY" if proposal else "68ec38ad" if job == "comb" else "1b492540"
     label(40, 146, f"01     BEFORE     /     {prior}", 24, LIGHT, True)
     label(932, 146, "02     PROPOSAL ONLY     /     NOT IN PLAY" if proposal else "02     AFTER     /     WORKING MODEL", 24, accent, True)
     for i, (tag, part, note) in enumerate(rows):
@@ -130,12 +130,15 @@ def main():
         if args.jobs and job not in args.jobs:
             continue
         sheet(i, job, args.before, args.after, args.output)
-        if job in ("comb", "standpipe"):
+        if job == "comb":
             continue
         stages = [row[0] for row in CARDS[job][2]]
-        for a, b in zip(stages, stages[1:]):
-            if a == "III":
-                continue
+        pairs = list(zip(stages, stages[1:]))
+        if job == "standpipe":
+            pairs.insert(-1, ("III", "R3"))
+        else:
+            pairs = [(a, b) for a, b in pairs if a != "III"]
+        for a, b in pairs:
             nums = [silhouette(d, job, (a, b), v) for v in ("100", "165") for d in (args.before, args.after)]
             print(f"{job} {a} to {b}", *(f"{n:.1f}" for n in nums), flush=True)
 

@@ -418,9 +418,6 @@ func _cradle():
 	for s:float in SIDE:
 		b.pipe(badge+Vector3(-.008,.075*s,.018),badge+Vector3(-.008,.046*s,.018),.039,CHALK)
 		b.pipe(badge+Vector3(-.088,0,.018),badge+Vector3(.038,.076*s,.018),.012,CHALK)
-	for i in refit+1:
-		var mark:=badge+Vector3(.092-.027*i,-.069,.017)
-		b.pipe(mark,mark+.124*Y,.007,CHALK)
 	# Welded bulwark plates, bolt heads, coaming and a lowered entry
 	# between the plates. Keep the gunner visible above the planked floor.
 	for d:float in SIDE:

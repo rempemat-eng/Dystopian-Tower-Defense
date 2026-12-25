@@ -1,0 +1,793 @@
+Crew,Comparison,First,Second,Play 100% outline difference (%),Below 5%
+Bore gun,Other,I,III,0.000,Yes
+Bore gun,Purchase,I,II,0.000,Yes
+Bore gun,Purchase,II,III,0.000,Yes
+Checkweigher,Purchase,R1,R2,0.000,Yes
+Gun nest,Purchase,R2,R3,0.000,Yes
+Mooring post,Purchase,R1,R2,0.000,Yes
+Wrecking ball,Purchase,I,II,0.000,Yes
+Stand scale,Purchase,R1,R2,0.022,Yes
+Stand scale,Purchase,L1,L2,0.045,Yes
+Checkweigher,Purchase,L1,L2,0.073,Yes
+Long sight,Purchase,R1,R2,0.157,Yes
+Quay runner,Purchase,R1,R2,0.297,Yes
+Quay runner,Purchase,L1,L2,0.332,Yes
+Road comb,Branches,L1,R1,0.347,Yes
+Checkweigher,Other,R1,R3,0.374,Yes
+Checkweigher,Purchase,R2,R3,0.374,Yes
+Wrecking ball,Other,I,III,0.446,Yes
+Wrecking ball,Purchase,II,III,0.446,Yes
+Blade crew,Purchase,R1,R2,0.490,Yes
+Rag picker,Purchase,II,III,0.585,Yes
+Bore gun,Purchase,R1,R2,0.679,Yes
+Night watch,Purchase,R1,R2,0.727,Yes
+Rag picker,Purchase,L1,L2,0.765,Yes
+Bore gun,Purchase,L1,L2,0.940,Yes
+Rag picker,Purchase,R2,R3,0.986,Yes
+Long sight,Purchase,III,R1,1.017,Yes
+Long sight,Branches,L1,R1,1.087,Yes
+Long sight,Other,L1,R2,1.138,Yes
+Long sight,Other,III,R2,1.172,Yes
+Gun nest,Purchase,L2,L3,1.207,Yes
+Road comb,Purchase,R2,R3,1.427,Yes
+Blade crew,Purchase,L2,L3,1.542,Yes
+Road comb,Purchase,L2,L3,1.592,Yes
+Road comb,Purchase,III,L1,1.631,Yes
+Rag picker,Purchase,R1,R2,1.919,Yes
+Road comb,Purchase,III,R1,1.975,Yes
+Mooring post,Purchase,L1,L2,2.070,Yes
+Long sight,Purchase,III,L1,2.090,Yes
+Checkweigher,Purchase,L2,L3,2.104,Yes
+Stovepipe,Purchase,L1,L2,2.165,Yes
+Wrecking ball,Purchase,L1,L2,2.171,Yes
+Stovepipe,Purchase,L2,L3,2.174,Yes
+Stovepipe,Purchase,III,L1,2.176,Yes
+Checkweigher,Other,L1,L3,2.176,Yes
+Bore gun,Purchase,R2,R3,2.270,Yes
+Blade crew,Purchase,L1,L2,2.274,Yes
+Checkweigher,Purchase,II,III,2.382,Yes
+Quay runner,Purchase,L2,L3,2.408,Yes
+Quay runner,Other,L1,L3,2.732,Yes
+Road comb,Branches,L2,R2,2.770,Yes
+Night watch,Purchase,L1,L2,2.841,Yes
+Rag picker,Other,R1,R3,2.898,Yes
+Bore gun,Other,R1,R3,2.934,Yes
+Road comb,Branches,L3,R3,2.959,Yes
+Long sight,Purchase,L1,L2,2.963,Yes
+Wrecking ball,Purchase,L2,L3,3.008,Yes
+Ratchet,Branches,L1,R1,3.097,Yes
+Condenser,Purchase,L1,L2,3.191,Yes
+Ratchet,Purchase,I,II,3.504,Yes
+Wrecking ball,Purchase,III,L1,3.533,Yes
+Line gang,Purchase,R1,R2,3.626,Yes
+Stand scale,Purchase,L2,L3,3.700,Yes
+Stand scale,Other,L1,L3,3.743,Yes
+Condenser,Purchase,L2,L3,3.744,Yes
+Road comb,Other,L2,R3,3.764,Yes
+Blade crew,Other,L1,L3,3.781,Yes
+Long sight,Purchase,R2,R3,3.819,Yes
+Long sight,Other,R1,R3,3.822,Yes
+Blade crew,Purchase,R2,R3,3.882,Yes
+Line gang,Purchase,III,R1,3.883,Yes
+Wrecking ball,Other,I,L1,3.963,Yes
+Wrecking ball,Other,II,L1,3.963,Yes
+Condenser,Purchase,II,III,4.008,Yes
+Long sight,Other,L2,R1,4.018,Yes
+Long sight,Branches,L2,R2,4.064,Yes
+Long sight,Purchase,I,II,4.119,Yes
+Long sight,Other,L1,R3,4.196,Yes
+Long sight,Other,III,R3,4.201,Yes
+Stovepipe,Purchase,III,R1,4.258,Yes
+Night watch,Purchase,II,III,4.267,Yes
+Stovepipe,Other,III,L2,4.293,Yes
+Stovepipe,Other,L1,L3,4.294,Yes
+Gritter,Purchase,R2,R3,4.297,Yes
+Road comb,Other,L3,R2,4.306,Yes
+Long sight,Purchase,II,III,4.334,Yes
+Blade crew,Other,R1,R3,4.353,Yes
+Line gang,Purchase,L1,L2,4.509,Yes
+Stovepipe,Branches,L1,R1,4.653,Yes
+Line gang,Purchase,R2,R3,4.655,Yes
+Condenser,Purchase,R2,R3,4.684,Yes
+Wrecking ball,Purchase,R1,R2,4.968,Yes
+Long sight,Other,III,L2,4.982,Yes
+Checkweigher,Purchase,I,II,5.061,No
+Pitch pot,Purchase,R2,R3,5.102,No
+Wrecking ball,Other,L1,L3,5.114,No
+Mooring post,Purchase,II,III,5.144,No
+Gun nest,Purchase,L1,L2,5.159,No
+Tow hook,Purchase,R1,R2,5.171,No
+Condenser,Purchase,I,II,5.224,No
+Pitch pot,Purchase,I,II,5.306,No
+Gun nest,Other,R1,R3,5.306,No
+Gun nest,Purchase,R1,R2,5.306,No
+Mooring post,Purchase,L2,L3,5.313,No
+Long sight,Other,II,R1,5.321,No
+Long sight,Other,II,R2,5.469,No
+Stovepipe,Purchase,R2,R3,5.473,No
+Gritter,Purchase,L1,L2,5.521,No
+Rag picker,Purchase,I,II,5.565,No
+Wrecking ball,Other,III,L2,5.627,No
+Wrecking ball,Purchase,R2,R3,5.660,No
+Quay runner,Purchase,R2,R3,5.685,No
+Gritter,Purchase,R1,R2,5.728,No
+Stand scale,Purchase,II,III,5.736,No
+Quay runner,Other,R1,R3,5.965,No
+Gritter,Purchase,L2,L3,5.970,No
+Wrecking ball,Other,I,L2,6.048,No
+Wrecking ball,Other,II,L2,6.048,No
+Rag picker,Other,I,III,6.117,No
+Stovepipe,Other,III,L3,6.137,No
+Gun nest,Purchase,III,R1,6.152,No
+Quay runner,Purchase,II,III,6.182,No
+Quay runner,Purchase,III,L1,6.228,No
+Standpipe,Purchase,L1,L2,6.244,No
+Gun nest,Purchase,II,III,6.246,No
+Gun nest,Purchase,I,II,6.268,No
+Gun nest,Other,L1,L3,6.322,No
+Long sight,Other,II,L1,6.347,No
+Cloudburst,Purchase,III,L1,6.391,No
+Quay runner,Other,III,L2,6.526,No
+Tow hook,Purchase,L1,L2,6.564,No
+Stovepipe,Other,L2,R1,6.649,No
+Stovepipe,Purchase,I,II,6.704,No
+Cloudburst,Purchase,L2,L3,6.823,No
+Condenser,Other,L1,L3,6.823,No
+Long sight,Other,L2,R3,6.955,No
+Bore gun,Purchase,L2,L3,7.023,No
+Ratchet,Purchase,III,L1,7.025,No
+Gun nest,Purchase,III,L1,7.138,No
+Rag picker,Purchase,L2,L3,7.201,No
+Mooring post,Other,L1,L3,7.285,No
+Checkweigher,Other,I,III,7.322,No
+Line gang,Other,III,R2,7.367,No
+Bore gun,Other,I,R1,7.381,No
+Bore gun,Other,II,R1,7.381,No
+Bore gun,Purchase,III,R1,7.381,No
+Condenser,Purchase,R1,R2,7.400,No
+Cloudburst,Purchase,I,II,7.487,No
+Bottle rack,Purchase,R2,R3,7.512,No
+Ratchet,Purchase,L2,L3,7.516,No
+Stand scale,Purchase,R2,R3,7.576,No
+Stand scale,Other,R1,R3,7.597,No
+Quay runner,Purchase,I,II,7.786,No
+Ratchet,Purchase,III,R1,7.812,No
+Road comb,Purchase,II,III,7.832,No
+Stovepipe,Purchase,R1,R2,7.848,No
+Blade crew,Purchase,II,III,7.856,No
+Stand scale,Purchase,I,II,7.885,No
+Bore gun,Other,L1,L3,7.896,No
+Bottle rack,Purchase,III,L1,7.897,No
+Rag picker,Other,L1,L3,7.913,No
+Bottle rack,Purchase,I,II,7.974,No
+Bore gun,Other,I,R2,8.007,No
+Bore gun,Other,II,R2,8.007,No
+Bore gun,Other,III,R2,8.007,No
+Line gang,Purchase,III,L1,8.024,No
+Line gang,Other,R1,R3,8.119,No
+Long sight,Other,I,III,8.274,No
+Night watch,Purchase,III,L1,8.309,No
+Long sight,Other,II,R3,8.378,No
+Stovepipe,Other,L3,R1,8.389,No
+Wrecking ball,Other,III,L3,8.466,No
+Condenser,Purchase,III,R1,8.491,No
+Pitch pot,Purchase,II,III,8.501,No
+Night watch,Branches,L1,R1,8.536,No
+Line gang,Purchase,L2,L3,8.541,No
+Quay runner,Other,III,L3,8.688,No
+Tow hook,Purchase,R2,R3,8.779,No
+Standpipe,Purchase,R1,R2,8.823,No
+Wrecking ball,Other,I,L3,8.874,No
+Wrecking ball,Other,II,L3,8.874,No
+Standpipe,Purchase,R2,R3,8.915,No
+Pitch pot,Purchase,III,L1,8.926,No
+Quay runner,Purchase,III,R1,8.942,No
+Condenser,Other,I,III,9.023,No
+Night watch,Purchase,R2,R3,9.050,No
+Mooring post,Other,R1,R3,9.091,No
+Mooring post,Purchase,R2,R3,9.091,No
+Long sight,Other,II,L2,9.114,No
+Night watch,Other,L1,R2,9.188,No
+Quay runner,Other,III,R2,9.212,No
+Long sight,Other,I,R1,9.233,No
+Blade crew,Purchase,III,R1,9.275,No
+Long sight,Other,I,R2,9.375,No
+Road comb,Other,II,L1,9.416,No
+Blade crew,Other,III,R2,9.484,No
+Standpipe,Purchase,I,II,9.647,No
+Cloudburst,Purchase,III,R1,9.654,No
+Ratchet,Purchase,R2,R3,9.669,No
+Night watch,Other,R1,R3,9.722,No
+Road comb,Other,II,R1,9.760,No
+Gritter,Other,R1,R3,9.847,No
+Pitch pot,Branches,L1,R1,9.851,No
+Ratchet,Purchase,II,III,9.898,No
+Tow hook,Purchase,L2,L3,10.004,No
+Gun nest,Other,II,R1,10.011,No
+Bore gun,Other,I,R3,10.087,No
+Bore gun,Other,II,R3,10.087,No
+Bore gun,Other,III,R3,10.087,No
+Blade crew,Purchase,I,II,10.159,No
+Line gang,Purchase,I,II,10.184,No
+Long sight,Other,I,L1,10.217,No
+Road comb,Purchase,I,II,10.247,No
+Line gang,Branches,L1,R1,10.293,No
+Gritter,Purchase,I,II,10.318,No
+Wrecking ball,Other,R1,R3,10.347,No
+Cloudburst,Purchase,R1,R2,10.513,No
+Night watch,Purchase,I,II,10.544,No
+Tow hook,Purchase,III,L1,10.577,No
+Night watch,Purchase,L2,L3,10.598,No
+Bottle rack,Purchase,L1,L2,10.605,No
+Night watch,Branches,L2,R2,10.637,No
+Night watch,Other,L2,R1,10.638,No
+Ratchet,Purchase,R1,R2,10.687,No
+Bore gun,Other,I,L1,10.876,No
+Bore gun,Other,II,L1,10.876,No
+Bore gun,Purchase,III,L1,10.876,No
+Night watch,Other,III,L2,10.896,No
+Bottle rack,Branches,L1,R1,10.931,No
+Mooring post,Purchase,I,II,10.965,No
+Line gang,Purchase,II,III,10.985,No
+Gun nest,Other,III,R2,11.080,No
+Gun nest,Other,III,R3,11.080,No
+Blade crew,Other,L1,R3,11.121,No
+Gritter,Other,L1,L3,11.232,No
+Line gang,Other,L3,R2,11.252,No
+Night watch,Branches,L3,R3,11.285,No
+Cloudburst,Purchase,L1,L2,11.324,No
+Line gang,Other,III,R3,11.362,No
+Standpipe,Purchase,L2,L3,11.623,No
+Line gang,Branches,L2,R2,11.633,No
+Bore gun,Other,I,L2,11.639,No
+Bore gun,Other,II,L2,11.639,No
+Bore gun,Other,III,L2,11.639,No
+Cloudburst,Branches,L1,R1,11.679,No
+Condenser,Other,R1,R3,11.737,No
+Stovepipe,Other,III,R2,11.773,No
+Gun nest,Other,III,L2,11.928,No
+Ratchet,Purchase,L1,L2,12.031,No
+Stovepipe,Other,L1,R2,12.048,No
+Gun nest,Other,I,III,12.123,No
+Rag picker,Purchase,III,L1,12.141,No
+Condenser,Other,II,R1,12.159,No
+Line gang,Other,III,L2,12.171,No
+Long sight,Other,I,R3,12.174,No
+Night watch,Other,II,L1,12.251,No
+Quay runner,Other,II,L1,12.275,No
+Pitch pot,Purchase,R1,R2,12.327,No
+Gun nest,Other,III,L3,12.334,No
+Bottle rack,Purchase,II,III,12.344,No
+Blade crew,Other,III,R3,12.495,No
+Gun nest,Branches,L1,R1,12.534,No
+Quay runner,Other,II,L2,12.555,No
+Night watch,Purchase,III,R1,12.571,No
+Standpipe,Purchase,III,L1,12.609,No
+Rag picker,Other,II,L1,12.655,No
+Line gang,Other,L1,L3,12.804,No
+Rag picker,Other,III,L2,12.813,No
+Tow hook,Purchase,I,II,12.821,No
+Long sight,Other,I,L2,12.869,No
+Bore gun,Other,L2,R3,12.916,No
+Gun nest,Other,II,L1,12.938,No
+Stovepipe,Other,R1,R3,12.983,No
+Blade crew,Other,L2,R3,12.991,No
+Ratchet,Other,I,III,13.055,No
+Stand scale,Other,L2,R1,13.062,No
+Stand scale,Branches,L1,R1,13.065,No
+Stand scale,Branches,L2,R2,13.080,No
+Stand scale,Purchase,III,L1,13.081,No
+Stand scale,Other,L1,R2,13.083,No
+Stand scale,Other,III,L2,13.120,No
+Stand scale,Other,I,III,13.169,No
+Night watch,Other,L1,L3,13.191,No
+Night watch,Other,III,R2,13.202,No
+Line gang,Other,L1,R2,13.318,No
+Rag picker,Other,II,L2,13.323,No
+Pitch pot,Other,I,III,13.356,No
+Ratchet,Other,L1,R2,13.362,No
+Quay runner,Branches,L1,R1,13.430,No
+Quay runner,Other,I,III,13.487,No
+Tow hook,Branches,L1,R1,13.503,No
+Stovepipe,Other,L1,R3,13.514,No
+Line gang,Branches,L3,R3,13.521,No
+Cloudburst,Purchase,II,III,13.559,No
+Stand scale,Other,L3,R1,13.598,No
+Stand scale,Other,L3,R2,13.616,No
+Tow hook,Other,R1,R3,13.648,No
+Bore gun,Other,L1,R3,13.675,No
+Rag picker,Purchase,III,R1,13.676,No
+Pitch pot,Branches,L2,R2,13.681,No
+Quay runner,Other,L1,R2,13.683,No
+Quay runner,Other,L2,R1,13.683,No
+Gun nest,Branches,L2,R2,13.702,No
+Gun nest,Other,L2,R3,13.702,No
+Stovepipe,Branches,L2,R2,13.749,No
+Pitch pot,Purchase,III,R1,13.767,No
+Night watch,Other,L1,R3,13.771,No
+Standpipe,Purchase,III,R1,13.805,No
+Blade crew,Purchase,III,L1,13.809,No
+Line gang,Other,L3,R1,13.810,No
+Bore gun,Other,L2,R1,13.895,No
+Tow hook,Purchase,II,III,13.929,No
+Quay runner,Branches,L2,R2,13.934,No
+Gun nest,Branches,L3,R3,14.018,No
+Gun nest,Other,L3,R2,14.018,No
+Gritter,Branches,L1,R1,14.040,No
+Stovepipe,Purchase,II,III,14.085,No
+Road comb,Purchase,L1,L2,14.172,No
+Rag picker,Other,II,R1,14.181,No
+Line gang,Other,L2,R1,14.220,No
+Road comb,Purchase,R1,R2,14.236,No
+Blade crew,Branches,L3,R3,14.278,No
+Line gang,Other,III,L3,14.319,No
+Night watch,Other,I,III,14.361,No
+Quay runner,Other,III,R3,14.371,No
+Bottle rack,Purchase,III,R1,14.392,No
+Stand scale,Purchase,III,R1,14.418,No
+Bore gun,Branches,L2,R2,14.431,No
+Stand scale,Other,III,R2,14.437,No
+Line gang,Other,II,R1,14.443,No
+Road comb,Other,L2,R1,14.470,No
+Road comb,Other,L1,R2,14.491,No
+Ratchet,Other,L2,R1,14.537,No
+Stand scale,Other,L1,R3,14.539,No
+Stovepipe,Other,III,R3,14.566,No
+Stand scale,Other,L2,R3,14.573,No
+Quay runner,Other,II,R1,14.575,No
+Quay runner,Other,II,L3,14.577,No
+Stovepipe,Branches,L3,R3,14.581,No
+Bore gun,Branches,L1,R1,14.662,No
+Blade crew,Other,L1,R2,14.669,No
+Pitch pot,Other,L3,R2,14.685,No
+Night watch,Other,L3,R2,14.714,No
+Night watch,Other,II,L2,14.727,No
+Night watch,Other,L3,R1,14.729,No
+Pitch pot,Purchase,L1,L2,14.736,No
+Bottle rack,Purchase,R1,R2,14.760,No
+Gun nest,Other,II,R2,14.786,No
+Gun nest,Other,II,R3,14.786,No
+Quay runner,Other,II,R2,14.829,No
+Mooring post,Other,III,R2,14.843,No
+Mooring post,Purchase,III,R1,14.843,No
+Condenser,Purchase,III,L1,14.869,No
+Standpipe,Purchase,II,III,14.874,No
+Night watch,Other,L2,R3,15.047,No
+Blade crew,Branches,L1,R1,15.108,No
+Condenser,Branches,L1,R1,15.130,No
+Stovepipe,Other,L2,R3,15.147,No
+Rag picker,Other,III,R3,15.192,No
+Bore gun,Other,L1,R2,15.193,No
+Stovepipe,Other,L3,R2,15.237,No
+Condenser,Other,III,R2,15.262,No
+Line gang,Other,L2,R3,15.274,No
+Rag picker,Other,III,R2,15.332,No
+Road comb,Other,L1,R3,15.388,No
+Road comb,Other,III,L2,15.449,No
+Tow hook,Other,L1,R2,15.460,No
+Stand scale,Branches,L3,R3,15.470,No
+Mooring post,Purchase,III,L1,15.490,No
+Road comb,Other,R1,R3,15.502,No
+Stand scale,Other,III,L3,15.518,No
+Quay runner,Other,L3,R1,15.519,No
+Mooring post,Other,I,III,15.544,No
+Road comb,Other,L1,L3,15.577,No
+Mooring post,Branches,L1,R1,15.579,No
+Mooring post,Other,L1,R2,15.579,No
+Gun nest,Other,I,R1,15.652,No
+Pitch pot,Branches,L3,R3,15.669,No
+Rag picker,Other,II,R3,15.688,No
+Quay runner,Other,L3,R2,15.760,No
+Road comb,Other,III,R2,15.765,No
+Blade crew,Other,III,L2,15.769,No
+Gritter,Purchase,II,III,15.769,No
+Tow hook,Purchase,III,R1,15.789,No
+Wrecking ball,Purchase,III,R1,15.811,No
+Rag picker,Other,II,R2,15.827,No
+Road comb,Other,L3,R1,15.871,No
+Mooring post,Branches,L2,R2,15.918,No
+Mooring post,Other,L2,R1,15.918,No
+Stovepipe,Other,II,L1,15.954,No
+Gritter,Branches,L2,R2,15.988,No
+Road comb,Other,III,L3,16.020,No
+Tow hook,Other,L1,L3,16.071,No
+Pitch pot,Other,L2,R3,16.125,No
+Gun nest,Other,L1,R2,16.138,No
+Gun nest,Other,L1,R3,16.138,No
+Road comb,Other,III,R3,16.150,No
+Wrecking ball,Other,I,R1,16.214,No
+Wrecking ball,Other,II,R1,16.214,No
+Gritter,Other,L3,R2,16.267,No
+Wrecking ball,Other,L3,R1,16.299,No
+Gritter,Purchase,III,R1,16.311,No
+Night watch,Other,II,R1,16.330,No
+Ratchet,Other,II,L1,16.365,No
+Wrecking ball,Branches,L1,R1,16.397,No
+Tow hook,Other,III,L2,16.440,No
+Wrecking ball,Other,L2,R1,16.458,No
+Tow hook,Other,L1,R3,16.463,No
+Blade crew,Other,II,R1,16.481,No
+Checkweigher,Other,L1,R3,16.488,No
+Blade crew,Branches,L2,R2,16.530,No
+Checkweigher,Other,L2,R3,16.545,No
+Checkweigher,Branches,L3,R3,16.630,No
+Blade crew,Other,II,R2,16.663,No
+Ratchet,Branches,L2,R2,16.716,No
+Checkweigher,Branches,L1,R1,16.735,No
+Checkweigher,Other,L1,R2,16.735,No
+Pitch pot,Other,II,L1,16.742,No
+Condenser,Other,I,R1,16.747,No
+Checkweigher,Branches,L2,R2,16.791,No
+Checkweigher,Other,L2,R1,16.791,No
+Pitch pot,Purchase,L2,L3,16.818,No
+Gun nest,Other,L2,R1,16.844,No
+Bottle rack,Other,L2,R1,16.889,No
+Rag picker,Branches,L1,R1,16.922,No
+Night watch,Other,II,R2,16.934,No
+Line gang,Other,L1,R3,16.941,No
+Pitch pot,Other,R1,R3,16.952,No
+Blade crew,Other,L2,R1,16.959,No
+Checkweigher,Other,L3,R1,16.967,No
+Checkweigher,Other,L3,R2,16.967,No
+Mooring post,Other,L3,R1,16.980,No
+Mooring post,Other,L3,R2,16.980,No
+Cloudburst,Other,III,L2,16.986,No
+Ratchet,Other,II,R1,17.059,No
+Standpipe,Other,R1,R3,17.064,No
+Blade crew,Other,III,L3,17.067,No
+Checkweigher,Purchase,III,L1,17.100,No
+Gun nest,Other,L3,R1,17.150,No
+Checkweigher,Other,III,L2,17.161,No
+Blade crew,Other,I,III,17.216,No
+Mooring post,Other,III,L2,17.239,No
+Standpipe,Other,L1,L3,17.262,No
+Road comb,Other,I,III,17.276,No
+Mooring post,Other,L1,R3,17.372,No
+Cloudburst,Other,L3,R2,17.416,No
+Gun nest,Other,II,L2,17.429,No
+Cloudburst,Other,L1,L3,17.442,No
+Cloudburst,Other,L3,R1,17.449,No
+Rag picker,Other,L2,R1,17.500,No
+Rag picker,Other,I,L1,17.516,No
+Line gang,Other,II,R2,17.545,No
+Ratchet,Other,III,R2,17.555,No
+Condenser,Other,III,L2,17.585,No
+Bottle rack,Other,III,L2,17.598,No
+Bore gun,Other,I,L3,17.607,No
+Bore gun,Other,II,L3,17.607,No
+Bore gun,Other,III,L3,17.607,No
+Ratchet,Other,L3,R1,17.660,No
+Condenser,Other,L2,R1,17.727,No
+Stovepipe,Other,II,R1,17.743,No
+Blade crew,Other,L3,R2,17.764,No
+Stovepipe,Other,II,L2,17.773,No
+Gun nest,Other,II,L3,17.810,No
+Ratchet,Other,III,L2,17.848,No
+Gritter,Other,L1,R2,17.859,No
+Condenser,Branches,L2,R2,17.919,No
+Wrecking ball,Other,L3,R2,17.961,No
+Mooring post,Branches,L3,R3,17.974,No
+Condenser,Other,L3,R1,17.976,No
+Standpipe,Other,III,L2,18.038,No
+Stand scale,Other,II,L1,18.068,No
+Stand scale,Other,II,L2,18.105,No
+Line gang,Other,II,L1,18.128,No
+Rag picker,Other,I,L2,18.147,No
+Condenser,Other,L3,R2,18.155,No
+Wrecking ball,Branches,L2,R2,18.175,No
+Stand scale,Other,III,R3,18.182,No
+Blade crew,Other,L3,R1,18.187,No
+Wrecking ball,Other,III,R2,18.237,No
+Rag picker,Other,L3,R1,18.244,No
+Cloudburst,Other,L1,R2,18.251,No
+Gritter,Branches,L3,R3,18.270,No
+Condenser,Other,II,L1,18.281,No
+Wrecking ball,Other,L1,R2,18.317,No
+Rag picker,Branches,L2,R2,18.334,No
+Bore gun,Branches,L3,R3,18.395,No
+Gun nest,Other,I,L1,18.395,No
+Rag picker,Other,L1,R2,18.397,No
+Standpipe,Branches,L1,R1,18.405,No
+Gritter,Purchase,III,L1,18.493,No
+Quay runner,Other,L1,R3,18.520,No
+Gritter,Other,L2,R1,18.521,No
+Night watch,Other,III,L3,18.571,No
+Rag picker,Other,III,L3,18.591,No
+Gritter,Other,L2,R3,18.600,No
+Wrecking ball,Other,I,R2,18.625,No
+Wrecking ball,Other,II,R2,18.625,No
+Condenser,Other,II,R2,18.659,No
+Tow hook,Other,L2,R1,18.675,No
+Checkweigher,Other,III,L3,18.726,No
+Quay runner,Other,L2,R3,18.745,No
+Cloudburst,Purchase,R2,R3,18.779,No
+Road comb,Other,I,L1,18.804,No
+Mooring post,Other,III,R3,18.829,No
+Mooring post,Other,L2,R3,18.883,No
+Checkweigher,Other,III,R3,18.890,No
+Ratchet,Other,L1,L3,18.908,No
+Gritter,Other,L3,R1,18.923,No
+Rag picker,Other,I,R1,18.956,No
+Rag picker,Other,L3,R2,19.037,No
+Rag picker,Other,II,L3,19.067,No
+Rag picker,Other,L2,R3,19.071,No
+Checkweigher,Other,II,L1,19.077,No
+Cloudburst,Other,II,L1,19.092,No
+Cloudburst,Other,L2,R1,19.093,No
+Cloudburst,Other,III,R2,19.120,No
+Rag picker,Other,L1,R3,19.136,No
+Checkweigher,Other,II,L2,19.136,No
+Road comb,Other,I,R1,19.147,No
+Checkweigher,Other,III,R2,19.157,No
+Checkweigher,Purchase,III,R1,19.157,No
+Bottle rack,Purchase,L2,L3,19.212,No
+Ratchet,Branches,L3,R3,19.228,No
+Condenser,Other,III,R3,19.231,No
+Mooring post,Other,II,R1,19.284,No
+Mooring post,Other,II,R2,19.284,No
+Bottle rack,Other,II,L1,19.316,No
+Rag picker,Branches,L3,R3,19.316,No
+Stand scale,Other,II,R1,19.326,No
+Bottle rack,Other,I,III,19.333,No
+Ratchet,Other,I,L1,19.344,No
+Stand scale,Other,II,R2,19.344,No
+Stovepipe,Other,II,L3,19.358,No
+Cloudburst,Branches,L3,R3,19.364,No
+Night watch,Other,III,R3,19.389,No
+Blade crew,Other,II,R3,19.415,No
+Quay runner,Other,I,L1,19.421,No
+Ratchet,Other,L3,R2,19.431,No
+Cloudburst,Branches,L2,R2,19.446,No
+Bore gun,Other,L3,R1,19.471,No
+Ratchet,Other,R1,R3,19.522,No
+Long sight,Other,L1,L3,19.593,No
+Quay runner,Other,II,R3,19.668,No
+Quay runner,Other,I,L2,19.678,No
+Pitch pot,Other,L3,R1,19.732,No
+Mooring post,Other,II,L1,19.837,No
+Stovepipe,Other,I,III,19.844,No
+Bore gun,Other,L3,R2,19.939,No
+Ratchet,Other,I,R1,20.008,No
+Cloudburst,Other,I,III,20.031,No
+Line gang,Other,I,III,20.050,No
+Gun nest,Other,I,R2,20.127,No
+Gun nest,Other,I,R3,20.127,No
+Tow hook,Other,III,R2,20.136,No
+Condenser,Other,III,L3,20.275,No
+Tow hook,Branches,L2,R2,20.336,No
+Pitch pot,Other,L1,L3,20.357,No
+Stand scale,Other,II,L3,20.365,No
+Quay runner,Branches,L3,R3,20.374,No
+Rag picker,Other,I,R3,20.380,No
+Long sight,Other,L3,R2,20.398,No
+Long sight,Other,L3,R1,20.451,No
+Gritter,Other,L1,R3,20.471,No
+Rag picker,Other,I,R2,20.512,No
+Bottle rack,Other,L3,R1,20.537,No
+Blade crew,Other,II,L1,20.580,No
+Ratchet,Other,III,L3,20.605,No
+Mooring post,Other,III,L3,20.618,No
+Checkweigher,Other,II,L3,20.669,No
+Pitch pot,Other,L1,R2,20.763,No
+Condenser,Other,L1,R2,20.771,No
+Checkweigher,Other,II,R3,20.868,No
+Condenser,Other,II,L2,20.888,No
+Ratchet,Other,L1,R3,21.063,No
+Long sight,Branches,L3,R3,21.099,No
+Line gang,Other,II,R3,21.101,No
+Gritter,Other,III,R2,21.104,No
+Checkweigher,Other,II,R1,21.137,No
+Checkweigher,Other,II,R2,21.137,No
+Pitch pot,Other,II,R1,21.146,No
+Long sight,Other,III,L3,21.147,No
+Tow hook,Other,L2,R3,21.185,No
+Pitch pot,Other,I,L1,21.205,No
+Quay runner,Other,I,R1,21.231,No
+Condenser,Other,L2,R3,21.365,No
+Standpipe,Other,III,R2,21.372,No
+Quay runner,Other,I,R2,21.464,No
+Mooring post,Other,II,L2,21.496,No
+Condenser,Branches,L3,R3,21.532,No
+Quay runner,Other,I,L3,21.535,No
+Long sight,Purchase,L2,L3,21.542,No
+Night watch,Other,I,L1,21.577,No
+Stovepipe,Other,I,L1,21.588,No
+Pitch pot,Other,III,L2,21.715,No
+Standpipe,Other,L2,R1,21.729,No
+Wrecking ball,Branches,L3,R3,21.745,No
+Line gang,Other,II,L2,21.819,No
+Bottle rack,Other,R1,R3,21.857,No
+Tow hook,Other,L3,R1,21.911,No
+Bottle rack,Other,L1,L3,21.931,No
+Cloudburst,Other,II,R1,21.955,No
+Ratchet,Other,L2,R3,22.022,No
+Night watch,Other,II,L3,22.106,No
+Road comb,Other,II,L2,22.140,No
+Cloudburst,Other,III,L3,22.140,No
+Pitch pot,Other,L2,R1,22.241,No
+Bottle rack,Branches,L2,R2,22.305,No
+Tow hook,Other,III,L3,22.346,No
+Blade crew,Other,II,L2,22.386,No
+Wrecking ball,Other,L2,R3,22.400,No
+Road comb,Other,II,R2,22.455,No
+Condenser,Other,II,R3,22.469,No
+Condenser,Other,I,L1,22.550,No
+Wrecking ball,Other,III,R3,22.572,No
+Wrecking ball,Other,L1,R3,22.575,No
+Tow hook,Other,III,R3,22.598,No
+Gun nest,Other,I,L2,22.605,No
+Gritter,Other,III,R3,22.629,No
+Road comb,Other,II,L3,22.653,No
+Road comb,Other,II,R3,22.795,No
+Night watch,Other,II,R3,22.874,No
+Stand scale,Other,II,R3,22.875,No
+Condenser,Other,I,R2,22.908,No
+Bottle rack,Other,L3,R2,22.923,No
+Wrecking ball,Other,I,R3,22.939,No
+Wrecking ball,Other,II,R3,22.939,No
+Gun nest,Other,I,L3,22.961,No
+Gritter,Other,III,L2,22.989,No
+Tow hook,Other,II,L1,23.051,No
+Mooring post,Other,II,R3,23.052,No
+Standpipe,Other,I,III,23.086,No
+Line gang,Other,I,R1,23.158,No
+Checkweigher,Other,I,L1,23.178,No
+Checkweigher,Other,I,L2,23.235,No
+Stovepipe,Other,I,R1,23.258,No
+Stovepipe,Other,I,L2,23.285,No
+Pitch pot,Other,L1,R3,23.331,No
+Condenser,Other,II,L3,23.470,No
+Rag picker,Other,I,L3,23.571,No
+Blade crew,Other,II,L3,23.582,No
+Ratchet,Other,III,R3,23.622,No
+Tow hook,Branches,L3,R3,23.716,No
+Bottle rack,Other,L1,R2,23.726,No
+Line gang,Other,II,L3,23.731,No
+Night watch,Other,I,L2,23.790,No
+Pitch pot,Other,III,R2,23.984,No
+Condenser,Other,L1,R3,24.098,No
+Stovepipe,Other,II,R2,24.199,No
+Cloudburst,Other,L2,R3,24.384,No
+Gritter,Other,I,III,24.460,No
+Tow hook,Other,L3,R2,24.498,No
+Stand scale,Other,I,L1,24.530,No
+Stand scale,Other,I,L2,24.564,No
+Checkweigher,Other,I,L3,24.699,No
+Mooring post,Other,II,L3,24.701,No
+Stovepipe,Other,I,L3,24.764,No
+Long sight,Other,II,L3,24.827,No
+Tow hook,Other,I,III,24.965,No
+Checkweigher,Other,I,R3,24.973,No
+Condenser,Other,I,L2,25.021,No
+Bottle rack,Other,II,R1,25.023,No
+Standpipe,Other,L1,R2,25.035,No
+Blade crew,Other,I,R1,25.066,No
+Cloudburst,Other,I,L1,25.154,No
+Blade crew,Other,I,R2,25.217,No
+Night watch,Other,I,R1,25.222,No
+Checkweigher,Other,I,R1,25.243,No
+Checkweigher,Other,I,R2,25.243,No
+Pitch pot,Other,I,R1,25.359,No
+Standpipe,Other,L3,R1,25.546,No
+Gritter,Other,III,L3,25.644,No
+Standpipe,Other,II,L1,25.687,No
+Stand scale,Other,I,R1,25.688,No
+Stand scale,Other,I,R2,25.704,No
+Night watch,Other,I,R2,25.762,No
+Bottle rack,Other,I,L1,25.781,No
+Ratchet,Other,II,R2,25.824,No
+Quay runner,Other,I,R3,25.927,No
+Line gang,Other,I,R2,25.944,No
+Pitch pot,Other,III,L3,26.006,No
+Ratchet,Other,II,L2,26.088,No
+Standpipe,Other,III,L3,26.366,No
+Standpipe,Other,L1,R3,26.461,No
+Line gang,Other,I,L1,26.465,No
+Condenser,Other,I,R3,26.519,No
+Stovepipe,Other,II,R3,26.600,No
+Pitch pot,Other,III,R3,26.639,No
+Stand scale,Other,I,L3,26.646,No
+Standpipe,Other,II,R1,26.707,No
+Standpipe,Branches,L3,R3,26.947,No
+Bottle rack,Other,III,R2,26.971,No
+Bottle rack,Other,L2,R3,27.110,No
+Standpipe,Other,III,R3,27.183,No
+Condenser,Other,I,L3,27.468,No
+Tow hook,Other,II,R1,27.547,No
+Bottle rack,Other,III,L3,27.636,No
+Standpipe,Branches,L2,R2,27.652,No
+Blade crew,Other,I,R3,27.661,No
+Cloudburst,Other,R1,R3,27.756,No
+Bottle rack,Other,II,L2,27.811,No
+Cloudburst,Other,I,R1,27.826,No
+Tow hook,Other,II,L2,28.096,No
+Long sight,Other,I,L3,28.173,No
+Bottle rack,Branches,L3,R3,28.174,No
+Cloudburst,Other,II,L2,28.249,No
+Mooring post,Other,I,R1,28.263,No
+Mooring post,Other,I,R2,28.263,No
+Pitch pot,Other,II,L2,28.408,No
+Ratchet,Other,I,R2,28.462,No
+Ratchet,Other,II,L3,28.579,No
+Mooring post,Other,I,L1,28.626,No
+Bottle rack,Other,L1,R3,28.635,No
+Blade crew,Other,I,L1,28.648,No
+Ratchet,Other,I,L2,28.716,No
+Stand scale,Other,I,R3,28.956,No
+Line gang,Other,I,R3,29.137,No
+Stovepipe,Other,I,R2,29.281,No
+Standpipe,Other,L2,R3,29.296,No
+Gritter,Other,II,R1,29.508,No
+Bottle rack,Other,III,R3,29.668,No
+Line gang,Other,I,L2,29.781,No
+Mooring post,Other,I,L2,30.103,No
+Cloudburst,Other,II,R2,30.132,No
+Road comb,Other,I,L2,30.209,No
+Blade crew,Other,I,L2,30.270,No
+Standpipe,Other,II,L2,30.304,No
+Cloudburst,Other,L1,R3,30.416,No
+Night watch,Other,I,L3,30.469,No
+Pitch pot,Other,II,R2,30.471,No
+Road comb,Other,I,R2,30.521,No
+Road comb,Other,I,L3,30.651,No
+Road comb,Other,I,R3,30.809,No
+Standpipe,Other,L3,R2,30.849,No
+Bottle rack,Other,I,R1,31.043,No
+Night watch,Other,I,R3,31.117,No
+Ratchet,Other,I,L3,31.122,No
+Tow hook,Other,II,R2,31.286,No
+Blade crew,Other,I,L3,31.345,No
+Ratchet,Other,II,R3,31.347,No
+Gritter,Other,II,L1,31.359,No
+Line gang,Other,I,L3,31.498,No
+Stovepipe,Other,I,R3,31.520,No
+Mooring post,Other,I,R3,31.591,No
+Pitch pot,Other,I,L2,32.230,No
+Pitch pot,Other,II,L3,32.301,No
+Cloudburst,Other,II,L3,32.739,No
+Standpipe,Other,I,L1,32.907,No
+Pitch pot,Other,II,R3,32.930,No
+Tow hook,Other,I,L1,32.933,No
+Mooring post,Other,I,L3,32.957,No
+Standpipe,Other,II,R2,33.142,No
+Tow hook,Other,II,L3,33.296,No
+Tow hook,Other,II,R3,33.412,No
+Gritter,Other,II,R2,33.545,No
+Bottle rack,Other,I,L2,33.594,No
+Cloudburst,Other,I,L2,33.625,No
+Ratchet,Other,I,R3,33.811,No
+Standpipe,Other,I,R1,33.831,No
+Cloudburst,Other,III,R3,33.921,No
+Pitch pot,Other,I,R2,34.175,No
+Gritter,Other,II,R3,34.830,No
+Gritter,Other,II,L2,35.145,No
+Cloudburst,Other,I,R2,35.388,No
+Pitch pot,Other,I,L3,35.895,No
+Bottle rack,Other,II,R2,36.040,No
+Pitch pot,Other,I,R3,36.523,No
+Bottle rack,Other,II,L3,36.763,No
+Gritter,Other,I,R1,36.781,No
+Tow hook,Other,I,R1,36.862,No
+Standpipe,Other,I,L2,37.076,No
+Tow hook,Other,I,L2,37.330,No
+Gritter,Other,II,L3,37.381,No
+Standpipe,Other,II,L3,37.546,No
+Cloudburst,Other,I,L3,37.798,No
+Standpipe,Other,II,R3,38.150,No
+Gritter,Other,I,L1,38.450,No
+Bottle rack,Other,II,R3,38.697,No
+Standpipe,Other,I,R2,39.640,No
+Tow hook,Other,I,R2,40.121,No
+Gritter,Other,I,R2,40.402,No
+Bottle rack,Other,I,R2,41.176,No
+Gritter,Other,I,R3,41.554,No
+Gritter,Other,I,L2,41.846,No
+Bottle rack,Other,I,L3,41.930,No
+Tow hook,Other,I,L3,41.972,No
+Tow hook,Other,I,R3,41.980,No
+Cloudburst,Other,II,R3,43.394,No
+Standpipe,Other,I,L3,43.718,No
+Bottle rack,Other,I,R3,43.810,No
+Gritter,Other,I,L3,43.850,No
+Standpipe,Other,I,R3,44.204,No
+Cloudburst,Other,I,R3,47.915,No

@@ -1,5 +1,6 @@
 extends SceneTree
 ## Native comparison plates. Run in a display with -- OUTPUT [study|-] [crew,crew...]
+## Pass -- OUTPUT all to capture all active nine-step silhouettes at Play 100%.
 ## The monitor study is confined to this private portrait renderer.
 const Study=preload("res://test/frontier/line/upgrade_proof.gd")
 const Plan=Study.Plan
@@ -22,6 +23,9 @@ func _shoot():
 	var jobs:=JOBS.keys()
 	if args.size()>2:jobs=Array(args[2].split(","))
 	var study:=args.size()>1 and args[1]=="study"
+	var survey:=args.size()>1 and args[1]=="all"
+	var manifest:={}
+	if survey:jobs=Study.Book.ISSUE.keys()
 	root.add_child(plate)
 	root.size=Vector2i(320,180)
 	root.unfocusable=true
@@ -32,18 +36,26 @@ func _shoot():
 		if job not in kit:kit.append(job)
 		if not Study.Portable.apply(g,kit):quit(2);return
 		g.line_contract=0
-		for index:int in JOBS[job]:
+		var stages:Array=range(KEYS.size()) if survey else JOBS[job]
+		if survey:manifest[job]=Study.Names["t:"+job][0]
+		for index:int in stages:
 			var t:Dictionary=g.field_stats(job,Study.STAGES[index],Study.BRANCHES[index])
 			var mount:=Node3D.new()
 			plate.add_child(mount)
 			if study and job=="standpipe":
 				Monitor.propose(mount,t.level,t.stage,t.branch)
+			elif job in Study.Portable.Siege.BASE:
+				# These integral rigs take the exact paid stage. A portrait
+				# selected by machinery level alone skips II, III, L2 and R2.
+				# Keep their live parked pose and scale. In particular,
+				# the shore trestle only aligns at multiples of 22.5°.
+				mount.add_child(plate.stock.local._plant(job,t.level,t.branch,t.stage))
 			else:
 				var post:=plate.stock.crew(mount,job,t.level,t.branch,true)
 				Kit.fit(post,job,t.stage,t.branch)
 			for part in mount.find_children("*","MeshInstance3D",true,false):
 				if part.name in ["Contact","Shadow","Underside"]:part.hide()
-			for zoom:float in [1.,1.65,0.]:
+			for zoom:float in ([1.] if survey else [1.,1.65,0.]):
 				var close:=zoom==0.
 				plate.size=Vector2i(620,520) if close else Vector2i(224,192)
 				mount.scale=Vector3.ONE
@@ -67,7 +79,7 @@ func _shoot():
 				# One long monitor, four bearings. The fixed pilot levers are
 				# driven by the same Watch cycle used for the clearance samples.
 				plate.size=Vector2i(428,386)
-				plate.camera.size=2.75
+				plate.camera.size=3.22
 				plate.camera.position=Plan.EYE*14.+Vector3.UP*.605
 				for quarter in 4:
 					var tick:int=[11,3,6,9][quarter]
@@ -84,5 +96,10 @@ func _shoot():
 					count+=1
 			mount.free()
 		print("Captured ",job)
+	if survey and failures==0:
+		var file:=FileAccess.open(dir.path_join("roster.json"),FileAccess.WRITE)
+		if not file:quit(2);return
+		file.store_string(JSON.stringify(manifest))
+		file.close()
 	print("Native survey: %d views, %d failed"%[count,failures])
 	quit(int(failures>0))

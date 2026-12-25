@@ -129,77 +129,102 @@ static func _monitor(b,branch:int):
 		b.pipe(joint+Z*.143*s,joint+Z*.171*s,.095,IRON,22)
 		b.pipe(joint+Z*.171*s,joint+Z*.183*s,.05,BRASS,8)
 	flange(b,joint+AXIS*.273,AXIS,.146)
-	var length:=1.13 if branch==0 else .936
-	b.pipe(joint+AXIS*.302,joint+AXIS*(length-.09),.119,ENAMEL,28,.064)
+	var end:=1.49 if branch==0 else .686 if branch==1 else .846
+	b.pipe(joint+AXIS*.302,joint+AXIS*end,.119,ENAMEL,28,.085 if branch==1 else .064)
 	for t:float in [0.,.145,.894,1.]:
-		var a:=joint+AXIS*lerpf(.327,length-.09,t)
-		b.pipe(a-AXIS*.016,a+AXIS*.016,lerpf(.134,.079,t),BRASS if t==0 else IRON,24)
+		var a:=joint+AXIS*lerpf(.327,end,t)
+		b.pipe(a-AXIS*.016,a+AXIS*.016,lerpf(.134,.097 if branch==1 else .079,t),BRASS if t==0 else IRON,24)
 	for i in 6:
 		var lug:=Z.rotated(AXIS,TAU*i/6)*.122
 		b.beam(joint+AXIS*.32+lug,joint+AXIS*.38+lug,.029,.033,BRASS)
-	if branch==0:
-		var lock:=joint+AXIS*.731
-		b.pipe(lock,lock+AXIS*.088,.111,IRON,18)
-		b.pipe(lock+AXIS*.018,lock+AXIS*.062,.115,BRASS,18)
+	if branch==0:_stays(b,joint)
 	if branch==1:
-		# A fan shoe spreads the one outlet into a flat wash.
-		var mouth:=joint+AXIS*length
-		b.beam(mouth-AXIS*.117,mouth+AXIS*.08,.298,.112,IRON)
-		for s:float in [-1.,1.]:
-			b.beam(mouth+Z*.139*s-AXIS*.14,mouth+Z*.139*s+AXIS*.085,.028,.136,ENAMEL)
-		b.beam(mouth+AXIS*.081,mouth+AXIS*.087,.242,.045,Color("161d1b"))
+		_fan(b,joint+AXIS*end)
 	else:
-		b.pipe(joint+AXIS*(length-.1),joint+AXIS*length,.064,EDGE,22)
-		b.pipe(joint+AXIS*length,joint+AXIS*(length+.003),.049,Color("151c1c"),22)
+		var nose:=joint+AXIS*end
+		b.pipe(nose-AXIS*.01,nose+AXIS*.09,.064,EDGE,22)
+		b.pipe(nose+AXIS*.09,nose+AXIS*.093,.049,Color("151c1c"),22)
+
+static func _stays(b,joint:Vector3):
+	# Both tension rods turn with the head. A pin at each side of
+	# the trunnion takes the load from the split collar near the tip.
+	var lock:=joint+AXIS*1.242
+	b.pipe(lock-AXIS*.058,lock+AXIS*.058,.102,IRON,22)
+	b.pipe(lock-AXIS*.031,lock+AXIS*.031,.108,BRASS,22)
+	for s:float in [-1.,1.]:
+		var eye:=joint+Z*.228*s+AXIS*.08
+		var lug:=lock+Z*.128*s-Y*.038
+		b.beam(joint+Z*.105*s,eye,.077,.064,SHADE)
+		b.beam(lock+Z*.058*s,lug,.061,.05,IRON)
+		var yoke:=joint+Z*.245*s+AXIS*.547-Y*.076
+		b.beam(joint+Z*.078*s+AXIS*.547,yoke,.038,.034,IRON)
+		b.pipe(eye,yoke,.029,EDGE,10)
+		b.pipe(yoke,lug,.029,EDGE,10)
+		b.pipe(yoke.lerp(lug,.3),yoke.lerp(lug,.61),.041,SHADE,12)
+		for pin:Vector3 in [eye,yoke,lug]:
+			b.pipe(pin-Z*.046,pin+Z*.046,.042,IRON,10)
+			b.pipe(pin+Z*s*.045,pin+Z*s*.055,.026,BRASS,6)
+
+static func _fan(b,neck:Vector3):
+	# A single flared wash shoe. A recessed slot between two folded lips
+	# runs the full width, with short webs holding the opening apart.
+	var up:=Z.cross(AXIS)
+	var tip:=neck+AXIS*.416
+	var wide:=.497
+	for s:float in [-1.,1.]:
+		var a:=neck+up*.065*s
+		var d:=tip+up*.047*s
+		var rim:=PackedVector3Array([a-Z*.073,a+Z*.073,d+Z*wide,d-Z*wide])
+		if s>0:rim.reverse()
+		b.cap(rim,ENAMEL if s>0 else RUST)
+		b.beam(d-Z*wide,d+Z*wide,.037,.042,EDGE)
+		var cheek:=neck+Z*.072*s
+		var corner:=tip+Z*wide*s
+		b.quad(cheek+up*.064*s,corner+up*.046*s,corner-up*.046*s,cheek-up*.064*s,IRON)
+		b.pipe(cheek,corner,.028,SHADE,8)
+		for fraction:float in [.36,.78]:
+			var fin:=tip+Z*(wide*fraction*s)
+			b.pipe(neck+Z*.052*s+up*.061,fin+up*.051,.015,BRASS,9)
+			b.beam(fin-up*.047,fin+up*.047,.018,.031,IRON)
+			b.pipe(fin+up*.063,fin+up*.075,.019,BRASS,6)
+	b.beam(tip-AXIS*.038,tip-AXIS*.007,wide*2.,.092,Color("191d19"))
 
 static func _auxiliaries(b,stage:int,branch:int):
 	if stage<2:return
-	# Test manifold with two live gauges, below the sweep of the nozzle.
-	var tee:=Vector3(.568,.332,.116)
-	b.beam(C+X*.23+Y*.107,tee-Y*.225,.195,.079,IRON)
-	b.pipe(tee-Y*.23,tee,.054,SHADE)
-	b.beam(tee-X*.17,tee+X*.17,.111,.075,IRON)
-	# Two isolated ports. The inner one takes pressure below the valve,
-	# the outer one reads the delivery side above it.
-	var supply:=tee-X*.121
-	var delivery:=tee+X*.121
-	b.pipe(C+Y*.305,supply,.055,CAST,14)
-	b.pipe(C+Y*.44,delivery-Z*.161,.031,BRASS,10)
-	b.pipe(delivery-Z*.161,delivery,.031,BRASS,10)
+	# A guarded gauge manifold on an outrigger. The fascia faces the
+	# operator. Its two test points sample either side of the valve.
+	var tee:=Vector3(.833,.328,-.193)
 	for side:float in [-1.,1.]:
-		var end:=tee+X*.121*side
-		var dial:=end+Y*(.188+.038*side)
-		b.pipe(end-Y*.033,end+Y*.063,.047,BRASS,8)
-		b.pipe(end,dial,.029,IRON,10)
-		b.pipe(end+Y*.049,end+Y*.081,.044,BRASS,8)
-		b.pipe(dial-Z*.041,dial+Z*.031,.107,IRON,18)
-		b.pipe(dial+Z*.023,dial+Z*.041,.098,BRASS,18)
-		b.pipe(dial+Z*.041,dial+Z*.046,.084,Color("ddcfaa"),18)
+		var rail:=tee-Y*.22+Z*.115*side
+		b.beam(rail-X*.49,rail+X*.196,.077,.093,IRON)
+		b.beam(rail-X*.174,tee+X*.079+Z*.115*side,.041,.043,SHADE)
+	b.pipe(tee-Y*.22,tee,.077,SHADE,14)
+	b.block(tee-Y*.026,Vector3(.522,.107,.27),.025,IRON)
+	b.block(tee-Y*.002,Vector3(.53,.028,.274),.006,STEEL)
+	var supply:=tee-X*.139
+	var delivery:=tee+X*.139
+	b.pipe(C+Y*.305,supply,.055,CAST,14)
+	b.pipe(C+Y*.44,delivery-Z*.111,.031,BRASS,10)
+	b.pipe(delivery-Z*.111,delivery,.031,BRASS,10)
+	for side:float in [-1.,1.]:
+		var tap:=tee+X*.139*side
+		var dial:=tap+Y*.161
+		b.pipe(tap-Y*.033,tap+Y*.063,.047,BRASS,8)
+		b.pipe(tap,dial,.029,IRON,10)
+		b.pipe(tap+Y*.049,tap+Y*.081,.044,BRASS,8)
+		b.pipe(dial-Z*.069,dial+Z*.062,.128,SHADE,22)
+		b.pipe(dial+Z*.049,dial+Z*.075,.117,BRASS,22)
+		b.pipe(dial+Z*.075,dial+Z*.081,.098,Color("ddcfaa"),22)
 		for i in 9:
 			var tick:=X.rotated(Z,4.02-i*.616)
-			b.pipe(dial+Z*.047+tick*.05,dial+Z*.047+tick*.072,.004,IRON,5)
-		b.pipe(dial+Z*.051,dial+Z*.051+X.rotated(Z,.97+side*.56)*.066,.006,RUST,6)
+			b.pipe(dial+Z*.082+tick*.065,dial+Z*.082+tick*.088,.004,IRON,5)
+		b.pipe(dial+Z*.086,dial+Z*.086+X.rotated(Z,.97+side*.56)*.079,.007,RUST,6)
+		var lug:=tee+X*.286*side
+		b.beam(lug-X*.044*side,lug+Y*.289,.045,.036,IRON)
+		b.beam(lug+Y*.289,lug-X*.052*side+Y*.336,.048,.036,IRON)
+	b.beam(tee+Y*.336-X*.245,tee+Y*.336+X*.245,.047,.041,STEEL)
 	if stage<3:return
-	# Finned charge pump on the service side. The cantilever keys into
-	# the thrust block, with the pulley outside for maintenance.
-	var motor:=Vector3(-.635,.319,.281)
-	for side:float in [-1.,1.]:
-		var foot:=motor+Z*.118*side-Y*.205
-		b.beam(foot-X*.171,foot+X*.381,.102,.074,IRON)
-		b.block(foot,Vector3(.28,.107,.097),.012,SHADE)
-	b.pipe(motor-Z*.153,motor+Z*.151,.165,CAST,20)
-	b.pipe(motor-Z*.29,motor-Z*.095,.081,SHADE,16)
-	for j in 5:
-		var rib:=motor-Z*.091+Z*.047*j
-		b.pipe(rib,rib+Z*.017,.18,STEEL,18)
-	var hub:=motor+Z*.194
-	b.pipe(motor+Z*.106,hub+Z*.06,.052,BRASS,10)
-	for j in 20:
-		var ray:=X.rotated(Z,TAU*j/20)*.171
-		b.pipe(hub+ray,hub+ray.rotated(Z,TAU/20.),.022,IRON,8)
-		if j%4==0:b.beam(hub,hub+ray,.036,.027,BRASS)
-	b.pipe(motor+X*.114,Vector3(-.37,.245,.281),.051,IRON,10)
-	b.pipe(Vector3(-.37,.245,.281),C+Y*.33-X*.15,.051,CAST,10)
+	_booster(b)
 	if stage<6:return
 	if branch==0:
 		# A surge accumulator on two saddles returns through a second hose.
@@ -218,12 +243,16 @@ static func _auxiliaries(b,stage:int,branch:int):
 			var outlet:=tank+X*.507*s
 			var elbow:=outlet+X*.09*s+Z*.107
 			b.pipe(outlet,elbow,.048,RUBBER,12)
-			b.pipe(elbow,Vector3(outlet.x,.341,-.036),.049,RUBBER,12)
-			b.pipe(Vector3(outlet.x,.341,-.036),Vector3(outlet.x,.341,.09),.057,BRASS,12)
+			# The return meets the delivery pipe. The other end joins
+			# the inlet elbow, just below the shut-off wheel.
+			var port:Vector3=C-X*.64+Y*.366 if s<0 else (C+Y*.305).lerp(supply,.66)
+			var coupling:=port.lerp(elbow,.45)
+			b.pipe(elbow,coupling,.049,RUBBER,12)
+			b.pipe(coupling,port,.057,BRASS,12)
 	else:
 		# Washdown recirculates through a cleanable bronze intake basket.
-		var basket:=Vector3(.456,.35,-.397)
-		b.beam(basket-X*.41-Y*.22,basket+X*.165-Y*.22,.222,.088,SHADE)
+		var basket:=Vector3(.404,.35,-.538)
+		b.beam(basket-X*.41-Y*.22,basket+X*.165-Y*.22,.31,.088,SHADE)
 		b.pipe(basket-Y*.194,basket+Y*.229,.14,IRON,18,.17)
 		for i in 12:
 			var v:=X.rotated(Y,TAU*i/12)
@@ -235,3 +264,36 @@ static func _auxiliaries(b,stage:int,branch:int):
 		b.pipe(basket+Y*.264,basket+Y*.298,.037,BRASS,6)
 		b.pipe(basket+Z*.101,tee,.058,CAST,14)
 		b.pipe(basket-X*.121,C+Y*.313,.069,CAST,12)
+
+static func _booster(b):
+	# Outboard charge pump on two deep channels. A flanged suction
+	# elbow at the back joins the riser, with the flywheel accessible.
+	var pump:=Vector3(-.841,.352,.212)
+	for side:float in [-1.,1.]:
+		var foot:=pump+Z*.146*side-Y*.255
+		b.beam(foot-X*.21,foot+X*.57,.109,.113,IRON)
+		b.block(foot+Y*.069,Vector3(.348,.103,.112),.012,SHADE)
+		for i:float in [-1.,1.]:
+			var bolt:=foot+X*.15*i
+			b.pipe(bolt+Y*.105,bolt+Y*.143,.023,BRASS,6)
+	b.pipe(pump-Z*.205,pump+Z*.171,.209,CAST,22)
+	var inlet:=pump-Z*.282
+	b.pipe(inlet,pump-Z*.17,.095,SHADE,16)
+	var bend:=C-X*.64+Y*.366
+	b.pipe(inlet,bend,.091,CAST,18)
+	flange(b,inlet.lerp(bend,.39),bend-inlet,.11)
+	for j in 6:
+		var rib:=pump-Z*.152+Z*.052*j
+		b.pipe(rib,rib+Z*.017,.221,STEEL,22)
+	var hub:=pump+Z*.235
+	b.pipe(pump+Z*.156,hub+Z*.049,.063,IRON,14)
+	b.pipe(hub+Z*.045,hub+Z*.061,.037,BRASS,6)
+	for j in 24:
+		var ray:=X.rotated(Z,TAU*j/24)*.209
+		b.pipe(hub+ray,hub+ray.rotated(Z,TAU/24),.024,IRON,9)
+		if j%4==0:b.beam(hub,hub+ray,.04,.029,BRASS)
+	var outlet:=Vector3(-.369,.309,.286)
+	var discharge:=pump+X*.189
+	b.pipe(discharge,outlet,.055,CAST,14)
+	flange(b,discharge.lerp(outlet,.45),outlet-discharge,.073)
+	b.pipe(outlet,C+Y*.33-X*.15,.051,CAST,13)

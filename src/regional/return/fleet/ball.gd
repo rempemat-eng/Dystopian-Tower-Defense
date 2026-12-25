@@ -246,9 +246,6 @@ func _base():
 	b.block(plate+Z*.017,Vector3(.259,.224,.01),.014,GREEN)
 	b.pipe(plate+Y*.085+X*.04+Z*.025,plate+Z*.025-Y*.023-X*.026,.013,CANVAS)
 	b.pipe(plate+Z*.023-Vector3(.029,.041,0),plate+.029*Z-Vector3(.029,.041,0),.047,CANVAS,10)
-	for i in refit+1:
-		var band:=plate+Vector3(.1-i*.032,-.051,.024)
-		b.pipe(band,band+Y*.115,.009,CANVAS)
 	_metal(pivot,b,"Cab")
 	pivot.add_child(operator)
 	operator.task="blade"
