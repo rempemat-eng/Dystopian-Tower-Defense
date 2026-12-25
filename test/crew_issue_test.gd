@@ -49,6 +49,7 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 	var sample:=Paint._linear(Paint.PAINT[type][0])
 	var stock:=0
 	var teeth:={}
+	var folded:={}
 	var outlet:=false
 	var stamp:="%s/%d/%s"%[type,k,"High" if full else "Low"]
 	for i in vs.size():
@@ -82,9 +83,13 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 				# the other end must enclose the splice used by the live lead.
 				var v:=vs[i]/float(plinth.size)
 				if v.distance_to(Depot.MOUTH)<.1 and v.x>Depot.MOUTH.x:outlet=true
-				if absf(v.z-Depot.MOUTH.z)<.09 and v.y>1.05:
-					var tooth:=roundi((v.x+.129)/.369)
-					if tooth>=0 and tooth<5:teeth[tooth]=true
+				if absf(v.z-Depot.MOUTH.z)<.09 and v.y>1.29:
+					var tooth:=roundi((v.x+.123)/.402)
+					if tooth>=0 and tooth<5 and absf(v.x+.123-.402*tooth)<.08:
+						teeth[tooth]=true
+				if k==0 and v.z<-.70 and v.y>.31:
+					for x:float in [.344,.746]:
+						if absf(v.x-x)<.04:folded[x]=true
 			"winch":
 				if grain==4 and p.x<-.922 and p.y<-.5 and absf(p.z-.461)<.089:stock+=1
 			"standpipe":
@@ -95,9 +100,24 @@ func inspect(type:String,k:int,plinth:Dictionary,full:bool):
 	if type=="comb":
 		check(teeth.size()==5,stamp+" five deployed teeth above the drum")
 		check(outlet,stamp+" return line ends inside the cable ferrule")
+		if k==0:check(folded.size()==2,stamp+" both return links folded back across the skid")
 	check(stock>=3,stamp+" missing crew hardware ("+str(stock)+" samples)")
 
+func check_landing():
+	# Neither refit needs an overhead carrier now. Keep the pawl on
+	# its low bearing at every stage, including the two intermediate rigs.
+	var hands=preload("res://src/shift_hands.gd")
+	for k in 5:
+		var post:=Node3D.new()
+		hands.attend(post,"comb",[1,2,3,2,3][k],[-1,0,0,1,1][k])
+		var watch=post.get_node("Watch")
+		var landing:MeshInstance3D=watch.platform.get_child(-1)
+		check(landing.mesh.get_aabb().end.y<.4 and watch.trigger.position.y<.4,
+			"comb/%d roof fittings above the pawl"%k)
+		post.free()
+
 func _initialize():
+	check_landing()
 	var stock=Depot.new()
 	for type in ["repeater","pitch","sight","mortar","rack","flak","comb","winch","standpipe","watch"]:
 		for k in 5:

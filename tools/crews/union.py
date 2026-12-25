@@ -139,28 +139,47 @@ def _spine(y):
             beam((post,lane,.066),(post,lane,.32-.115*post),.099,.087,'steel')
     for x in [-.32,.48,1.26]:
         box((x,y,.054),(.236,.569,.108),'timber')
-    pitch=.369
+    pitch=.402
     for i in range(5):
-        x=-.244+pitch*i
+        x=-.276+pitch*i
         h=.447-(x+.38)*.115
-        box((x,y,h),(pitch-.018,.481,.129),'rubber',.023,(0,.115,0))
+        box((x,y,h),(pitch-.016,.642,.143),'rubber',.023,(0,.115,0))
         for sign in [-1,1]:
-            a=y+sign*.206
-            box((x,a,h+.061),(pitch-.023,.089,.058),'ochre' if i!=2 else 'rust',.009,(0,.115,0))
-            _pin(x-.133,a+sign*.044,h+.012,.044,'edge',.037)
-            _pin(x-.133,a+sign*.066,h+.012,.024,'iron',.019)
-        _pin(x,y,h+.113,.092,'steel',.352)
+            a=y+sign*.277
+            box((x,a,h+.061),(pitch-.023,.099,.068),'ochre' if i!=2 else 'rust',.009,(0,.115,0))
+            _pin(x-.154,a+sign*.049,h+.012,.044,'edge',.037)
+            _pin(x-.154,a+sign*.073,h+.012,.024,'iron',.019)
+        _pin(x,y,h+.118,.109,'steel',.464)
         # Flats and a chisel point catch the sun against the dark links.
         root=Vector((x,y,h+.133))
-        tip=root+Vector((.115,.0,.643 if i%2 else .663))
-        cyl(root,tip,.126,'silver',7,.005,.024)
-        cyl(root.lerp(tip,.32),tip+Vector((.008,0,.032)),.099,'white',7,.003,.009)
-        cyl(root,root.lerp(tip,.16),.135,'iron',9,.005,.119)
-        beam((x-.121,y+.112,h+.061),root.lerp(tip,.31)+Y*.062,.057,.067,'steel')
+        tip=root+Vector((.153,.0,.857 if i%2 else .884))
+        cyl(root,tip,.166,'silver',7,.005,.033)
+        cyl(root.lerp(tip,.32),tip+Vector((.008,0,.043)),.132,'white',7,.003,.012)
+        cyl(root,root.lerp(tip,.16),.176,'iron',9,.005,.157)
+        beam((x-.151,y+.173,h+.061),root.lerp(tip,.31)+Y*.062,.057,.067,'steel')
     for sign in (-1,1):
         wire([(1.19,y+sign*.167,.21),(1.402,y+sign*.158,.187),(1.574,y+sign*.079,.135)],.034,'steel')
     cyl((1.519,y,.135),(1.739,y,.135),.087,'iron',14)
     cyl((1.604,y,.135),(1.685,y,.135),.097,'brass',14)
+
+def _folded_return():
+    # Fold the tail back over the inboard rail. The two stowed points
+    # lie across the skid, caught under the lip of the timber-backed shoe.
+    for x in [.344,.746]:
+        box((x,.455,.239),(.383,.921,.116),'rubber',.019)
+        for side in (-1,1):
+            edge=x+side*.158
+            beam((edge,-.191,.289),(edge,.896,.289),.049,.062,'iron')
+            cyl((edge,.811,.306),(edge,.811,.332),.023,'edge',7)
+        _pin(x,-.266,.313,.049,'steel',.169)
+        cyl((x-.191,-.156,.309),(x+.191,-.156,.309),.072,'steel',12)
+        cyl((x,-.151,.323),(x,.711,.33),.143,'steel',7,.004,.018)
+        cyl((x,.163,.326),(x,.718,.33),.099,'silver',7,.004,.015)
+        cyl((x,-.168,.323),(x,-.074,.324),.15,'iron',11,.006,.14)
+    box((.545,.724,.352),(.818,.096,.063),'leather',.01)
+    for x in [.145,.545,.945]:
+        box((x,.724,.256),(.044,.112,.206),'iron')
+        cyl((x,.724,.377),(x,.724,.395),.027,'brass',6)
 
 def reserve_links(clamp):
     # Service parts on the rear channel, kept below both branch rigs.
@@ -172,7 +191,7 @@ def reserve_links(clamp):
     for s in [-1,1]:
         box((.56+s*.13,.375,.233 if clamp else .302),(.049,.592,.317 if clamp else .455),'leather')
 
-def comb(k):
+def comb(k, issued=True):
     # Low recovery sled. The strip, rather than a shelter or a striped
     # control cabinet, is the tall edge. The chain is driven from behind.
     x,y,h=-.89,-.645,.572
@@ -207,7 +226,13 @@ def comb(k):
         wire([(-.69,q,h),(-.641,q,.616),(-.61,q,.533)],.029,'rubber')
     # Receiver and reserve detent are tied to the same two stringers.
     box((.50,.384,.13),(.771,.67,.097),'timber')
-    if k==1:
+    if issued:
+        for q in [.77,.91]:
+            box((.545,q,.126),(.88,.098,.11),'timber')
+        for x0 in [.188,.89]:
+            beam((x0,.35,.091),(x0,.94,.091),.086,.119,'iron')
+        _folded_return()
+    elif k==1:
         reserve_links(False)
         for s in [-1,1]:
             box((.56+s*.329,.32,.385),(.087,.528,.484),'steel')
@@ -216,6 +241,3 @@ def comb(k):
         _pin(.56,.375,.61,.133,'brass',.54)
         for s in [-1,1]:
             beam((.56+s*.269,.25,.15),(.56+s*.148,.26,.627),.107,.106,'iron')
-    else:
-        for q in [.216,.527]:
-            beam((.182,q,.206),(.769,q,.206),.061,.074,'steel')

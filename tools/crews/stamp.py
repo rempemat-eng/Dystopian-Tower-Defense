@@ -196,7 +196,8 @@ def build(t,k):
     s.info={'Plinth':((0,0,0),0)}
     bench.WATCH_TIER=k
     bench.LOW_SHADE=s.far
-    protos[t](s.k)
+    if t=="comb":union.comb(s.k, issued=k==0)
+    else:protos[t](s.k)
     if k in [1,3]:additions(t,k==3)
     if t=='repeater' and k in [1,2]:
         center=(-.536,-.333,.952) if s.shift else (0,0,.926)
