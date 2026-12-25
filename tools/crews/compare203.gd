@@ -3,9 +3,10 @@ extends SceneTree
 ## The monitor study is confined to this private portrait renderer.
 const Study=preload("res://test/frontier/line/upgrade_proof.gd")
 const Plan=Study.Plan
+const Monitor=preload("res://tools/crews/standpipe_study.gd")
 const Kit=Study.Kit
 const JOBS:={"comb":[0,1,2,3,4,5,6,7,8],"blade":[0,1,2],"decant":[0,1,2],
-	"gang":[0,1,2],"capstan":[0,1,2],"condenser":[2,6,7],"standpipe":[0]}
+	"gang":[0,1,2],"capstan":[0,1,2],"condenser":[2,6,7],"standpipe":[0,1,2,5,8]}
 const KEYS:=["I","II","III","L1","L2","L3","R1","R2","R3"]
 var plate:=Study.Plate.new()
 var failures:=0
@@ -35,10 +36,11 @@ func _shoot():
 			var t:Dictionary=g.field_stats(job,Study.STAGES[index],Study.BRANCHES[index])
 			var mount:=Node3D.new()
 			plate.add_child(mount)
-			var post:=plate.stock.crew(mount,job,t.level,t.branch,true)
-			Kit.fit(post,job,t.stage,t.branch)
 			if study and job=="standpipe":
-				preload("res://tools/crews/standpipe_study.gd").propose(post)
+				Monitor.propose(mount,t.level,t.stage,t.branch)
+			else:
+				var post:=plate.stock.crew(mount,job,t.level,t.branch,true)
+				Kit.fit(post,job,t.stage,t.branch)
 			for part in mount.find_children("*","MeshInstance3D",true,false):
 				if part.name in ["Contact","Shadow","Underside"]:part.hide()
 			for zoom:float in [1.,1.65,0.]:
@@ -61,6 +63,25 @@ func _shoot():
 					failures+=1
 				if image.save_png(dir.path_join(key))!=OK:failures+=1
 				count+=1
+			if study and job=="standpipe" and KEYS[index]=="L3":
+				# One long monitor, four bearings. The fixed pilot levers are
+				# driven by the same Watch cycle used for the clearance samples.
+				plate.size=Vector2i(428,386)
+				plate.camera.size=2.75
+				plate.camera.position=Plan.EYE*14.+Vector3.UP*.605
+				for quarter in 4:
+					var tick:int=[11,3,6,9][quarter]
+					var phase:=float(tick)/11.
+					Monitor.turn(mount.get_child(0),quarter*PI*.5,phase,quarter*18.+phase)
+					plate.render_target_update_mode=SubViewport.UPDATE_ONCE
+					await RenderingServer.frame_post_draw
+					var frame:=plate.get_texture().get_image()
+					var bounds:=frame.get_used_rect()
+					if bounds.size.x<100 or not Rect2i(Vector2i.ONE,plate.size-2*Vector2i.ONE).encloses(bounds):
+						push_error("Cropped turn at %d degrees"%[quarter*90])
+						failures+=1
+					if frame.save_png(dir.path_join("turn-%d.png"%quarter))!=OK:failures+=1
+					count+=1
 			mount.free()
 		print("Captured ",job)
 	print("Native survey: %d views, %d failed"%[count,failures])

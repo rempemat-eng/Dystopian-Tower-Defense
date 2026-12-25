@@ -12,9 +12,9 @@ ACCENTS = {"salvage": "#93ae85", "road": "#e0a265", "signals": "#91b9ce"}
 # Codes and names follow the shift ledger. R is the E key.
 CARDS = {
     "comb": ("Road comb", "road", [
-        ("I", "Spike strip", "Five hinged teeth on a low launch rail. The return drum sits below the points."),
-        ("L3", "Both verges", "The spare links sit in a shallow cradle behind the strip."),
-        ("R3", "Axle stop", "The arresting chain returns through the braced rear roller.")]),
+        ("I", "Spike strip", "Five larger teeth lead the strip. Two folded links lie across the skid."),
+        ("L3", "Both verges", "The high reels are gone. The spares ride in the cradle behind the teeth."),
+        ("R3", "Axle stop", "The upright stop board is gone. The low stop roller stays on its two braces.")]),
     "blade": ("Blade crew", "salvage", [
         ("I", "Quarry saw", "The bare swing arm sets the starting silhouette."),
         ("II", "Spare disc rack", "Two spare discs travel upright on the back of the turning bed."),
@@ -36,7 +36,11 @@ CARDS = {
         ("R1", "Cold return", "The right refit keeps the return assembly beside the fan."),
         ("R2", "Radiator bank", "An outboard bank of fins widens the machine on its own braced frame.")]),
     "standpipe": ("Standpipe", "road", [
-        ("I", "Water cannon", "One swivel, one long monitor tip and one shut-off wheel. The pressure dial faces the operator.")]),
+        ("I", "Water cannon", "Lower swivel, fixed controls and a single long monitor nozzle."),
+        ("II", "Gauge manifold", "The paired gauges compare inlet pressure with delivery pressure."),
+        ("III", "Charge pump", "A finned booster and drive wheel mount beside the intake."),
+        ("L3", "Return main", "A pressure vessel feeds a long, braced tip for the second surge."),
+        ("R3", "Washdown", "A bronze screen filters the return. The fan shoe spreads the wash.")]),
 }
 
 
@@ -59,7 +63,7 @@ def sheet(index, job, before, after, out):
     name, dept, rows = CARDS[job]
     proposal = job == "standpipe"
     accent = ACCENTS[dept]
-    last = 177 + 600 * len(rows)
+    last = 177 + 600 * len(rows) + (476 if proposal else 0)
     canvas = Image.new("RGB", (1840, last + 58), INK)
     pen = ImageDraw.Draw(canvas)
 
@@ -74,7 +78,8 @@ def sheet(index, job, before, after, out):
     label(1200, 77, "DESIGN STUDY   /   UNISSUED" if proposal else "CREW EQUIPMENT   /   COMPARISON", 22, LIGHT)
     label(1705, 65, f"{index:02}", 69, accent, True)
     pen.line((40, 118, 1800, 118), fill=LINE, width=2)
-    label(40, 146, "01     BEFORE     /     1b492540", 24, LIGHT, True)
+    prior = "68ec38ad" if job in ("comb", "standpipe") else "1b492540"
+    label(40, 146, f"01     BEFORE     /     {prior}", 24, LIGHT, True)
     label(932, 146, "02     PROPOSAL ONLY     /     NOT IN PLAY" if proposal else "02     AFTER     /     WORKING MODEL", 24, accent, True)
     for i, (tag, part, note) in enumerate(rows):
         y = 177 + i * 600
@@ -96,6 +101,19 @@ def sheet(index, job, before, after, out):
                     yy += 42
                     xx += 6
                 canvas.paste(tile, (xx, yy), tile)
+    if proposal:
+        y = last - 476
+        pen.rectangle((40, y, 1800, y + 50), "#2a393b")
+        label(55, y + 25, "L3    /    TRAVERSE", 25, accent, True)
+        label(379, y + 25, "The long nozzle turns on its collar. Both levers stay at the operator’s station.", 23)
+        for quarter in range(4):
+            x = 40 + 444 * quarter
+            with Image.open(after / f"turn-{quarter}.png") as tile:
+                assert tile.size == (428, 386)
+                pen.rectangle((x, y + 61, x + 427, y + 446), FIELD)
+                canvas.paste(tile, (x, y + 61), tile)
+            pen.rectangle((x, y + 61, x + 73, y + 93), "#364547")
+            label(x + 9, y + 78, f"{quarter * 90}°", 19, PAPER, True)
     label(40, last + 20, "STANDARD TILT    /    35°       +       PLAY VIEWS AT NATIVE 1920 × 1080 SCALE       +       COMPARE AT 100% IMAGE SIZE", 19, LIGHT, True)
     canvas.save(out / (name.replace(" ", "-") + ("-study" if proposal else "") + ".png"), compress_level=4)
 
